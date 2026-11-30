@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IVoucherPreviewService, VoucherPreviewService>();
         services.AddScoped<ICustomerVoucherQueryService, CustomerVoucherQueryService>();
+        services.AddScoped<IReviewService, ReviewService>();
 
         return services;
     }

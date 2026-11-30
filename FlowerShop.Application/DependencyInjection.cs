@@ -54,6 +54,9 @@ public static class DependencyInjection
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IReviewQueryService, ReviewQueryService>();
 
+        services.AddScoped<IAdminReviewService, AdminReviewService>();
+        services.AddScoped<IAdminReviewQueryService, AdminReviewQueryService>();
+
         return services;
     }
 }

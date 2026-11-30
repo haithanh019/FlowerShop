@@ -1,4 +1,4 @@
-﻿using FlowerShop.API.OData;
+using FlowerShop.API.OData;
 using FlowerShop.Application.DTOs.Products;
 using FlowerShop.Application.Interfaces.Queries;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +9,7 @@ namespace FlowerShop.API.Controllers.OData;
 public sealed class ProductsController(
     IProductQueryService service) : ODataController
 {
-    [ReadOnlyODataQuery("Id,Name,Slug,Price,CreatedAt,CategoryId")]
+    [ReadOnlyODataQuery("Id,Name,Slug,Price,CreatedAt,CategoryId,AverageRating,ReviewCount")]
     public IQueryable<ProductODataDto> Get()
         => service.QueryProducts();
 

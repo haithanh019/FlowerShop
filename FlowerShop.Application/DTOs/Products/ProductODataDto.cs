@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace FlowerShop.Application.DTOs.Products;
 
@@ -20,4 +20,7 @@ public sealed class ProductODataDto
     public bool IsInStock { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    public decimal? AverageRating { get; set; }
+    public int ReviewCount { get; set; }
 }

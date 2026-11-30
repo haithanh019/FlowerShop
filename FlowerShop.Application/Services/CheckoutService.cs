@@ -1,19 +1,23 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Idempotency;
+using FlowerShop.Application.Common.Pricing;
+using FlowerShop.Application.Common.Validation;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Services;
 using FlowerShop.Domain.Entities;
 using FlowerShop.Domain.Enums;
 using FlowerShop.Domain.Interfaces;
 using FlowerShop.Domain.Interfaces.Repositories;
-using FlowerShop.Application.Common.Validation;
 
 namespace FlowerShop.Application.Services;
 
 public sealed class CheckoutService(
     IUnitOfWork unitOfWork,
-    IProductStockRepository stockRepository)
+    IProductStockRepository stockRepository,
+    ICheckoutPricingService pricingService,
+    IVoucherUsageWriteRepository voucherUsage,
+    CheckoutVoucherRollout rollout)
     : ICheckoutService
 {
     public async Task<CheckoutResultDto> CheckoutAsync(
@@ -25,250 +29,159 @@ public sealed class CheckoutService(
             throw new ValidationException("INVALID_USER_ID");
 
         ArgumentNullException.ThrowIfNull(dto);
-
-        Validator.ValidateObject(
-            dto,
-            new ValidationContext(dto),
-            validateAllProperties: true);
+        Validator.ValidateObject(dto, new ValidationContext(dto), validateAllProperties: true);
 
         var orderCode = $"FS-{dto.CheckoutRequestId:N}";
         var fingerprint = CheckoutRequestFingerprint.Compute(dto);
+        var voucherCode = VoucherInputPolicy.NormalizeCode(dto.VoucherCode);
 
         return await unitOfWork.ExecuteInLockedTransactionAsync(
             $"flower-shop:cart:{userId:N}",
             async ct =>
             {
-                // 1. Replays must match the original, committed payload.
-                var existingOrder = await unitOfWork
-                    .GetRepository<Order>()
-                    .GetByAsync(
-                        x => x.OrderCode == orderCode,
-                        cancellationToken: ct);
+                // 1. Replay the committed payload, before checking current cart or pricing.
+                var existingOrder = await unitOfWork.GetRepository<Order>().GetByAsync(
+                    x => x.OrderCode == orderCode, cancellationToken: ct);
 
                 if (existingOrder is not null)
                 {
-                    // Never return another user's order.
                     if (existingOrder.UserId != userId)
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "CHECKOUT_REQUEST_ID_IN_USE");
-
-                    // Legacy Orders do not contain sufficient request data
-                    // to safely distinguish genuine replays from mismatches.
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_REQUEST_ID_IN_USE");
+                    // Serialize replay reads with cancellation, status transitions and COD settlement.
+                    // The initial lookup identifies the order only; its status may already be stale.
+                    await unitOfWork.AcquireTransactionLockAsync(
+                        $"flower-shop:order:{existingOrder.Id:N}", ct);
+                    existingOrder = await unitOfWork.GetRepository<Order>().GetByIdAsync(
+                        existingOrder.Id, trackChanges: false, cancellationToken: ct)
+                        ?? throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_ORDER_DATA_INCOMPLETE");
+                    if (existingOrder.UserId != userId)
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_REQUEST_ID_IN_USE");
                     if (existingOrder.CheckoutRequestFingerprint is null)
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "CHECKOUT_REQUEST_NOT_VERIFIABLE");
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_REQUEST_NOT_VERIFIABLE");
+                    if (!StringComparer.Ordinal.Equals(existingOrder.CheckoutRequestFingerprint, fingerprint))
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_REQUEST_MISMATCH");
 
-                    if (!StringComparer.Ordinal.Equals(
-                        existingOrder.CheckoutRequestFingerprint,
-                        fingerprint))
-                    {
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "CHECKOUT_REQUEST_MISMATCH");
-                    }
+                    // Detect incomplete v2 orders potentially created before the rollout guard.
+                    // Do not silently replay a voucher request at undiscounted pricing.
+                    if (voucherCode is not null &&
+                        (existingOrder.VoucherId is null || existingOrder.DiscountAmount <= 0m))
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_ORDER_DATA_INCOMPLETE");
 
-                    // Reconstruct the committed order result.
-                    var previousItems = await unitOfWork
-                        .GetRepository<OrderItem>()
-                        .FindAsync(
-                            x => x.OrderId == existingOrder.Id,
-                            cancellationToken: ct);
+                    var previousItems = await unitOfWork.GetRepository<OrderItem>().FindAsync(
+                        x => x.OrderId == existingOrder.Id, cancellationToken: ct);
+                    var previousPayments = await unitOfWork.GetRepository<Payment>().FindAsync(
+                        x => x.OrderId == existingOrder.Id, cancellationToken: ct);
 
-
-                    var previousPayments = await unitOfWork
-                        .GetRepository<Payment>()
-                        .FindAsync(
-                            x => x.OrderId == existingOrder.Id,
-                            cancellationToken: ct);
-
-                    if (!OrderFinancialConsistency.HasValidCodPayment(
-                            existingOrder, previousPayments) ||
-                        !OrderFinancialConsistency.HasValidOrderItems(
-                            existingOrder, previousItems))
-                    {
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "CHECKOUT_ORDER_DATA_INCOMPLETE");
-                    }
+                    if (!OrderFinancialConsistency.HasValidCodPayment(existingOrder, previousPayments) ||
+                        !OrderFinancialConsistency.HasValidOrderItems(existingOrder, previousItems))
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_ORDER_DATA_INCOMPLETE");
 
                     var previousPayment = previousPayments[0];
+                    var previousResultItems = previousItems.OrderBy(x => x.ProductId)
+                        .Select(x => new OrderItemDto(x.ProductId, x.ProductName,
+                            x.UnitPrice, x.Quantity, x.LineTotal)).ToArray();
 
-                    var previousResultItems = previousItems
-                        .OrderBy(x => x.ProductId)
-                        .Select(x => new OrderItemDto(
-                            x.ProductId,
-                            x.ProductName,
-                            x.UnitPrice,
-                            x.Quantity,
-                            x.LineTotal))
-                        .ToArray();
-
-                    // Do not reduce stock on replay.
-                    return new CheckoutResultDto(
-                        existingOrder.Id,
-                        existingOrder.OrderCode,
-                        existingOrder.Status,
-                        previousPayment.Method,
-                        previousPayment.Status,
-                        existingOrder.Subtotal,
-                        existingOrder.ShippingFee,
-                        existingOrder.DiscountAmount,
-                        existingOrder.TotalAmount,
-                        previousResultItems,
-                        existingOrder.CreatedAt,
-                        IsReplay: true);
+                    return new CheckoutResultDto(existingOrder.Id, existingOrder.OrderCode,
+                        existingOrder.Status, previousPayment.Method, previousPayment.Status,
+                        existingOrder.Subtotal, existingOrder.ShippingFee, existingOrder.DiscountAmount,
+                        existingOrder.TotalAmount, previousResultItems, existingOrder.CreatedAt, IsReplay: true);
                 }
 
-                // 2. Verify address ownership.
-                var address = await unitOfWork
-                    .GetRepository<UserAddress>()
-                    .GetByAsync(
-                        x => x.Id == dto.ShippingAddressId &&
-                             x.UserId == userId,
-                        cancellationToken: ct) ?? throw new BusinessException(
-                        BusinessErrorType.NotFound,
-                        "SHIPPING_ADDRESS_NOT_FOUND");
+                // Emergency rollout guard: block new voucher redemption only.
+                if (voucherCode is not null && !rollout.Enabled)
+                    throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_VOUCHER_NOT_ENABLED");
 
-                // 3. Find the user's Cart.
-                var cart = await unitOfWork
-                    .GetRepository<Cart>()
-                    .GetByAsync(
-                        x => x.UserId == userId,
-                        cancellationToken: ct) ?? throw new BusinessException(
-                        BusinessErrorType.Conflict,
-                        "CART_EMPTY");
+                // 2. Verify address ownership.
+                var address = await unitOfWork.GetRepository<UserAddress>().GetByAsync(
+                    x => x.Id == dto.ShippingAddressId && x.UserId == userId, cancellationToken: ct)
+                    ?? throw new BusinessException(BusinessErrorType.NotFound, "SHIPPING_ADDRESS_NOT_FOUND");
+
+                // 3. Find the user's cart.
+                var cart = await unitOfWork.GetRepository<Cart>().GetByAsync(
+                    x => x.UserId == userId, cancellationToken: ct)
+                    ?? throw new BusinessException(BusinessErrorType.Conflict, "CART_EMPTY");
 
                 // 4. Load CartItems with tracking.
                 var itemRepository = unitOfWork.GetRepository<CartItem>();
-                var cartItems = await itemRepository.FindAsync(
-                    x => x.CartId == cart.Id,
-                    trackChanges: true,
-                    cancellationToken: ct);
-
+                var cartItems = await itemRepository.FindAsync(x => x.CartId == cart.Id,
+                    trackChanges: true, cancellationToken: ct);
                 if (cartItems.Count == 0)
-                    throw new BusinessException(
-                        BusinessErrorType.Conflict,
-                        "CART_EMPTY");
-
+                    throw new BusinessException(BusinessErrorType.Conflict, "CART_EMPTY");
                 if (cartItems.Any(x => x.Quantity <= 0))
-                    throw new BusinessException(
-                        BusinessErrorType.Conflict,
-                        "CART_INVALID_QUANTITY");
+                    throw new BusinessException(BusinessErrorType.Conflict, "CART_INVALID_QUANTITY");
 
-                // 5. Load Product information in one query.
-                var productIds = cartItems
-                    .Select(x => x.ProductId)
-                    .Distinct()
-                    .ToArray();
-
-                var products = await unitOfWork
-                    .GetRepository<Product>()
-                    .FindAsync(
-                        x => productIds.Contains(x.Id),
-                        cancellationToken: ct);
-
+                // 5. Load products in one query.
+                var productIds = cartItems.Select(x => x.ProductId).Distinct().ToArray();
+                var products = await unitOfWork.GetRepository<Product>().FindAsync(
+                    x => productIds.Contains(x.Id), cancellationToken: ct);
                 var productLookup = products.ToDictionary(x => x.Id);
 
-                // 6. Validate products and build immutable snapshots.
+                // 6. Build immutable order item snapshots.
                 var orderItems = new List<OrderItem>();
                 foreach (var cartItem in cartItems.OrderBy(x => x.ProductId))
                 {
-                    if (!productLookup.TryGetValue(
-                        cartItem.ProductId, out var product))
-                    {
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "CART_PRODUCT_UNAVAILABLE");
-                    }
-
+                    if (!productLookup.TryGetValue(cartItem.ProductId, out var product))
+                        throw new BusinessException(BusinessErrorType.Conflict, "CART_PRODUCT_UNAVAILABLE");
                     if (!product.IsActive)
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "PRODUCT_INACTIVE");
-
+                        throw new BusinessException(BusinessErrorType.Conflict, "PRODUCT_INACTIVE");
                     if (product.StockQuantity < cartItem.Quantity)
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "INSUFFICIENT_STOCK");
+                        throw new BusinessException(BusinessErrorType.Conflict, "INSUFFICIENT_STOCK");
 
                     orderItems.Add(new OrderItem
                     {
-                        ProductId = product.Id,
-                        ProductName = product.Name,
-                        UnitPrice = product.Price,
-                        Quantity = cartItem.Quantity
+                        ProductId = product.Id, ProductName = product.Name,
+                        UnitPrice = product.Price, Quantity = cartItem.Quantity
                     });
                 }
 
+                // 7. Shared pricing. The voucher lock remains held until commit/rollback.
+                var subtotal = CheckoutPricingPolicy.CalculateSubtotal(
+                    orderItems.Select(x => (x.UnitPrice, x.Quantity)));
+                var prepared = await pricingService.PrepareAsync(userId, voucherCode, subtotal, ct);
+                var price = prepared.Price;
 
-                // 7. Pricing policy for COD MVP.
-                // SQL decimal(18,2) supports up to this amount.
-                const decimal maxStoredAmount =
-                    9_999_999_999_999_999.99m;
+                // Fail closed if the internal pricing result does not match the request.
+                if (price.Subtotal != subtotal ||
+                    price.ShippingFee != CheckoutPricingPolicy.CodShippingFee ||
+                    CheckoutPricingPolicy.CalculateTotal(subtotal, price.ShippingFee,
+                        price.DiscountAmount) != price.TotalAmount)
+                    throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_PRICING_INCONSISTENT");
 
-                decimal subtotal = 0m;
-
-                try
+                if (voucherCode is null)
                 {
-                    foreach (var item in orderItems)
-                    {
-                        var lineTotal = checked(
-                            item.UnitPrice * item.Quantity);
-
-                        subtotal = checked(
-                            subtotal + lineTotal);
-
-                        if (subtotal > maxStoredAmount)
-                        {
-                            throw new BusinessException(
-                                BusinessErrorType.Conflict,
-                                "CHECKOUT_TOTAL_OUT_OF_RANGE");
-                        }
-                    }
+                    if (prepared.VoucherId is not null || prepared.ExpectedUsedCount is not null ||
+                        price.DiscountAmount != 0m)
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_PRICING_INCONSISTENT");
                 }
-                catch (OverflowException)
+                else
                 {
-                    throw new BusinessException(
-                        BusinessErrorType.Conflict,
-                        "CHECKOUT_TOTAL_OUT_OF_RANGE");
+                    if (!rollout.Enabled)
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_VOUCHER_NOT_ENABLED");
+                    if (prepared.VoucherId is not Guid voucherId || voucherId == Guid.Empty ||
+                        prepared.ExpectedUsedCount is not int expected || expected < 0 ||
+                        price.DiscountAmount <= 0m)
+                        throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_PRICING_INCONSISTENT");
+
+                    // Atomic update under the voucher lock. Any later failure rolls back this write.
+                    if (!await voucherUsage.TryIncrementAsync(voucherId, expected, ct))
+                        throw new BusinessException(BusinessErrorType.Conflict, "VOUCHER_USAGE_UPDATE_FAILED");
                 }
-
-                const decimal shippingFee = 0m;
-                const decimal discountAmount = 0m;
-
-                var totalAmount = subtotal +
-                    shippingFee - discountAmount;
-
-                if (totalAmount <= 0m ||
-                    totalAmount > maxStoredAmount)
-                {
-                    throw new BusinessException(
-                        BusinessErrorType.Conflict,
-                        "CHECKOUT_TOTAL_OUT_OF_RANGE");
-                }
-
 
                 // 8. Decrease stock atomically in a consistent order.
                 foreach (var item in orderItems.OrderBy(x => x.ProductId))
                 {
-                    var decreased = await stockRepository.TryDecreaseAsync(
-                        item.ProductId, item.Quantity, ct);
-                    if (!decreased)
-                        throw new BusinessException(
-                            BusinessErrorType.Conflict,
-                            "INSUFFICIENT_STOCK");
+                    if (!await stockRepository.TryDecreaseAsync(item.ProductId, item.Quantity, ct))
+                        throw new BusinessException(BusinessErrorType.Conflict, "INSUFFICIENT_STOCK");
                 }
 
-                // 9. Persist the request fingerprint with the Order.
+                // 9. Persist the order and payment in the same transaction.
                 var order = new Order
                 {
                     UserId = userId,
+                    VoucherId = prepared.VoucherId,
                     OrderCode = orderCode,
                     CheckoutRequestFingerprint = fingerprint,
                     Status = OrderStatus.Pending,
-
                     RecipientName = address.RecipientName,
                     RecipientPhone = address.RecipientPhone,
                     ShippingAddressLine = address.AddressLine,
@@ -278,11 +191,10 @@ public sealed class CheckoutService(
                     ShippingCountryCode = address.CountryCode,
                     ShippingPostalCode = address.PostalCode,
                     Note = dto.Note,
-
-                    Subtotal = subtotal,
-                    ShippingFee = shippingFee,
-                    DiscountAmount = discountAmount,
-                    TotalAmount = totalAmount,
+                    Subtotal = price.Subtotal,
+                    ShippingFee = price.ShippingFee,
+                    DiscountAmount = price.DiscountAmount,
+                    TotalAmount = price.TotalAmount,
                     Items = orderItems,
                     Payments =
                     [
@@ -290,43 +202,23 @@ public sealed class CheckoutService(
                         {
                             Method = PaymentMethod.CashOnDelivery,
                             Status = PaymentStatus.Pending,
-                            Amount = totalAmount,
+                            Amount = price.TotalAmount,
                             Currency = "VND"
                         }
                     ]
                 };
-
-                await unitOfWork.GetRepository<Order>()
-                    .AddAsync(order, ct);
+                await unitOfWork.GetRepository<Order>().AddAsync(order, ct);
 
                 // 10. Clear checked-out CartItems.
                 foreach (var cartItem in cartItems)
                     itemRepository.Delete(cartItem);
 
-                // UnitOfWork saves all tracked entities and commits.
-                // 11. Build result from saved snapshots.
-                var resultItems = orderItems
-                    .Select(x => new OrderItemDto(
-                        x.ProductId,
-                        x.ProductName,
-                        x.UnitPrice,
-                        x.Quantity,
-                        x.LineTotal))
-                    .ToArray();
-
-                return new CheckoutResultDto(
-                    order.Id,
-                    order.OrderCode,
-                    order.Status,
-                    PaymentMethod.CashOnDelivery,
-                    PaymentStatus.Pending,
-                    order.Subtotal,
-                    order.ShippingFee,
-                    order.DiscountAmount,
-                    order.TotalAmount,
-                    resultItems,
-                    order.CreatedAt);
-            },
-            cancellationToken);
+                // 11. UnitOfWork saves and commits; result uses the order snapshots.
+                var resultItems = orderItems.Select(x => new OrderItemDto(x.ProductId,
+                    x.ProductName, x.UnitPrice, x.Quantity, x.LineTotal)).ToArray();
+                return new CheckoutResultDto(order.Id, order.OrderCode, order.Status,
+                    PaymentMethod.CashOnDelivery, PaymentStatus.Pending, order.Subtotal,
+                    order.ShippingFee, order.DiscountAmount, order.TotalAmount, resultItems, order.CreatedAt);
+            }, cancellationToken);
     }
 }

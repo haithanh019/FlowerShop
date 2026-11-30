@@ -1,10 +1,12 @@
-﻿using FlowerShop.Application.Interfaces.Queries;
+using FlowerShop.Application.Common.Pricing;
+using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Interfaces.Services;
 using FlowerShop.Application.Queries;
 using FlowerShop.Application.Services;
-using Microsoft.Extensions.DependencyInjection;
 using FlowerShop.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FlowerShop.Application;
 
@@ -21,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IProductImageQueryService, ProductImageQueryService>();
         services.AddScoped<ICartQueryService, CartQueryService>();
         services.AddScoped<IOrderQueryService, OrderQueryService>();
+        services.AddScoped<IAdminOrderQueryService, AdminOrderQueryService>();
 
         // Register Application Services
         services.AddScoped<IAuthService, AuthService>();
@@ -33,10 +36,26 @@ public static class DependencyInjection
         services.AddScoped<IProductStockService, ProductStockService>();
         services.AddScoped<IProductImageService, ProductImageService>();
         services.AddScoped<ICartService, CartService>();
+        services.AddScoped<ICheckoutPricingService, CheckoutPricingService>();
+        // Release candidate: enable new voucher redemption after acceptance.
+        // Set false to stop new redemption without disabling replay or cancellation.
+        services.AddSingleton(new CheckoutVoucherRollout(true));
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IAdminOrderStatusService, AdminOrderStatusService>();
         services.AddScoped<IOrderCancellationService, OrderCancellationService>();
         services.AddScoped<ICodPaymentSettlementService, CodPaymentSettlementService>();
+        services.AddScoped<IUserAddressService, UserAddressService>();
+        services.AddScoped<IUserProfileService, UserProfileService>();
+        services.AddScoped<IAdminVoucherQueryService, AdminVoucherQueryService>();
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<IVoucherPreviewService, VoucherPreviewService>();
+        services.AddScoped<ICustomerVoucherQueryService, CustomerVoucherQueryService>();
+        services.AddScoped<IReviewService, ReviewService>();
+        services.AddScoped<IReviewQueryService, ReviewQueryService>();
+
+        services.AddScoped<IAdminReviewService, AdminReviewService>();
+        services.AddScoped<IAdminReviewQueryService, AdminReviewQueryService>();
 
         return services;
     }

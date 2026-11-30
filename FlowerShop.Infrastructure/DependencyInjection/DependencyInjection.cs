@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminReviewReadRepository, AdminReviewReadRepository>();
 
         services.AddScoped<IProductRatingReadRepository, ProductRatingReadRepository>();
+        services.AddScoped<INotificationReadRepository, NotificationReadRepository>();
 
         return services;
     }

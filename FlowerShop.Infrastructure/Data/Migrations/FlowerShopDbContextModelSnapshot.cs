@@ -134,6 +134,12 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<int?>("EventKind")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("ReadAt")
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
@@ -159,6 +165,11 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrderId", "EventKind")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Notifications_OrderId_EventKind")
+                        .HasFilter("[OrderId] IS NOT NULL AND [EventKind] IS NOT NULL");
+
                     b.HasIndex(new[] { "UserId", "CreatedAt" }, "IX_Notifications_Unread_UserId_CreatedAt")
                         .HasFilter("[ReadAt] IS NULL");
 
@@ -166,6 +177,8 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                     b.ToTable("Notifications", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Notifications_OrderEvent", "(\r\n    ([OrderId] IS NULL\r\n        AND [EventKind] IS NULL)\r\n    OR\r\n    (\r\n        [OrderId] IS NOT NULL\r\n        AND [EventKind] IS NOT NULL\r\n        AND\r\n        (\r\n            ([Type] = 1\r\n                AND [EventKind] IN (1, 2, 3, 4, 5, 6))\r\n            OR\r\n            ([Type] = 2\r\n                AND [EventKind] = 7)\r\n        )\r\n    )\r\n)");
+
                             t.HasCheckConstraint("CK_Notifications_Type", "[Type] IN (1, 2, 3, 4)");
                         });
                 });
@@ -831,11 +844,18 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("FlowerShop.Domain.Entities.Notification", b =>
                 {
+                    b.HasOne("FlowerShop.Domain.Entities.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("FlowerShop.Domain.Entities.User", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Order");
 
                     b.Navigation("User");
                 });

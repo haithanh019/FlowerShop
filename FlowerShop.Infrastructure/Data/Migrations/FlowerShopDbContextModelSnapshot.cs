@@ -521,6 +521,17 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<DateTime?>("ModeratedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("ModeratedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModerationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<Guid>("OrderItemId")
                         .HasColumnType("uniqueidentifier");
 
@@ -530,6 +541,11 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
@@ -538,6 +554,9 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ModeratedByUserId")
+                        .HasDatabaseName("IX_Reviews_ModeratedByUserId");
 
                     b.HasIndex("OrderItemId")
                         .IsUnique()
@@ -549,9 +568,18 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "CreatedAt")
                         .HasDatabaseName("IX_Reviews_UserId_CreatedAt");
 
+                    b.HasIndex("ProductId", "Status", "CreatedAt", "Id")
+                        .HasDatabaseName("IX_Reviews_ProductId_Status_CreatedAt_Id");
+
                     b.ToTable("Reviews", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Reviews_Moderation_Metadata", "(([ModeratedAt] IS NULL AND [ModeratedByUserId] IS NULL AND [ModerationReason] IS NULL)\n OR ([ModeratedAt] IS NOT NULL AND [ModeratedByUserId] IS NOT NULL))");
+
+                            t.HasCheckConstraint("CK_Reviews_Moderation_Status", "(([Status] = 0 AND [ModerationReason] IS NULL)\n OR ([Status] = 1 AND [ModeratedAt] IS NOT NULL AND [ModeratedByUserId] IS NOT NULL\n     AND [ModerationReason] IS NOT NULL AND LEN(LTRIM(RTRIM([ModerationReason]))) > 0)\n OR ([Status] = 2 AND ([ModerationReason] IS NULL OR LEN(LTRIM(RTRIM([ModerationReason]))) > 0)))");
+
                             t.HasCheckConstraint("CK_Reviews_Rating_Range", "[Rating] BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("CK_Reviews_Status_Valid", "[Status] IN (0, 1, 2)");
                         });
                 });
 
@@ -884,6 +912,11 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("FlowerShop.Domain.Entities.Review", b =>
                 {
+                    b.HasOne("FlowerShop.Domain.Entities.User", "ModeratedByUser")
+                        .WithMany()
+                        .HasForeignKey("ModeratedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("FlowerShop.Domain.Entities.OrderItem", "OrderItem")
                         .WithOne("Review")
                         .HasForeignKey("FlowerShop.Domain.Entities.Review", "OrderItemId")
@@ -901,6 +934,8 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("ModeratedByUser");
 
                     b.Navigation("OrderItem");
 

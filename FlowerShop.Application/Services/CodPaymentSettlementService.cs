@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using FlowerShop.Application.Common.Notifications;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Validation;
 using FlowerShop.Application.DTOs.Orders;
@@ -107,6 +108,7 @@ public sealed class CodPaymentSettlementService(
                 payment.Status = PaymentStatus.Paid;
                 payment.PaidAt = now;
                 payment.UpdatedAt = now;
+                await OrderNotificationWriter.StageCodCollectedAsync(unitOfWork, order, now, ct);
 
                 // Do not change Order.Status or Product stock.
 

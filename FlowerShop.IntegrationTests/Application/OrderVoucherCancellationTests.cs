@@ -267,6 +267,9 @@ public sealed class OrderVoucherCancellationTests
             var orderIds = await db.Orders.Where(x => userIds.Contains(x.UserId)).Select(x => x.Id).ToArrayAsync();
             await db.Payments.Where(x => orderIds.Contains(x.OrderId)).ExecuteDeleteAsync();
             await db.OrderItems.Where(x => orderIds.Contains(x.OrderId)).ExecuteDeleteAsync();
+            // 5.12.5: remove fixture notifications before their orders.
+            await db.Notifications.Where(x => x.OrderId.HasValue && orderIds.Contains(x.OrderId.Value))
+                .ExecuteDeleteAsync();
             await db.Orders.Where(x => orderIds.Contains(x.Id)).ExecuteDeleteAsync();
             await db.CartItems.Where(x => x.CartId == cart.Id).ExecuteDeleteAsync();
             await db.Carts.Where(x => x.Id == cart.Id).ExecuteDeleteAsync();

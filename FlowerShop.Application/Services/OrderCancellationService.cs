@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using FlowerShop.Application.Common.Notifications;
 using FlowerShop.Application.Common.Concurrency;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Validation;
@@ -82,6 +83,7 @@ public sealed class OrderCancellationService(
                 order.UpdatedAt = now;
                 payments[0].Status = PaymentStatus.Cancelled;
                 payments[0].UpdatedAt = now;
+                await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, now, ct);
 
                 // Keep VoucherId, fingerprint, monetary snapshots and cart unchanged.
                 // UnitOfWork saves and commits, or rolls back all writes on failure.

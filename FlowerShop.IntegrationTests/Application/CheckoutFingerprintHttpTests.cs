@@ -387,6 +387,9 @@ public sealed class CheckoutFingerprintHttpTests
                 .ExecuteDeleteAsync();
             await db.OrderItems.Where(x => orderIds.Contains(x.OrderId))
                 .ExecuteDeleteAsync();
+            // 5.12.5: remove fixture notifications before their orders.
+            await db.Notifications.Where(x => x.OrderId.HasValue && orderIds.Contains(x.OrderId.Value))
+                .ExecuteDeleteAsync();
             await db.Orders.Where(x => orderIds.Contains(x.Id))
                 .ExecuteDeleteAsync();
             await db.CartItems.Where(x => x.CartId == cart.Id)

@@ -348,6 +348,9 @@ public sealed class OrderQueryHttpTests
                 .ExecuteDeleteAsync();
             await db.OrderItems.Where(x => ids.Contains(x.OrderId))
                 .ExecuteDeleteAsync();
+            // 5.12.5: remove fixture notifications before their orders.
+            await db.Notifications.Where(x => x.OrderId.HasValue && ids.Contains(x.OrderId.Value))
+                .ExecuteDeleteAsync();
             await db.Orders.Where(x => ids.Contains(x.Id))
                 .ExecuteDeleteAsync();
             await db.Products.Where(x => x.Id == rose.Id || x.Id == tulip.Id)

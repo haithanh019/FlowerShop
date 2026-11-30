@@ -578,6 +578,9 @@ public sealed class AdminOrderStatusServiceTests
                 .Where(x => x.OrderId == order.Id)
                 .ExecuteDeleteAsync();
 
+            // 5.12.5: remove fixture notifications before their orders.
+            await db.Notifications.Where(x => x.OrderId == order.Id)
+                .ExecuteDeleteAsync();
             await db.Orders
                 .Where(x => x.Id == order.Id)
                 .ExecuteDeleteAsync();

@@ -47,9 +47,7 @@ public sealed class NotificationReadRepository(FlowerShopDbContext db)
 
     // Defense in depth: hide malformed linked rows if the order belongs to someone else.
     // Both page and unread count use the same visibility predicate.
-    private IQueryable<Notification> ForCustomer(Guid userId) => db.Notifications
-        .AsNoTracking().Where(x => x.UserId == userId &&
-            (x.OrderId == null || (x.Order != null && x.Order.UserId == userId)));
+    private IQueryable<Notification> ForCustomer(Guid userId) => db.ForCustomer(userId).AsNoTracking();
 
     private static void ValidateUserId(Guid userId)
     {

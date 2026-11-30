@@ -44,6 +44,7 @@ public static class DependencyInjection
 
         services.AddScoped<IProductRatingReadRepository, ProductRatingReadRepository>();
         services.AddScoped<INotificationReadRepository, NotificationReadRepository>();
+        services.AddScoped<INotificationWriteRepository, NotificationWriteRepository>();
 
         return services;
     }

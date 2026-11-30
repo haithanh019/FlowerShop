@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IVoucherUsageReadRepository,VoucherUsageReadRepository>();
         services.AddScoped<ICustomerVoucherReadRepository, CustomerVoucherReadRepository>();
         services.AddScoped<IVoucherUsageWriteRepository, VoucherUsageWriteRepository>();
+        services.AddScoped<IReviewReadRepository, ReviewReadRepository>();
 
         return services;
     }

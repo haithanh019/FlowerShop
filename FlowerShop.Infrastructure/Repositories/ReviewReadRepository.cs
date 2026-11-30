@@ -8,12 +8,8 @@ namespace FlowerShop.Infrastructure.Repositories;
 
 public sealed class ReviewReadRepository(FlowerShopDbContext db) : IReviewReadRepository
 {
-    // Reuse this visibility predicate for the product rating aggregation in step 5.11.7.
-    // Historical financial anomalies belong to integrity audits; creation checks payment.
     private IQueryable<Review> PublishedForProduct(Guid productId) => db.Reviews.AsNoTracking()
-        .Where(x => x.ProductId == productId && x.Product.IsActive &&
-            x.Status == ReviewStatus.Published &&
-            x.OrderItem.ProductId == x.ProductId && x.OrderItem.Order.UserId == x.UserId);
+        .PublishedForActiveProducts().Where(x => x.ProductId == productId);
 
     public async Task<(IReadOnlyList<Review> Rows, int TotalCount)> GetPublicPageAsync(
         Guid productId, int? rating, int page, int pageSize, CancellationToken cancellationToken = default)

@@ -1,4 +1,4 @@
-﻿using FlowerShop.Application.DTOs.Products;
+using FlowerShop.Application.DTOs.Products;
 using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Mappings;
 using FlowerShop.Domain.Entities;
@@ -8,37 +8,30 @@ namespace FlowerShop.Application.Queries;
 
 public sealed class ProductQueryService(
     IReadOnlyQueryRepository<Product> queryRepository,
-    IGenericRepository<Product> productRepository)
+    IGenericRepository<Product> productRepository,
+    IProductRatingReadRepository ratings)
     : IProductQueryService
 {
     public IQueryable<ProductODataDto> QueryProducts()
-        => queryRepository.Query()
-            .Where(x => x.IsActive)
-            .Select(ProductMapper.Projection);
+        => ratings.QueryActiveProducts().Select(ProductRatingMapper.Projection);
 
     public async Task<ProductODataDto?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        var product = await productRepository.GetByAsync(
-            x => x.Id == id && x.IsActive,
-            cancellationToken: cancellationToken);
-
-        return product?.ToDto();
+        var row = await ratings.GetActiveByIdAsync(id, cancellationToken);
+        return row is null ? null : ProductRatingMapper.ToDto(row);
     }
+
     public IQueryable<AdminProductODataDto> QueryAdminProducts()
-        => queryRepository.Query()
-            .Select(ProductMapper.AdminProjection);
+        => queryRepository.Query().Select(ProductMapper.AdminProjection);
 
     public async Task<AdminProductODataDto?> GetAdminByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        var product = await productRepository.GetByIdAsync(
-            id,
+        var product = await productRepository.GetByIdAsync(id,
             cancellationToken: cancellationToken);
-
         return product?.ToAdminDto();
     }
-
 }

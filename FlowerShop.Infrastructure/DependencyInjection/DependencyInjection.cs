@@ -42,6 +42,8 @@ public static class DependencyInjection
 
         services.AddScoped<IAdminReviewReadRepository, AdminReviewReadRepository>();
 
+        services.AddScoped<IProductRatingReadRepository, ProductRatingReadRepository>();
+
         return services;
     }
 }

@@ -13,8 +13,18 @@ namespace FlowerShop.Application.Queries;
 public sealed class ReviewQueryService(
     IReviewReadRepository reviews,
     IGenericRepository<Product> products,
-    IUserAccessService userAccessService) : IReviewQueryService
+    IUserAccessService userAccessService,
+    IProductRatingReadRepository ratings) : IReviewQueryService
 {
+    public async Task<ProductReviewSummaryDto> GetPublicSummaryAsync(Guid productId,
+        CancellationToken cancellationToken = default)
+    {
+        if (productId == Guid.Empty) throw new ValidationException("PRODUCT_ID_REQUIRED");
+        var row = await ratings.GetActiveByIdAsync(productId, cancellationToken)
+            ?? throw new BusinessException(BusinessErrorType.NotFound, "PRODUCT_NOT_FOUND");
+        return ProductRatingMapper.ToSummary(row);
+    }
+
     public async Task<ReviewPageDto<ReviewDto>> GetPublicPageAsync(Guid productId, int? rating = null,
         int page = 1, int pageSize = 10, CancellationToken cancellationToken = default)
     {

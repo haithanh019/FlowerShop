@@ -502,6 +502,8 @@ artifacts/
 **/appsettings.Development.json
 **/appsettings.Local.json
 **/appsettings.*.local.json
+**/appsettings.Production.json
+**/appsettings.Staging.json
 **/secrets.json
 *.pfx
 *.p12

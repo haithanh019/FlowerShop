@@ -1,0 +1,148 @@
+using System.Net;
+using FlowerShop.API.Deployment;
+using FlowerShop.IntegrationTests.Helpers;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Xunit;
+
+namespace FlowerShop.IntegrationTests.Architecture;
+
+public sealed class BackendDeploymentTests
+{
+    [Fact]
+    public void DevelopmentAndTesting_ShouldPreserveDefaultRolloutAndDenyUnconfiguredOrigins()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:DefaultConnection"] = "Server=localhost;Database=FlowerShop_Test;Integrated Security=True;TrustServerCertificate=True"
+        }).Build();
+        var settings = DeploymentSettings.Load(config, deployed: false);
+        Assert.Null(settings.VoucherRedemptionEnabled);
+        var policy = settings.CreateCorsPolicy();
+        Assert.False(policy.AllowAnyOrigin);
+        Assert.False(policy.IsOriginAllowed("https://untrusted.example.invalid"));
+        Assert.False(policy.SupportsCredentials);
+    }
+
+    [Fact]
+    public void Deployment_ShouldUseExplicitRolloutAndExactHttpsOrigins()
+    {
+        var settings = DeploymentSettings.Load(Config(), deployed: true);
+        Assert.False(settings.VoucherRedemptionEnabled);
+        var policy = settings.CreateCorsPolicy();
+        Assert.True(policy.IsOriginAllowed("https://shop.example.invalid"));
+        Assert.False(policy.IsOriginAllowed("https://shop.example.invalid.evil.invalid"));
+        Assert.False(policy.IsOriginAllowed("http://shop.example.invalid"));
+        Assert.False(policy.IsOriginAllowed("https://shop.example.invalid:444"));
+        Assert.False(policy.AllowAnyOrigin);
+        Assert.False(policy.AllowAnyHeader);
+        Assert.False(policy.AllowAnyMethod);
+        Assert.False(policy.SupportsCredentials);
+        Assert.Contains("Authorization", policy.Headers);
+        Assert.Contains("PATCH", policy.Methods);
+        Assert.Contains("Location", policy.ExposedHeaders);
+    }
+
+    [Theory]
+    [InlineData("AllowedHosts", "*")]
+    [InlineData("AllowedHosts", "")]
+    [InlineData("Cors:AllowedOrigins:0", "*")]
+    [InlineData("Cors:AllowedOrigins:0", "http://shop.example.invalid")]
+    [InlineData("Cors:AllowedOrigins:0", "https://shop.example.invalid/path")]
+    [InlineData("Checkout:VoucherRedemptionEnabled", null)]
+    [InlineData("Checkout:VoucherRedemptionEnabled", "maybe")]
+    [InlineData("Cloudinary:ApiSecret", "")]
+    [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop_Test;Integrated Security=True;Encrypt=True")]
+    [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop;Integrated Security=True;Encrypt=False")]
+    [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop;Integrated Security=True;Encrypt=True;TrustServerCertificate=True")]
+    [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop;Integrated Security=True;Encrypt=True;MultipleActiveResultSets=True")]
+    public void Deployment_ShouldRejectUnsafeOrMissingConfiguration(string key, string? value)
+    {
+        Assert.Throws<InvalidOperationException>(() => DeploymentSettings.Load(Config(key, value), deployed: true));
+    }
+
+    [Fact]
+    public async Task HealthEndpoints_ShouldBeAnonymousAndReportReadyWithoutExposingDetails()
+    {
+        using var factory = new TestApiFactory(Connection());
+        using var client = factory.CreateClient(ClientOptions());
+        using var live = await client.GetAsync("/health/live");
+        using var ready = await client.GetAsync("/health/ready");
+        Assert.Equal(HttpStatusCode.OK, live.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
+        Assert.Equal("Healthy", await live.Content.ReadAsStringAsync());
+        Assert.Equal("Healthy", await ready.Content.ReadAsStringAsync());
+        Assert.True(ready.Headers.CacheControl?.NoStore == true);
+        using var openapi = await client.GetAsync("/openapi/v1.json");
+        Assert.Equal(HttpStatusCode.NotFound, openapi.StatusCode);
+    }
+
+    [Fact]
+    public async Task UnhealthyReadinessCheck_ShouldReturn503WithoutAffectingLiveness()
+    {
+        using var factory = new TestApiFactory(Connection());
+        using var modified = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddHealthChecks().AddCheck("forced-unhealthy", () => HealthCheckResult.Unhealthy("Private test diagnostic"), tags: ["ready"])));
+        using var client = modified.CreateClient(ClientOptions());
+        using var live = await client.GetAsync("/health/live");
+        using var ready = await client.GetAsync("/health/ready");
+        Assert.Equal(HttpStatusCode.OK, live.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, ready.StatusCode);
+        Assert.Equal("Unhealthy", await ready.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task CorsPreflight_ShouldAllowOnlyConfiguredOriginBeforeAuthorization()
+    {
+        // Use the real middleware with a test-only policy; pure tests above validate config parsing.
+        using var factory = new TestApiFactory(Connection());
+        var policy = DeploymentSettings.Load(Config(), deployed: true).CreateCorsPolicy();
+        using var modified = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.PostConfigure<CorsOptions>(options => options.AddPolicy(DeploymentSettings.CorsPolicyName, policy))));
+        using var client = modified.CreateClient(ClientOptions());
+        async Task<HttpResponseMessage> Preflight(string origin)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Options, "/api/cart");
+            request.Headers.Add("Origin", origin);
+            request.Headers.Add("Access-Control-Request-Method", "GET");
+            request.Headers.Add("Access-Control-Request-Headers", "authorization");
+            return await client.SendAsync(request);
+        }
+        const string allowedOrigin = "https://shop.example.invalid";
+        using var allowed = await Preflight(allowedOrigin);
+        Assert.Equal(HttpStatusCode.NoContent, allowed.StatusCode);
+        Assert.Equal(allowedOrigin, Assert.Single(allowed.Headers.GetValues("Access-Control-Allow-Origin")));
+        Assert.False(allowed.Headers.Contains("Access-Control-Allow-Credentials"));
+        using var denied = await Preflight("https://untrusted.example.invalid");
+        Assert.False(denied.Headers.Contains("Access-Control-Allow-Origin"));
+        using var anonymous = await client.GetAsync("/api/cart");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+    }
+
+    private static IConfiguration Config(string? key = null, string? value = null)
+    {
+        var entries = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:DefaultConnection"] = "Server=localhost;Database=FlowerShop;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;MultipleActiveResultSets=False",
+            ["AllowedHosts"] = "api.example.invalid",
+            ["Cors:AllowedOrigins:0"] = "https://shop.example.invalid",
+            ["Checkout:VoucherRedemptionEnabled"] = "false",
+            ["Cloudinary:CloudName"] = "test-only",
+            ["Cloudinary:ApiKey"] = "test-only",
+            ["Cloudinary:ApiSecret"] = "test-only"
+        };
+        if (key is not null) entries[key] = value;
+        return new ConfigurationBuilder().AddInMemoryCollection(entries).Build();
+    }
+
+    private static WebApplicationFactoryClientOptions ClientOptions() => new()
+    {
+        BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false
+    };
+    private static string Connection() => Environment.GetEnvironmentVariable("FLOWERSHOP_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("Missing FLOWERSHOP_TEST_CONNECTION_STRING.");
+}

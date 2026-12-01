@@ -1,6 +1,7 @@
 # 5.13.7 - Run from the solution root, with API and other test writers stopped.
 # No migrations, git writes, source edits or credential output. Integration tests write fixture data.
 param(
+    [switch]$PreflightOnly,
     [ValidateRange(1,20)][int]$Repeat = 5,
     [string]$ResultsDirectory = (Join-Path ([System.IO.Path]::GetTempPath()) ('FlowerShop-Backend-Release-' + [Guid]::NewGuid().ToString('N')))
 )
@@ -19,6 +20,7 @@ try {
     $catalog = [string]$sql.PSBase.InitialCatalog
     $mars = [bool]$sql.PSBase.MultipleActiveResultSets
     $attachedFile = [string]$sql.PSBase.AttachDBFilename
+    $dataSource = [string]$sql.PSBase.DataSource
 } catch { throw 'Invalid or unsupported SQL Server test connection string. Check local configuration without sharing secrets.' }
 if (-not [string]::Equals($catalog, 'FlowerShop_Test', [System.StringComparison]::OrdinalIgnoreCase)) {
     throw 'Use FlowerShop_Test only. The effective SQL InitialCatalog must equal FlowerShop_Test.'
@@ -27,7 +29,32 @@ if ($mars) { throw 'Disable MARS.' }
 if (-not [string]::IsNullOrWhiteSpace($attachedFile)) {
     throw 'Do not use attached database files or extended properties in the test connection.'
 }
+if ([string]::IsNullOrWhiteSpace($dataSource)) { throw 'SQL Server instance is required in the test connection string.' }
+if ($dataSource.Contains('\\')) { throw 'SQL Server instance name contains two consecutive backslashes. Use a single backslash between server and instance in PowerShell.' }
 Write-Host 'Test connection configuration PASS: FlowerShop_Test; MARS disabled.'
+# Fail before restore/build if the server is inaccessible. This probe uses the
+# Windows PowerShell SQL client; the EF Core tests still use Microsoft.Data.SqlClient.
+# Do not rewrite the supplied connection string, log secrets or modify business data.
+$probe = $null
+$command = $null
+try {
+    $probe = [System.Data.SqlClient.SqlConnection]::new($env:FLOWERSHOP_TEST_CONNECTION_STRING)
+    $probe.Open()
+    $command = $probe.CreateCommand()
+    $command.CommandText = 'SELECT DB_NAME();'
+    $command.CommandTimeout = 5
+    $connectedCatalog = [string]$command.ExecuteScalar()
+} catch {
+    throw 'SQL connectivity preflight failed. Verify the exact server/instance in SSMS, SQL Server service status, authentication and access to FlowerShop_Test. No connection string or credentials are printed.'
+} finally {
+    if ($null -ne $command) { $command.Dispose() }
+    if ($null -ne $probe) { $probe.Dispose() }
+}
+if (-not [string]::Equals($connectedCatalog, 'FlowerShop_Test', [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Connected database is not FlowerShop_Test. Stop before running tests.'
+}
+Write-Host 'SQL connectivity preflight PASS: connected to FlowerShop_Test.'
+if ($PreflightOnly) { return }
 # An explicit false flag conflicts with enabled-rollout acceptance fixtures.
 if ($null -ne $env:Checkout__VoucherRedemptionEnabled -and $env:Checkout__VoucherRedemptionEnabled -ne 'true') { throw 'Use the enabled voucher rollout for release regression; disabled rollout is tested separately by existing tests.' }
 

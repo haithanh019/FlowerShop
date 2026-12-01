@@ -29,8 +29,8 @@
 
   <!-- Keep machine-local configuration available for local runs, but never publish it. -->
   <ItemGroup>
-    <Content Update="**/appsettings.Development.json;**/appsettings.Local.json;**/appsettings.*.local.json;**/secrets.json;**/.env;**/.env.*" CopyToPublishDirectory="Never" />
-    <None Update="**/appsettings.Development.json;**/appsettings.Local.json;**/appsettings.*.local.json;**/secrets.json;**/.env;**/.env.*" CopyToPublishDirectory="Never" />
+    <Content Update="**/appsettings.Development.json;**/appsettings.Local.json;**/appsettings.Production.json;**/appsettings.Staging.json;**/appsettings.*.local.json;**/secrets.json;**/.env;**/.env.*" CopyToPublishDirectory="Never" />
+    <None Update="**/appsettings.Development.json;**/appsettings.Local.json;**/appsettings.Production.json;**/appsettings.Staging.json;**/appsettings.*.local.json;**/secrets.json;**/.env;**/.env.*" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-﻿using FlowerShop.Application.DTOs.Carts;
+using FlowerShop.Application.DTOs.Carts;
 using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +8,8 @@ namespace FlowerShop.API.Controllers;
 
 [ApiController]
 [Route("api/cart")]
-[Authorize]
+[Authorize(Roles = "Customer")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class CartController(
     ICartQueryService queryService,
     ICartService cartService) : ControllerBase
@@ -34,9 +35,7 @@ public sealed class CartController(
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        await cartService.AddItemAsync(
-            userId, dto, cancellationToken);
-
+        await cartService.AddItemAsync(userId, dto, cancellationToken);
         return NoContent();
     }
 
@@ -49,9 +48,7 @@ public sealed class CartController(
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        await cartService.UpdateQuantityAsync(
-            userId, cartItemId, dto, cancellationToken);
-
+        await cartService.UpdateQuantityAsync(userId, cartItemId, dto, cancellationToken);
         return NoContent();
     }
 
@@ -63,17 +60,10 @@ public sealed class CartController(
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        await cartService.RemoveItemAsync(
-            userId, cartItemId, cancellationToken);
-
+        await cartService.RemoveItemAsync(userId, cartItemId, cancellationToken);
         return NoContent();
     }
 
-    private bool TryGetUserId(out Guid userId)
-    {
-        return Guid.TryParse(
-            User.FindFirst("sub")?.Value,
-            out userId)
-            && userId != Guid.Empty;
-    }
+    private bool TryGetUserId(out Guid userId) =>
+        Guid.TryParse(User.FindFirst("sub")?.Value, out userId) && userId != Guid.Empty;
 }

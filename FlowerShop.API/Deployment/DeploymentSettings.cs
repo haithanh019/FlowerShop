@@ -1,0 +1,81 @@
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.Data.SqlClient;
+
+namespace FlowerShop.API.Deployment;
+
+// Startup-only configuration. Never serialize or log this object or its connection string.
+public sealed class DeploymentSettings
+{
+    public const string CorsPolicyName = "FlowerShopFrontend";
+    public string ConnectionString { get; }
+    public string[] AllowedOrigins { get; }
+    public bool? VoucherRedemptionEnabled { get; }
+
+    private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled)
+    {
+        ConnectionString = connectionString;
+        AllowedOrigins = origins;
+        VoucherRedemptionEnabled = voucherEnabled;
+    }
+
+    public static DeploymentSettings Load(IConfiguration configuration, bool deployed)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        var connection = configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connection))
+            throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+
+        var origins = configuration.GetSection("Cors:AllowedOrigins").GetChildren()
+            .Select(x => x.Value ?? string.Empty).ToArray();
+        foreach (var origin in origins)
+        {
+            // Origins are exact scheme/host/port values, not URLs with paths or wildcards.
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) ||
+                string.IsNullOrEmpty(uri.Host) || origin.Contains('*') ||
+                !string.Equals(origin, uri.GetLeftPart(UriPartial.Authority), StringComparison.Ordinal) ||
+                !string.IsNullOrEmpty(uri.UserInfo) || (deployed && uri.Scheme != Uri.UriSchemeHttps))
+                throw new InvalidOperationException("Cors:AllowedOrigins must contain canonical origins only; deployed origins must use HTTPS.");
+        }
+        origins = origins.Distinct(StringComparer.Ordinal).ToArray();
+
+        bool? voucherEnabled = null;
+        var flag = configuration["Checkout:VoucherRedemptionEnabled"];
+        if (flag is not null)
+        {
+            if (!bool.TryParse(flag, out var enabled))
+                throw new InvalidOperationException("Checkout:VoucherRedemptionEnabled must be true or false.");
+            voucherEnabled = enabled;
+        }
+
+        if (deployed)
+        {
+            if (voucherEnabled is null)
+                throw new InvalidOperationException("Checkout:VoucherRedemptionEnabled must be explicitly configured for deployment.");
+            var hosts = (configuration["AllowedHosts"] ?? string.Empty)
+                .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (hosts.Length == 0 || hosts.Any(x => x.Contains('*') || x.Contains('/') || x.Contains(':') || x.Any(char.IsWhiteSpace)))
+                throw new InvalidOperationException("AllowedHosts must explicitly list deployed host names without wildcards, schemes or ports.");
+
+            SqlConnectionStringBuilder sql;
+            try { sql = new SqlConnectionStringBuilder(connection); }
+            catch (ArgumentException) { throw new InvalidOperationException("DefaultConnection is not a valid SQL Server connection string."); }
+            if (string.IsNullOrWhiteSpace(sql.DataSource) || string.IsNullOrWhiteSpace(sql.InitialCatalog) ||
+                string.Equals(sql.InitialCatalog, "FlowerShop_Test", StringComparison.OrdinalIgnoreCase) ||
+                sql.MultipleActiveResultSets || sql.TrustServerCertificate ||
+                !new[] { "Mandatory", "Strict", "True" }.Contains(sql.Encrypt.ToString(), StringComparer.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Deployment requires an explicit non-test SQL database, MARS disabled, encryption enabled and certificate validation.");
+            foreach (var field in new[] { "CloudName", "ApiKey", "ApiSecret" })
+                if (string.IsNullOrWhiteSpace(configuration[$"Cloudinary:{field}"]))
+                    throw new InvalidOperationException($"Cloudinary:{field} is required for deployment.");
+        }
+        return new DeploymentSettings(connection, origins, voucherEnabled);
+    }
+
+    public CorsPolicy CreateCorsPolicy() => new CorsPolicyBuilder()
+        .WithOrigins(AllowedOrigins)
+        .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        .WithHeaders("Authorization", "Content-Type", "Accept", "OData-Version", "OData-MaxVersion", "Prefer")
+        .WithExposedHeaders("Location", "Retry-After", "OData-Version", "WWW-Authenticate")
+        .Build();
+}

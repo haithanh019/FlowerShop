@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using FlowerShop.Application.Common.Notifications;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Idempotency;
 using FlowerShop.Application.Common.Pricing;
@@ -208,6 +209,7 @@ public sealed class CheckoutService(
                     ]
                 };
                 await unitOfWork.GetRepository<Order>().AddAsync(order, ct);
+                await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, order.CreatedAt, ct);
 
                 // 10. Clear checked-out CartItems.
                 foreach (var cartItem in cartItems)

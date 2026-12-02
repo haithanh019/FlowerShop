@@ -1,0 +1,885 @@
+[
+  {
+    "controller": "AuthController",
+    "role": "Public",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "request": "LoginDto",
+    "response": "LoginResponseDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AuthController",
+    "role": "Public",
+    "method": "POST",
+    "path": "/api/auth/register",
+    "request": "RegisterDto",
+    "response": "RegisterResponseDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CartController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/cart",
+    "request": null,
+    "response": "CartDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CartController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/cart/items",
+    "request": "AddCartItemDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CartController",
+    "role": "Customer",
+    "method": "PUT",
+    "path": "/api/cart/items/{cartItemId}",
+    "request": "UpdateCartItemDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CartController",
+    "role": "Customer",
+    "method": "DELETE",
+    "path": "/api/cart/items/{cartItemId}",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CheckoutController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/orders/checkout",
+    "request": "CheckoutRequestDto",
+    "response": "CheckoutResultDto",
+    "success": [
+      200,
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "VouchersController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/vouchers/available",
+    "request": null,
+    "response": "CustomerVoucherPageDto",
+    "success": [
+      200
+    ],
+    "query": [
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "VouchersController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/vouchers/preview",
+    "request": "VoucherPreviewRequestDto",
+    "response": "VoucherPreviewResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "OrdersController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/orders",
+    "request": null,
+    "response": "OrderHistoryDto",
+    "success": [
+      200
+    ],
+    "query": [
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "OrdersController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/orders/{orderId}",
+    "request": null,
+    "response": "OrderDetailDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserProfileController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/me/profile",
+    "request": null,
+    "response": "UserProfileDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserProfileController",
+    "role": "Customer",
+    "method": "PUT",
+    "path": "/api/me/profile",
+    "request": "UpdateUserProfileDto",
+    "response": "UserProfileDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductStockController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/products/{id}/stock/increase",
+    "request": "StockChangeDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductStockController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/products/{id}/stock/decrease",
+    "request": "StockChangeDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminReviewsController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/reviews",
+    "request": null,
+    "response": "ReviewPageDto<AdminReviewDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "productId",
+      "userId",
+      "status",
+      "rating",
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminReviewsController",
+    "role": "Admin",
+    "method": "PATCH",
+    "path": "/api/admin/reviews/{reviewId}/status",
+    "request": "UpdateReviewStatusDto",
+    "response": "AdminReviewDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductReviewsController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/api/products/{productId}/reviews",
+    "request": null,
+    "response": "ReviewPageDto<ReviewDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "rating",
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductReviewsController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/api/products/{productId}/reviews/summary",
+    "request": null,
+    "response": "ProductReviewSummaryDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductCommandsController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/products",
+    "request": "CreateProductDto",
+    "response": "AdminProductODataDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductCommandsController",
+    "role": "Admin",
+    "method": "PUT",
+    "path": "/api/products/{id}",
+    "request": "UpdateProductDto",
+    "response": "AdminProductODataDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductCommandsController",
+    "role": "Admin",
+    "method": "DELETE",
+    "path": "/api/products/{id}",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CategoryCommandsController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/categories",
+    "request": "CreateCategoryDto",
+    "response": "CategoryODataDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CategoryCommandsController",
+    "role": "Admin",
+    "method": "PUT",
+    "path": "/api/categories/{id}",
+    "request": "UpdateCategoryDto",
+    "response": "CategoryODataDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CategoryCommandsController",
+    "role": "Admin",
+    "method": "DELETE",
+    "path": "/api/categories/{id}",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrdersQueryController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/orders",
+    "request": null,
+    "response": "AdminOrderPageDto",
+    "success": [
+      200
+    ],
+    "query": [
+      "status",
+      "customerUserId",
+      "orderCodeKeyword",
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrdersQueryController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/orders/{orderId}",
+    "request": null,
+    "response": "AdminOrderDetailDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "CustomerOrderCancellationController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/orders/{orderId}/cancel",
+    "request": null,
+    "response": "OrderStatusUpdateResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductImagesController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/products/{productId}/images",
+    "request": "multipart:file",
+    "response": "ProductImageDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductImagesController",
+    "role": "Admin",
+    "method": "DELETE",
+    "path": "/api/products/{productId}/images/{imageId}",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductImagesController",
+    "role": "Admin",
+    "method": "PUT",
+    "path": "/api/products/{productId}/images/{imageId}/primary",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductImagesController",
+    "role": "Admin",
+    "method": "PUT",
+    "path": "/api/products/{productId}/images/order",
+    "request": "ReorderProductImagesDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductImagesController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/products/{productId}/images",
+    "request": null,
+    "response": "IReadOnlyList<ProductImageDto>",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductImagesController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/api/products/{productId}/images",
+    "request": null,
+    "response": "IReadOnlyList<ProductImageDto>",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ReviewsController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/reviews/me",
+    "request": null,
+    "response": "ReviewPageDto<CustomerReviewDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "status",
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ReviewsController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/reviews/eligible-items",
+    "request": null,
+    "response": "ReviewPageDto<EligibleReviewItemDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ReviewsController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/reviews",
+    "request": "CreateReviewDto",
+    "response": "CustomerReviewDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ReviewsController",
+    "role": "Customer",
+    "method": "PUT",
+    "path": "/api/reviews/{reviewId}",
+    "request": "UpdateReviewDto",
+    "response": "CustomerReviewDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ReviewsController",
+    "role": "Customer",
+    "method": "DELETE",
+    "path": "/api/reviews/{reviewId}",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminVouchersController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/vouchers",
+    "request": null,
+    "response": "AdminVoucherPageDto",
+    "success": [
+      200
+    ],
+    "query": [
+      "codeKeyword",
+      "discountType",
+      "status",
+      "sort",
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminVouchersController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/vouchers/{voucherId}",
+    "request": null,
+    "response": "AdminVoucherViewDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminVouchersController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/admin/vouchers",
+    "request": "CreateVoucherDto",
+    "response": "VoucherDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminVouchersController",
+    "role": "Admin",
+    "method": "PUT",
+    "path": "/api/admin/vouchers/{voucherId}",
+    "request": "UpdateVoucherDto",
+    "response": "VoucherDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminVouchersController",
+    "role": "Admin",
+    "method": "PATCH",
+    "path": "/api/admin/vouchers/{voucherId}/status",
+    "request": "UpdateVoucherStatusDto",
+    "response": "VoucherDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrderManagementController",
+    "role": "Admin",
+    "method": "PATCH",
+    "path": "/api/admin/orders/{orderId}/status",
+    "request": "UpdateOrderStatusRequestDto",
+    "response": "OrderStatusUpdateResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrderManagementController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/admin/orders/{orderId}/cancel",
+    "request": null,
+    "response": "OrderStatusUpdateResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrderManagementController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/admin/orders/{orderId}/payments/cod/confirm",
+    "request": null,
+    "response": "CodPaymentSettlementResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserAddressesController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/me/addresses",
+    "request": null,
+    "response": "IReadOnlyList<UserAddressDto>",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserAddressesController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/me/addresses/{addressId}",
+    "request": null,
+    "response": "UserAddressDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserAddressesController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/me/addresses",
+    "request": "UserAddressUpsertDto",
+    "response": "UserAddressDto",
+    "success": [
+      201
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserAddressesController",
+    "role": "Customer",
+    "method": "PUT",
+    "path": "/api/me/addresses/{addressId}",
+    "request": "UserAddressUpsertDto",
+    "response": "UserAddressDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserAddressesController",
+    "role": "Customer",
+    "method": "DELETE",
+    "path": "/api/me/addresses/{addressId}",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserAddressesController",
+    "role": "Customer",
+    "method": "PATCH",
+    "path": "/api/me/addresses/{addressId}/default",
+    "request": null,
+    "response": "UserAddressDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "NotificationsController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/notifications",
+    "request": null,
+    "response": "NotificationPageDto",
+    "success": [
+      200
+    ],
+    "query": [
+      "isRead",
+      "type",
+      "page",
+      "pageSize"
+    ],
+    "protocol": "REST"
+  },
+  {
+    "controller": "NotificationsController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/notifications/unread-count",
+    "request": null,
+    "response": "UnreadNotificationCountDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "NotificationsController",
+    "role": "Customer",
+    "method": "PATCH",
+    "path": "/api/notifications/{notificationId}/read",
+    "request": null,
+    "response": "NotificationDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "NotificationsController",
+    "role": "Customer",
+    "method": "PATCH",
+    "path": "/api/notifications/read-all",
+    "request": null,
+    "response": "MarkAllNotificationsReadResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "ProductsController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/odata/v1/Products",
+    "request": null,
+    "response": "ODataCollection<ProductODataDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "$filter",
+      "$orderby",
+      "$select",
+      "$top",
+      "$skip",
+      "$count"
+    ],
+    "protocol": "OData"
+  },
+  {
+    "controller": "ProductsController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/odata/v1/Products({key})",
+    "request": null,
+    "response": "ProductODataDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "OData"
+  },
+  {
+    "controller": "CategoriesController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/odata/v1/Categories",
+    "request": null,
+    "response": "ODataCollection<CategoryODataDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "$filter",
+      "$orderby",
+      "$select",
+      "$top",
+      "$skip",
+      "$count"
+    ],
+    "protocol": "OData"
+  },
+  {
+    "controller": "CategoriesController",
+    "role": "Public",
+    "method": "GET",
+    "path": "/odata/v1/Categories({key})",
+    "request": null,
+    "response": "CategoryODataDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "OData"
+  },
+  {
+    "controller": "AdminProductsController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/odata/v1/AdminProducts",
+    "request": null,
+    "response": "ODataCollection<AdminProductODataDto>",
+    "success": [
+      200
+    ],
+    "query": [
+      "$filter",
+      "$orderby",
+      "$select",
+      "$top",
+      "$skip",
+      "$count"
+    ],
+    "protocol": "OData"
+  },
+  {
+    "controller": "AdminProductsController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/odata/v1/AdminProducts({key})",
+    "request": null,
+    "response": "AdminProductODataDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "OData"
+  }
+]

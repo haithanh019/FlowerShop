@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using FlowerShop.Application.Common.Notifications;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Services;
@@ -149,6 +150,7 @@ public sealed class AdminOrderStatusService(
 
                 order.Status = targetStatus;
                 order.UpdatedAt = now;
+                await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, now, ct);
 
                 // UnitOfWork automatically calls SaveChangesAsync()
                 // and CommitAsync() before returning this result.

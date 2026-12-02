@@ -1,0 +1,68 @@
+using FlowerShop.Domain.Entities;
+using FlowerShop.Domain.Enums;
+using FlowerShop.Domain.Interfaces;
+
+namespace FlowerShop.Application.Common.Notifications;
+
+// Internal, stage-only writer. The calling business service owns the transaction,
+// locks, validation and commit. Never dispatch external messages here.
+internal static class OrderNotificationWriter
+{
+    internal static Task StageStatusAsync(IUnitOfWork unitOfWork, Order order,
+        DateTime occurredAtUtc, CancellationToken cancellationToken)
+        => StageAsync(unitOfWork, order, order.Status switch
+        {
+            OrderStatus.Pending => NotificationEventKind.OrderPlaced,
+            OrderStatus.Confirmed => NotificationEventKind.OrderConfirmed,
+            OrderStatus.Preparing => NotificationEventKind.OrderPreparing,
+            OrderStatus.Shipping => NotificationEventKind.OrderShipping,
+            OrderStatus.Delivered => NotificationEventKind.OrderDelivered,
+            OrderStatus.Cancelled => NotificationEventKind.OrderCancelled,
+            _ => throw new InvalidOperationException("NOTIFICATION_ORDER_STATUS_INVALID")
+        }, occurredAtUtc, cancellationToken);
+
+    internal static Task StageCodCollectedAsync(IUnitOfWork unitOfWork, Order order,
+        DateTime occurredAtUtc, CancellationToken cancellationToken)
+    {
+        if (order.Status != OrderStatus.Shipping)
+            throw new InvalidOperationException("NOTIFICATION_ORDER_STATUS_INVALID");
+        return StageAsync(unitOfWork, order, NotificationEventKind.CodPaymentCollected,
+            occurredAtUtc, cancellationToken);
+    }
+
+    private static Task StageAsync(IUnitOfWork unitOfWork, Order order,
+        NotificationEventKind kind, DateTime occurredAtUtc, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (order.Id == Guid.Empty || order.UserId == Guid.Empty ||
+            string.IsNullOrWhiteSpace(order.OrderCode) || occurredAtUtc.Kind != DateTimeKind.Utc)
+            throw new InvalidOperationException("NOTIFICATION_ORDER_EVENT_INVALID");
+
+        var (title, content) = kind switch
+        {
+            NotificationEventKind.OrderPlaced => ("Đặt hàng thành công", $"Đơn hàng {order.OrderCode} đã được tạo thành công."),
+            NotificationEventKind.OrderConfirmed => ("Đơn hàng đã được xác nhận", $"Cửa hàng đã xác nhận đơn hàng {order.OrderCode}."),
+            NotificationEventKind.OrderPreparing => ("Đơn hàng đang được chuẩn bị", $"Cửa hàng đang chuẩn bị đơn hàng {order.OrderCode}."),
+            NotificationEventKind.OrderShipping => ("Đơn hàng đang được giao", $"Đơn hàng {order.OrderCode} đang trên đường giao đến bạn."),
+            NotificationEventKind.OrderDelivered => ("Đơn hàng đã được giao", $"Đơn hàng {order.OrderCode} đã được giao thành công."),
+            NotificationEventKind.OrderCancelled => ("Đơn hàng đã bị hủy", $"Đơn hàng {order.OrderCode} đã được hủy."),
+            NotificationEventKind.CodPaymentCollected => ("Đã ghi nhận thanh toán COD", $"Cửa hàng đã ghi nhận thanh toán COD cho đơn hàng {order.OrderCode}."),
+            _ => throw new InvalidOperationException("NOTIFICATION_EVENT_KIND_INVALID")
+        };
+        // SQL datetime2(3) stores UTC values without their DateTime.Kind.
+        var ticks = Math.Max(occurredAtUtc.Ticks, order.CreatedAt.Ticks);
+        var createdAt = new DateTime(ticks - ticks % TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
+        return unitOfWork.GetRepository<Notification>().AddAsync(new Notification
+        {
+            UserId = order.UserId,
+            OrderId = order.Id,
+            Type = kind == NotificationEventKind.CodPaymentCollected
+                ? NotificationType.Payment : NotificationType.Order,
+            EventKind = kind,
+            Title = title,
+            Content = content,
+            TargetUrl = $"/orders/{order.Id:D}",
+            CreatedAt = createdAt
+        }, cancellationToken);
+    }
+}

@@ -1,6 +1,7 @@
 import { buildEndpointPath, getEndpoint } from "./endpoints";
 import { buildPublicBffPath, buildQuery, parsePublicBffSegments } from "./request-path";
 import { TransportError } from "./fetch-json";
+import { normalizeBackendFailure } from "./api-error";
 
 function json(data, status, retryAfter = null) {
   const headers = new Headers({ "Cache-Control": "no-store" });
@@ -66,7 +67,7 @@ export async function handlePublicBff(request, segments, getClient) {
     });
     if (result.status >= 500) return failure("BACKEND_UNAVAILABLE", 502);
     if (result.status >= 400)
-      return failure("BACKEND_REQUEST_FAILED", result.status, result.retryAfter);
+      return json(normalizeBackendFailure(result), result.status, result.retryAfter);
     return json(
       rewriteNextLink(result.data, client.origin, route.key, route.params),
       result.status,

@@ -1,4 +1,5 @@
 import { SITE } from "@/constants/site";
+import QueryProvider from "@/providers/query-provider";
 import "./globals.css";
 
 export const metadata = {
@@ -12,7 +13,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang={SITE.locale}>
-      <body>{children}</body>
+      <body>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

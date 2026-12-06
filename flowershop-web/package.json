@@ -16,7 +16,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "verify": "npm run check && npm run test:coverage && npm run build && npm run test:e2e"
+    "verify": "npm run check && npm run test:coverage && npm run build && npm run test:e2e",
+    "test:live": "vitest run --config vitest.live.config.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.5",

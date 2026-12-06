@@ -4,47 +4,52 @@ Frontend of the FlowerShop single-shop / COD MVP.
 
 ## Development
 
-Requirements: Node.js 24 LTS, npm, and the existing JavaScript Next.js App Router scaffold with Tailwind CSS 4. Keep the existing Next.js, React, Tailwind and PostCSS dependencies; use the committed package-lock.json.
+Requirements: Node.js 24 LTS (24.6+ for system CA support), npm, and the existing JavaScript Next.js App Router scaffold with Tailwind CSS 4. Use the committed package-lock.json.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. For production verification, stop the dev server and run `npm run check`, `npm run build`, then `npm run start`.
+Open http://localhost:3000. For production verification, stop the dev server and run `npm run verify`.
 
-## Code quality
+## Code quality and testing
 
-ESLint checks Next.js and React code. Prettier handles formatting. EditorConfig applies consistent editor settings within this frontend only.
+| Command                   | Purpose                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `npm run lint`            | Lint with zero warnings allowed                        |
+| `npm run lint:fix`        | Apply available ESLint fixes                           |
+| `npm run format`          | Format supported files                                 |
+| `npm run format:check`    | Verify formatting without writing files                |
+| `npm run check`           | Run lint and formatting checks                         |
+| `npm run test`            | Offline unit, component and integration tests          |
+| `npm run test:watch`      | Vitest watch mode                                      |
+| `npm run test:coverage`   | Offline tests and coverage                             |
+| `npm run test:e2e`        | Playwright production-server tests; build first        |
+| `npm run test:e2e:report` | Open Playwright HTML report                            |
+| `npm run verify`          | Offline regression, build and Playwright               |
+| `npm run test:live`       | Opt-in local backend/BFF connectivity audit; see below |
 
-| Command                | Purpose                                 |
-| ---------------------- | --------------------------------------- |
-| `npm run lint`         | Lint with zero warnings allowed         |
-| `npm run lint:fix`     | Apply available ESLint fixes            |
-| `npm run format`       | Format supported files                  |
-| `npm run format:check` | Verify formatting without writing files |
-| `npm run check`        | Run lint and formatting checks          |
-
-Use UTF-8, LF, two spaces, double quotes, semicolons, and a 100-character target line width. Run `npm run format` before `npm run check`. Do not format generated output or secrets. Commit package.json and package-lock.json together when dependencies change.
+Use UTF-8, LF, two spaces, double quotes, semicolons, and a 100-character target line width. Run `npm run format` before `npm run check`. Use `.jsx` for files containing JSX and `.js` for other JavaScript modules. Do not format generated output or secrets. Commit package.json and package-lock.json together when dependencies change.
 
 ## Configuration
 
-Copy `.env.example` to `.env.local` if the file does not already exist. Adjust the API origin to the actual HTTPS launch URL. `BACKEND_API_URL` is reserved for the server-side BFF in Phase 6.2; this foundation does not make API requests. Never place JWT signing keys, connection strings, Cloudinary credentials, or bearer tokens in frontend environment files. Do not disable TLS verification.
+Copy `.env.example` to `.env.local` if the file does not already exist. Adjust the API origin to the actual HTTPS launch URL. `BACKEND_API_URL` is server-only. The public BFF exposes only the seven public GET actions. Never place JWT signing keys, connection strings, Cloudinary credentials, or bearer tokens in frontend environment files. Do not disable TLS verification.
 
 ## Structure
 
 | Path                   | Responsibility                                          |
 | ---------------------- | ------------------------------------------------------- |
-| `src/app`              | App Router pages, layouts and future BFF route handlers |
+| `src/app`              | App Router pages, layouts and BFF route handlers        |
 | `src/app/(storefront)` | Storefront routes without a URL prefix                  |
 | `src/components`       | Shared UI and layout components                         |
 | `src/features`         | Business-feature UI, hooks, services and mapping        |
-| `src/lib`              | Shared API, auth and OData infrastructure               |
+| `src/lib`              | Shared API, config, OData and query infrastructure      |
 | `src/hooks`            | Shared React hooks                                      |
-| `src/constants`        | Shared stable configuration and constants               |
+| `src/constants`        | Shared stable configuration and domain enums            |
 | `src/providers`        | Shared React providers                                  |
 | `src/utils`            | Shared pure helpers                                     |
-| `tests`                | Future unit, component, integration and E2E tests       |
+| `tests`                | Unit, component, integration, E2E and opt-in live tests |
 
 Only introduce subfolders and dependencies when needed. The `.gitkeep` files reserve top-level directories until their first implementation. Use `@/` for imports from `src`. The backend remains authoritative for business rules, authentication, permissions, stock and pricing. No direct database access from the frontend.
 
@@ -58,4 +63,6 @@ Only introduce subfolders and dependencies when needed. The `.gitkeep` files res
 
 ## Current scope
 
-6.1.3 — ESLint, Prettier & EditorConfig. Home and not-found pages are foundation placeholders, not the final storefront. Auth, API integration, design system, testing framework, and admin routes are intentionally deferred to their roadmap steps.
+6.2.8 — API Connectivity & Contract Audit. The foundation includes API registry, server environment validation, HTTP transport, read-only public BFF, error handling, OData builder, TanStack Query and shared utilities. Home and not-found pages are placeholders, not the final storefront. Authentication, protected BFF routes, design system and business features remain deferred.
+
+See [Phase 6.2 audit and live test instructions](docs/phase-6.2-audit.md). Run the live gate only against local processes and a local development database with suitable fixtures. It is intentionally separate from the offline regression gate.

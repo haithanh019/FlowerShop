@@ -1,0 +1,43 @@
+/* FlowerShop semantic design tokens. Keep Tailwind's spacing and breakpoint scales. */
+@theme static {
+  --color-primary: #46634f;
+  --color-primary-hover: #36503e;
+  --color-on-primary: #ffffff;
+  --color-accent: #c98793;
+  --color-on-accent: #26332b;
+  --color-background: #f8f5f0;
+  --color-surface: #ffffff;
+  --color-foreground: #26332b;
+  --color-muted: #58655c;
+  --color-border: #dcddd5;
+  --color-control-border: #7d897f;
+  --color-focus: #36503e;
+  --color-success: #28623b;
+  --color-success-soft: #e7f3e9;
+  --color-warning: #805414;
+  --color-warning-soft: #fff3d7;
+  --color-danger: #9e3440;
+  --color-danger-soft: #fce9eb;
+  --color-info: #285977;
+  --color-info-soft: #e7f1f7;
+
+  --font-sans: system-ui, "Segoe UI", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
+  --shadow-panel: 0 8px 32px rgb(38 51 43 / 0.08);
+  --container-content: 80rem;
+  --ease-brand: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --motion-duration-fast: 150ms;
+  --motion-duration-normal: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-normal: 0ms;
+  }
+}

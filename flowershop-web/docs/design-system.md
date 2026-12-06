@@ -1,0 +1,44 @@
+# FlowerShop design system — 6.3.1
+
+## Scope
+
+This step establishes a light, floral, restrained visual foundation using the existing Tailwind CSS v4 CSS-first setup. No dependencies, backend changes, layout/provider changes, remote fonts, or new business features. The home and not-found screens are foundation examples, not the final storefront.
+
+## Single source of truth
+
+`src/styles/theme.css` defines semantic tokens via `@theme static`; `src/app/globals.css` imports the theme and sets base styles. Use semantic Tailwind utilities (`bg-background`, `bg-surface`, `text-foreground`, `text-primary`, `text-muted`, `border-border`, `rounded-control`, `rounded-panel`, `shadow-panel`, `max-w-content`, `font-display`) or CSS variables. Do not duplicate brand hex values in feature components. Preserve Tailwind's default spacing, type scale and responsive breakpoints.
+
+| Role               | Token                      | Value                 |
+| ------------------ | -------------------------- | --------------------- |
+| Primary            | `primary`                  | `#46634f`             |
+| Primary hover      | `primary-hover`            | `#36503e`             |
+| Primary content    | `on-primary`               | `#ffffff`             |
+| Accent             | `accent`                   | `#c98793`             |
+| Accent content     | `on-accent`                | `#26332b`             |
+| Page               | `background`               | `#f8f5f0`             |
+| Surface            | `surface`                  | `#ffffff`             |
+| Body text          | `foreground`               | `#26332b`             |
+| Secondary text     | `muted`                    | `#58655c`             |
+| Decorative divider | `border`                   | `#dcddd5`             |
+| Control boundary   | `control-border`           | `#7d897f`             |
+| Focus              | `focus`                    | `#36503e`             |
+| Success            | `success` / `success-soft` | `#28623b` / `#e7f3e9` |
+| Warning            | `warning` / `warning-soft` | `#805414` / `#fff3d7` |
+| Danger             | `danger` / `danger-soft`   | `#9e3440` / `#fce9eb` |
+| Info               | `info` / `info-soft`       | `#285977` / `#e7f1f7` |
+
+Use white text on primary and dark text on accent; do not use white text on pink. Decorative borders are not intended to identify input controls. Use control-border for boundaries and focus for keyboard outlines on light surfaces. Future controls with dark backgrounds must verify focus contrast on their actual surrounding surfaces. Status colors must be accompanied by text or another non-color cue. Intended text pairs meet 4.5:1; boundary/focus pairs tested on light surfaces meet 3:1. This is not a comprehensive WCAG audit.
+
+## Typography and layout
+
+- Body: system-ui, Segoe UI, Arial, sans-serif. Display: Georgia, Times New Roman, serif (opt-in for headings). Playfair Display and Be Vietnam Pro are deferred until font files and licensing/build strategy are selected. No external font fetch.
+- Spacing: Tailwind default `0.25rem` base unit; common increments 4, 8, 12, 16, 24, 32, 48 and 64px at default 16px root size.
+- Responsive breakpoints: `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem, `2xl` 96rem. Mobile-first. Content max width 80rem via `max-w-content` when appropriate; foundation pages deliberately use `max-w-3xl`.
+- Control radius 10px, panel radius 16px at default root size. Panel shadow is subtle and not a substitute for control boundaries.
+- Light-only theme in this phase. Use motion duration variables for future transitions; reduced-motion preference sets them to zero. Other animations introduced later must honor the preference themselves. Do not remove keyboard focus outlines without an accessible replacement.
+
+## Acceptance
+
+From `flowershop-web`, stop any running frontend dev/start server, run `npm run format`, then `npm run verify`. The Playwright regression includes six new cases in `tests/e2e/design-tokens.spec.js`: actual compiled token values and contrast, applied body/utility styles, 320px and 1440px viewport checks, keyboard focus/navigation and reduced-motion/light-theme preferences. No backend is required. For an isolated check, run `npm run build` then `npm run test:e2e -- tests/e2e/design-tokens.spec.js`.
+
+Continue with 6.3.2 (Button, Input, Select & Form Components). Avoid starting feature pages until their roadmap steps.

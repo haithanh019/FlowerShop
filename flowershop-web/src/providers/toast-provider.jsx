@@ -11,6 +11,8 @@ export default function ToastProvider() {
       duration={6000}
       visibleToasts={3}
       containerAriaLabel="Thông báo"
+      offset={{ bottom: "calc(32px + var(--storefront-nav-clearance, 0px))" }}
+      mobileOffset={{ bottom: "calc(16px + var(--storefront-nav-clearance, 0px))" }}
       toastOptions={{ closeButtonAriaLabel: "Đóng thông báo" }}
     />
   );

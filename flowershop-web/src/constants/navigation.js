@@ -8,3 +8,13 @@ export const ACCOUNT_LINKS = Object.freeze([
   Object.freeze({ href: "/login", label: "Đăng nhập" }),
   Object.freeze({ href: "/register", label: "Đăng ký" }),
 ]);
+
+export const MOBILE_NAV_LINKS = Object.freeze([
+  ...STOREFRONT_LINKS,
+  Object.freeze({ href: "/cart", label: "Giỏ hàng" }),
+]);
+
+export const SUPPORT_LINKS = Object.freeze([
+  Object.freeze({ href: "/support", label: "Hỗ trợ khách hàng" }),
+  Object.freeze({ href: "/policies", label: "Chính sách cửa hàng" }),
+]);

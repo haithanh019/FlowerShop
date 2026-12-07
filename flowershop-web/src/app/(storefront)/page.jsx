@@ -1,3 +1,4 @@
+import DataStatePreview from "@/components/common/data-state-preview";
 import FeedbackPreview from "@/components/common/feedback-preview";
 import FormPreview from "@/components/common/form-preview";
 import { SITE } from "@/constants/site";
@@ -17,6 +18,7 @@ export default function HomePage() {
       </section>
       <FormPreview />
       <FeedbackPreview />
+      <DataStatePreview />
     </main>
   );
 }

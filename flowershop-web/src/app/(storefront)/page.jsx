@@ -1,3 +1,4 @@
+import FormPreview from "@/components/common/form-preview";
 import { SITE } from "@/constants/site";
 
 export default function HomePage() {
@@ -13,6 +14,7 @@ export default function HomePage() {
         <p className="mt-4 text-lg">{SITE.description}</p>
         <p className="mt-2 text-sm text-muted">Frontend — Project Foundation</p>
       </section>
+      <FormPreview />
     </main>
   );
 }

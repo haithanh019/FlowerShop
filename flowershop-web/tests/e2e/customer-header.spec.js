@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+
+test("storefront header links navigate and show the active page", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  const nav = header.getByRole("navigation", { name: "Điều hướng cửa hàng" });
+  await expect(nav.getByRole("link", { name: "Trang chủ" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await nav.getByRole("link", { name: "Danh mục" }).click();
+  await expect(page).toHaveURL("/categories");
+  await expect(page.getByRole("heading", { level: 1, name: "Danh mục" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Danh mục" })).toHaveAttribute("aria-current", "page");
+  await header.getByRole("link", { name: "Giỏ hàng" }).click();
+  await expect(page).toHaveURL("/cart");
+  await expect(page.getByRole("heading", { level: 1, name: "Giỏ hàng" })).toBeVisible();
+  await header.getByRole("link", { name: "FlowerShop – Trang chủ" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("search submits a safely encoded keyword to the product route", async ({ page }) => {
+  await page.goto("/");
+  const keyword = "Hoa hồng & tulip";
+  await page.getByRole("searchbox", { name: "Từ khóa sản phẩm" }).fill(keyword);
+  await page.getByRole("button", { name: "Tìm kiếm" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("q")).toBe(keyword);
+  await expect(page.getByText(`Từ khóa: ${keyword}`)).toBeVisible();
+  await expect(page.getByText("Chức năng đang được phát triển.")).toBeVisible();
+});
+
+test("account disclosure supports keyboard and auth routes use a separate layout", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const account = page.getByRole("banner").locator("summary");
+  await account.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: "Đăng nhập" })).not.toBeVisible();
+  await expect(account).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("link", { name: "Đăng ký" }).click();
+  await expect(page).toHaveURL("/register");
+  await expect(page.getByRole("heading", { level: 1, name: "Đăng ký" })).toBeVisible();
+  await expect(page.getByRole("banner")).toHaveCount(0);
+  await page.getByRole("link", { name: "Về trang chủ" }).click();
+  await expect(page).toHaveURL("/");
+  await page.locator("summary").click();
+  await page.getByRole("link", { name: "Đăng nhập" }).click();
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByRole("heading", { level: 1, name: "Đăng nhập" })).toBeVisible();
+});
+
+for (const width of [320, 1440]) {
+  test(`customer header fits ${width}px and supports skip navigation`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("searchbox")).toBeVisible();
+    await expect(header.getByRole("link", { name: "Giỏ hàng" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const skip = header.getByRole("link", { name: "Đến nội dung chính" });
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+  });
+}

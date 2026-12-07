@@ -5,7 +5,7 @@ import { SITE } from "@/constants/site";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <section className="rounded-panel border border-border bg-surface p-6 shadow-panel sm:p-10">
         <span className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-medium text-on-accent">
           Design System

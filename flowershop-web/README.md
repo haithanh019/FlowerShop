@@ -63,6 +63,8 @@ Only introduce subfolders and dependencies when needed. The `.gitkeep` files res
 
 ## Current scope
 
-6.2.8 — API Connectivity & Contract Audit. The foundation includes API registry, server environment validation, HTTP transport, read-only public BFF, error handling, OData builder, TanStack Query and shared utilities. Home and not-found pages are placeholders, not the final storefront. Authentication, protected BFF routes, design system and business features remain deferred.
+6.3.8 — Responsive & Design System Audit (acceptance requires local verification). The API foundation from Phase 6.2 is unchanged. Phase 6.3 adds semantic Tailwind tokens, reusable form, feedback and data-state components, storefront header/footer/mobile navigation and a separate admin layout. Homepage previews and business-route placeholders are temporary. Admin placeholders are accessible without a session and must not expose protected data or mutations. Authentication, authorization, protected BFF routes and business features remain deferred.
+
+See [Phase 6.3 audit and manual accessibility checklist](docs/phase-6.3-audit.md).
 
 See [Phase 6.2 audit and live test instructions](docs/phase-6.2-audit.md). Run the live gate only against local processes and a local development database with suitable fixtures. It is intentionally separate from the offline regression gate.

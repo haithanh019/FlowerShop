@@ -9,6 +9,7 @@ import Input from "@/components/ui/input";
 import FormField from "@/components/forms/form-field";
 import { ApiError } from "@/lib/api/api-error";
 import { getErrorMessage } from "@/lib/api/error-codes";
+import { useAuth } from "@/providers/auth-provider";
 import { loginSchema } from "./auth.schema";
 import { requestLogin } from "./login-client";
 import PasswordField from "./password-field";
@@ -16,6 +17,7 @@ import PasswordField from "./password-field";
 const defaultValues = { email: "", password: "" };
 
 export default function LoginForm() {
+  const { refreshSession } = useAuth();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -42,6 +44,7 @@ export default function LoginForm() {
       succeeded = true;
       reset();
       setAuthenticated(true);
+      void refreshSession();
     } catch (error) {
       if (error instanceof ApiError) {
         for (const field of Object.keys(defaultValues)) {
@@ -70,9 +73,7 @@ export default function LoginForm() {
         >
           Đăng nhập thành công.
         </p>
-        <p className="text-sm text-muted">
-          Giao diện tài khoản và phân quyền sẽ được tích hợp ở bước tiếp theo.
-        </p>
+        <p className="text-sm text-muted">Bạn có thể trở về cửa hàng để tiếp tục.</p>
       </div>
     );
   }

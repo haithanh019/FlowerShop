@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { ACCOUNT_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
+import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
 import { cn } from "@/utils/cn";
 import { isActivePath } from "@/utils/navigation";
@@ -58,6 +59,13 @@ const actionClasses =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-primary hover:bg-background";
 
 function AccountMenu() {
+  const { status, session, refreshSession } = useAuth();
+  const links =
+    session?.role === "Admin"
+      ? [{ href: "/admin", label: "Quản trị cửa hàng" }]
+      : session?.role === "Customer"
+        ? [{ href: "/account", label: "Tài khoản khách hàng" }]
+        : ACCOUNT_LINKS;
   function closeOnEscape(event) {
     if (event.key === "Escape" && event.currentTarget.open) {
       event.preventDefault();
@@ -76,7 +84,21 @@ function AccountMenu() {
         <span className="hidden sm:inline">Tài khoản</span>
       </summary>
       <div className="absolute top-full right-0 z-20 mt-2 w-40 rounded-control border border-border bg-surface p-1 shadow-panel">
-        {ACCOUNT_LINKS.map(({ href, label }) => (
+        {status === "unavailable" && (
+          <div className="px-2 py-2 text-xs text-muted">
+            <p>Không thể kiểm tra phiên.</p>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                void refreshSession();
+              }}
+            >
+              Thử lại
+            </Button>
+          </div>
+        )}
+        {links.map(({ href, label }) => (
           <Link
             key={href}
             href={href}

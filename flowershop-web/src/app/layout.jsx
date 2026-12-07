@@ -1,4 +1,5 @@
 import { SITE } from "@/constants/site";
+import AuthProvider from "@/providers/auth-provider";
 import QueryProvider from "@/providers/query-provider";
 import ToastProvider from "@/providers/toast-provider";
 import "./globals.css";
@@ -16,7 +17,7 @@ export default function RootLayout({ children }) {
     <html lang={SITE.locale}>
       <body>
         <QueryProvider>
-          {children}
+          <AuthProvider>{children}</AuthProvider>
           <ToastProvider />
         </QueryProvider>
       </body>

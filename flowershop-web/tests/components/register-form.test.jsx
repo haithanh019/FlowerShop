@@ -6,8 +6,9 @@ import { ApiError } from "@/lib/api/api-error";
 
 vi.mock("@/features/auth/register-client", () => ({ requestRegistration: vi.fn() }));
 
-beforeEach(() => vi.resetAllMocks());
-
+beforeEach(() => {
+  vi.resetAllMocks();
+});
 const byLabel = (label) => screen.getByLabelText(new RegExp(`^${label}\\s*\\*?$`));
 
 function fill() {

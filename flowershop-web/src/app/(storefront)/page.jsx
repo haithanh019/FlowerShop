@@ -1,3 +1,4 @@
+import FeedbackPreview from "@/components/common/feedback-preview";
 import FormPreview from "@/components/common/form-preview";
 import { SITE } from "@/constants/site";
 
@@ -15,6 +16,7 @@ export default function HomePage() {
         <p className="mt-2 text-sm text-muted">Frontend — Project Foundation</p>
       </section>
       <FormPreview />
+      <FeedbackPreview />
     </main>
   );
 }

@@ -137,15 +137,31 @@ test("not-found home link supports keyboard navigation and a visible focus outli
 test("respects reduced motion tokens and keeps the initial light theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/");
+
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+
   const durations = () =>
     page.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
-      return ["fast", "normal"].map((name) =>
-        style.getPropertyValue(`--motion-duration-${name}`).trim(),
-      );
+
+      return ["fast", "normal"].map((name) => {
+        const value = style.getPropertyValue(`--motion-duration-${name}`).trim();
+
+        if (/^\d*\.?\d+ms$/i.test(value)) {
+          return parseFloat(value);
+        }
+
+        if (/^\d*\.?\d+s$/i.test(value)) {
+          return parseFloat(value) * 1000;
+        }
+
+        return null;
+      });
     });
-  expect(await durations()).toEqual(["0ms", "0ms"]);
+
+  await expect.poll(durations).toEqual([0, 0]);
+
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(durations).toEqual(["150ms", "250ms"]);
+
+  await expect.poll(durations).toEqual([150, 250]);
 });

@@ -47,3 +47,17 @@ export function createSessionCookie(session, origin, now = Date.now()) {
   const name = secure ? SESSION_COOKIE_NAMES.secure : SESSION_COOKIE_NAMES.loopback;
   return `${name}=${accessToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
+
+// Only call after the request origin has been accepted.
+export function expireSessionCookie(origin) {
+  const target = new URL(origin);
+  const secure = target.protocol === "https:";
+  if (
+    target.origin !== origin ||
+    (!secure && !(target.protocol === "http:" && LOOPBACK.has(target.hostname)))
+  ) {
+    throw invalidSession();
+  }
+  const name = secure ? SESSION_COOKIE_NAMES.secure : SESSION_COOKIE_NAMES.loopback;
+  return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT${secure ? "; Secure" : ""}`;
+}

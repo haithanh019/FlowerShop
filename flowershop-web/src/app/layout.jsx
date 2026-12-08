@@ -1,4 +1,5 @@
 import { SITE } from "@/constants/site";
+import SessionRouteBoundary from "@/features/auth/session-route-boundary";
 import AuthProvider from "@/providers/auth-provider";
 import QueryProvider from "@/providers/query-provider";
 import ToastProvider from "@/providers/toast-provider";
@@ -17,7 +18,9 @@ export default function RootLayout({ children }) {
     <html lang={SITE.locale}>
       <body>
         <QueryProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <SessionRouteBoundary>{children}</SessionRouteBoundary>
+          </AuthProvider>
           <ToastProvider />
         </QueryProvider>
       </body>

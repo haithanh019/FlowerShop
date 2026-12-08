@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { ACCOUNT_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
@@ -111,6 +112,7 @@ function AccountMenu() {
             {label}
           </Link>
         ))}
+        <LogoutButton className="w-full" />
       </div>
     </details>
   );

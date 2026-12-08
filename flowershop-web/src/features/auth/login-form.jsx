@@ -13,6 +13,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { loginSchema } from "./auth.schema";
 import { requestLogin } from "./login-client";
 import PasswordField from "./password-field";
+import SessionLink from "./session-link";
 
 const defaultValues = { email: "", password: "" };
 
@@ -44,7 +45,7 @@ export default function LoginForm({ returnTo = null }) {
       succeeded = true;
       reset();
       setAuthenticated(true);
-      void refreshSession();
+      void refreshSession({ broadcast: true });
     } catch (error) {
       if (error instanceof ApiError) {
         for (const field of Object.keys(defaultValues)) {
@@ -74,9 +75,9 @@ export default function LoginForm({ returnTo = null }) {
           Đăng nhập thành công.
         </p>
         {returnTo ? (
-          <Link href={returnTo} prefetch={false} className="font-semibold text-primary underline">
+          <SessionLink href={returnTo} className="font-semibold text-primary underline">
             Tiếp tục đến trang yêu cầu
-          </Link>
+          </SessionLink>
         ) : (
           <p className="text-sm text-muted">Bạn có thể trở về cửa hàng để tiếp tục.</p>
         )}

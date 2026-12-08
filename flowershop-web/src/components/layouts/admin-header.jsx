@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LogoutButton from "@/features/auth/logout-button";
 import { SITE } from "@/constants/site";
 
 export default function AdminHeader() {
@@ -18,12 +19,15 @@ export default function AdminHeader() {
         >
           {SITE.name} <span className="font-sans text-xs font-medium text-muted">Admin</span>
         </Link>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-primary hover:bg-background"
-        >
-          Về cửa hàng
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-primary hover:bg-background"
+          >
+            Về cửa hàng
+          </Link>
+          <LogoutButton />
+        </div>
       </div>
     </header>
   );

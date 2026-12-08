@@ -66,6 +66,7 @@ for (const width of [320, 1024]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+    await expect(page.getByRole("link", { name: "Đến nội dung quản trị" })).toHaveCount(1);
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Đến nội dung quản trị" })).toBeFocused();
     await page.keyboard.press("Enter");

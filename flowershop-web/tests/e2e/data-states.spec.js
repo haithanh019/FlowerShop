@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const preview = (page) => page.getByRole("region", { name: "Mẫu trạng thái dữ liệu" });
 
 test("product skeletons reserve space and use compiled semantic styles", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const grid = preview(page).getByTestId("product-skeleton-grid");
   await expect(grid.locator(":scope > div")).toHaveCount(3);
   const image = grid.locator(".aspect-square").first();
@@ -14,7 +14,7 @@ test("product skeletons reserve space and use compiled semantic styles", async (
 
 test("loading and skeleton animations respect reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const region = preview(page);
   const skeleton = region.getByTestId("product-skeleton-grid").locator(".aspect-square").first();
   await expect(skeleton).toHaveCSS("animation-name", "none");
@@ -30,7 +30,7 @@ test("loading and skeleton animations respect reduced motion", async ({ page }) 
 });
 
 test("empty and error states support explicit keyboard actions", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const region = preview(page);
   await region.getByRole("button", { name: "Empty" }).click();
   await expect(region.getByText("Chưa có sản phẩm")).toBeVisible();
@@ -46,14 +46,12 @@ test("empty and error states support explicit keyboard actions", async ({ page }
 
 test("all preview states fit a 320px viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const region = preview(page);
   for (const mode of ["Loading", "Skeleton", "Empty", "Error"]) {
     const trigger = region.getByRole("button", { name: mode });
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-pressed", "true");
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });

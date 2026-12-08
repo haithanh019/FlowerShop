@@ -52,15 +52,7 @@ test("publishes all palette tokens and accessible intended color pairs", async (
           probe.style.backgroundColor = `var(${token})`;
           const color = getComputedStyle(probe).backgroundColor;
           const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
-          return [
-            name,
-            rgb
-              ? `#${rgb
-                  .slice(1)
-                  .map((n) => Number(n).toString(16).padStart(2, "0"))
-                  .join("")}`
-              : null,
-          ];
+          return [name, rgb ? `#${rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : null];
         }),
       );
     } finally {
@@ -98,17 +90,15 @@ test("applies global body styles and semantic Tailwind utilities", async ({ page
   await page.goto("/");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(248, 245, 240)");
   await expect(page.locator("body")).toHaveCSS("color", "rgb(38, 51, 43)");
-  await expect(page.locator("main section")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator("main section")).toHaveCSS("border-radius", "16px");
+  await expect(page.locator('section[aria-labelledby="home-title"]')).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator('section[aria-labelledby="home-title"]')).toHaveCSS("border-radius", "16px");
   const heading = page.getByRole("heading", { level: 1, name: "FlowerShop" });
   await expect(heading).toHaveCSS("color", "rgb(70, 99, 79)");
   await expect(heading).toHaveCSS("font-family", /Georgia/);
 });
 
 for (const width of [320, 1440]) {
-  test(`foundation pages fit a ${width}px viewport without horizontal overflow`, async ({
-    page,
-  }) => {
+  test(`foundation pages fit a ${width}px viewport without horizontal overflow`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/test-not-found"]) {
       await page.goto(path);
@@ -120,9 +110,7 @@ for (const width of [320, 1440]) {
   });
 }
 
-test("not-found home link supports keyboard navigation and a visible focus outline", async ({
-  page,
-}) => {
+test("not-found home link supports keyboard navigation and a visible focus outline", async ({ page }) => {
   await page.goto("/test-not-found");
   const link = page.getByRole("link", { name: "Về trang chủ" });
   await page.keyboard.press("Tab");
@@ -137,31 +125,15 @@ test("not-found home link supports keyboard navigation and a visible focus outli
 test("respects reduced motion tokens and keeps the initial light theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/");
-
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
-
   const durations = () =>
     page.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
-
-      return ["fast", "normal"].map((name) => {
-        const value = style.getPropertyValue(`--motion-duration-${name}`).trim();
-
-        if (/^\d*\.?\d+ms$/i.test(value)) {
-          return parseFloat(value);
-        }
-
-        if (/^\d*\.?\d+s$/i.test(value)) {
-          return parseFloat(value) * 1000;
-        }
-
-        return null;
-      });
+      return ["fast", "normal"].map((name) =>
+        style.getPropertyValue(`--motion-duration-${name}`).trim(),
+      );
     });
-
-  await expect.poll(durations).toEqual([0, 0]);
-
+  expect(await durations()).toEqual(["0ms", "0ms"]);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-
-  await expect.poll(durations).toEqual([150, 250]);
+  await expect.poll(durations).toEqual(["150ms", "250ms"]);
 });

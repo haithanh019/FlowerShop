@@ -38,9 +38,8 @@ export default defineConfig({
       env: {
         BACKEND_API_URL: BACKEND_ORIGIN,
         AUTH_APP_ORIGIN: baseURL,
-        NODE_EXTRA_CA_CERTS: fileURLToPath(
-          new URL("./tests/fixtures/auth-fixture-cert.pem", import.meta.url),
-        ),
+        FLOWERSHOP_UI_PREVIEW: "1",
+        NODE_EXTRA_CA_CERTS: fileURLToPath(new URL("./tests/fixtures/auth-fixture-cert.pem", import.meta.url)),
       },
     },
   ],

@@ -19,9 +19,7 @@ async function expectPageStructure(page, path, title) {
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(
-    page.getByRole("main").getByRole("heading", { level: 1, name: title }),
-  ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expectNoOverflow(page);
 }
 
@@ -34,10 +32,7 @@ async function expectNamedControls(scope) {
 }
 
 for (const width of [767, 768, 1023, 1024]) {
-  test(`customer and admin breakpoints remain consistent at ${width}px`, async ({
-    page,
-    context,
-  }) => {
+  test(`customer and admin breakpoints remain consistent at ${width}px`, async ({ page, context }) => {
     await setTestSession(context, "Admin");
     await page.setViewportSize({ width, height: 800 });
     await expectPageStructure(page, "/", "FlowerShop");
@@ -156,7 +151,7 @@ test("auth placeholders and global not-found page retain their own accessible co
 
 test("confirmation remains usable in a short landscape viewport", async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const trigger = page
     .getByRole("region", { name: "Mẫu phản hồi giao diện" })
     .getByRole("button", { name: "Mở xác nhận mẫu" });
@@ -169,10 +164,10 @@ test("confirmation remains usable in a short landscape viewport", async ({ page 
       const bounds = await dialog.boundingBox();
       return Boolean(
         bounds &&
-        bounds.x >= -1 &&
-        bounds.y >= -1 &&
-        bounds.x + bounds.width <= 668 &&
-        bounds.y + bounds.height <= 376,
+          bounds.x >= -1 &&
+          bounds.y >= -1 &&
+          bounds.x + bounds.width <= 668 &&
+          bounds.y + bounds.height <= 376,
       );
     })
     .toBe(true);

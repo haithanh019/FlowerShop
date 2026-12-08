@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const preview = (page) => page.getByRole("region", { name: "Mẫu phản hồi giao diện" });
 
 test("native modal supports Escape and restores focus to its opener", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const trigger = preview(page).getByRole("button", { name: "Mở cửa sổ mẫu" });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Cửa sổ mẫu" });
@@ -15,10 +15,8 @@ test("native modal supports Escape and restores focus to its opener", async ({ p
   await expect(trigger).toBeFocused();
 });
 
-test("confirmation starts with cancel focus and confirms only on explicit action", async ({
-  page,
-}) => {
-  await page.goto("/");
+test("confirmation starts with cancel focus and confirms only on explicit action", async ({ page }) => {
+  await page.goto("/design-system-preview");
   const trigger = preview(page).getByRole("button", { name: "Mở xác nhận mẫu" });
   await trigger.click();
   const dialog = page.getByRole("alertdialog", { name: "Xác nhận thao tác mẫu" });
@@ -40,7 +38,7 @@ test("confirmation starts with cancel focus and confirms only on explicit action
 });
 
 test("toast uses semantic colors and provides a localized dismiss action", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   await preview(page).getByRole("button", { name: "Hiện lỗi mẫu" }).click();
   const message = page.getByText("Lỗi mẫu.", { exact: true });
   await expect(message).toBeVisible();
@@ -53,7 +51,7 @@ test("toast uses semantic colors and provides a localized dismiss action", async
 
 test("semantic badges and modal fit a 320px viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const badge = preview(page).getByText("Còn hàng", { exact: true });
   await expect(badge).toHaveCSS("background-color", "rgb(231, 243, 233)");
   await expect(badge).toHaveCSS("color", "rgb(40, 98, 59)");
@@ -64,9 +62,7 @@ test("semantic badges and modal fit a 320px viewport", async ({ page }) => {
   expect(bounds).not.toBeNull();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await dialog.getByRole("button", { name: "Hủy" }).click();
   await expect(dialog).toHaveCount(0);
 });

@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test("form controls use compiled semantic tokens and native disabled state", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const preview = page.getByRole("region", { name: "Mẫu thành phần giao diện" });
-  await expect(preview.getByRole("button", { name: "Kiểm tra mẫu" })).toHaveCSS(
-    "background-color",
-    "rgb(70, 99, 79)",
-  );
+  await expect(preview.getByRole("button", { name: "Kiểm tra mẫu" })).toHaveCSS("background-color", "rgb(70, 99, 79)");
   const input = preview.getByRole("textbox", { name: "Tên" });
   await expect(input).toHaveCSS("border-radius", "10px");
   await expect(input).toHaveCSS("border-top-color", "rgb(125, 137, 127)");
@@ -17,7 +14,7 @@ test("form controls use compiled semantic tokens and native disabled state", asy
 });
 
 test("form preview supports validation, correction and reset", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const preview = page.getByRole("region", { name: "Mẫu thành phần giao diện" });
   const name = preview.getByRole("textbox", { name: "Tên" });
   const submit = preview.getByRole("button", { name: "Kiểm tra mẫu" });
@@ -34,11 +31,9 @@ test("form preview supports validation, correction and reset", async ({ page }) 
   await expect(preview.getByRole("status")).toHaveCount(0);
 });
 
-test("mobile form controls support keyboard focus without horizontal overflow", async ({
-  page,
-}) => {
+test("mobile form controls support keyboard focus without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto("/");
+  await page.goto("/design-system-preview");
   const preview = page.getByRole("region", { name: "Mẫu thành phần giao diện" });
   const name = preview.getByRole("textbox", { name: "Tên" });
   await name.focus();
@@ -46,7 +41,5 @@ test("mobile form controls support keyboard focus without horizontal overflow", 
   const select = preview.getByRole("combobox", { name: "Dịp tặng hoa" });
   await expect(select).toBeFocused();
   await expect(select).toHaveCSS("outline-style", "solid");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

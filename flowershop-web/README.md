@@ -15,20 +15,20 @@ Open http://localhost:3000. For production verification, stop the dev server and
 
 ## Code quality and testing
 
-| Command | Purpose |
-| --- | --- |
-| `npm run lint` | Lint with zero warnings allowed |
-| `npm run lint:fix` | Apply available ESLint fixes |
-| `npm run format` | Format supported files |
-| `npm run format:check` | Verify formatting without writing files |
-| `npm run check` | Run lint and formatting checks |
-| `npm run test` | Offline unit, component and integration tests |
-| `npm run test:watch` | Vitest watch mode |
-| `npm run test:coverage` | Offline tests and coverage |
-| `npm run test:e2e` | Playwright production-server tests; build first |
-| `npm run test:e2e:report` | Open Playwright HTML report |
-| `npm run verify` | Offline regression, build and Playwright |
-| `npm run test:live` | Opt-in local backend/BFF connectivity audit; see below |
+| Command                   | Purpose                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `npm run lint`            | Lint with zero warnings allowed                        |
+| `npm run lint:fix`        | Apply available ESLint fixes                           |
+| `npm run format`          | Format supported files                                 |
+| `npm run format:check`    | Verify formatting without writing files                |
+| `npm run check`           | Run lint and formatting checks                         |
+| `npm run test`            | Offline unit, component and integration tests          |
+| `npm run test:watch`      | Vitest watch mode                                      |
+| `npm run test:coverage`   | Offline tests and coverage                             |
+| `npm run test:e2e`        | Playwright production-server tests; build first        |
+| `npm run test:e2e:report` | Open Playwright HTML report                            |
+| `npm run verify`          | Offline regression, build and Playwright               |
+| `npm run test:live`       | Opt-in local backend/BFF connectivity audit; see below |
 
 Use UTF-8, LF, two spaces, double quotes, semicolons, and a 100-character target line width. Run `npm run format` before `npm run check`. Use `.jsx` for files containing JSX and `.js` for other JavaScript modules. Do not format generated output or secrets. Commit package.json and package-lock.json together when dependencies change.
 
@@ -38,18 +38,18 @@ Copy `.env.example` to `.env.local` if the file does not already exist. Adjust t
 
 ## Structure
 
-| Path | Responsibility |
-| --- | --- |
-| `src/app` | App Router pages, layouts and BFF route handlers |
-| `src/app/(storefront)` | Storefront routes without a URL prefix |
-| `src/components` | Shared UI and layout components |
-| `src/features` | Business-feature UI, hooks, services and mapping |
-| `src/lib` | Shared API, config, OData and query infrastructure |
-| `src/hooks` | Shared React hooks |
-| `src/constants` | Shared stable configuration and domain enums |
-| `src/providers` | Shared React providers |
-| `src/utils` | Shared pure helpers |
-| `tests` | Unit, component, integration, E2E and opt-in live tests |
+| Path                   | Responsibility                                          |
+| ---------------------- | ------------------------------------------------------- |
+| `src/app`              | App Router pages, layouts and BFF route handlers        |
+| `src/app/(storefront)` | Storefront routes without a URL prefix                  |
+| `src/components`       | Shared UI and layout components                         |
+| `src/features`         | Business-feature UI, hooks, services and mapping        |
+| `src/lib`              | Shared API, config, OData and query infrastructure      |
+| `src/hooks`            | Shared React hooks                                      |
+| `src/constants`        | Shared stable configuration and domain enums            |
+| `src/providers`        | Shared React providers                                  |
+| `src/utils`            | Shared pure helpers                                     |
+| `tests`                | Unit, component, integration, E2E and opt-in live tests |
 
 Only introduce subfolders and dependencies when needed. The `.gitkeep` files reserve top-level directories until their first implementation. Use `@/` for imports from `src`. The backend remains authoritative for business rules, authentication, permissions, stock and pricing. No direct database access from the frontend.
 

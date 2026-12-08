@@ -52,6 +52,8 @@ test("all preview states fit a 320px viewport", async ({ page }) => {
     const trigger = region.getByRole("button", { name: mode });
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-pressed", "true");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
   }
 });

@@ -35,7 +35,11 @@ it("retains a single named main heading and skip target", () => {
 
 it("does not render development previews or treat decorative artwork as a product", () => {
   const { container } = render(<HomePage />);
-  for (const name of ["Mẫu thành phần giao diện", "Mẫu phản hồi giao diện", "Mẫu trạng thái dữ liệu"]) {
+  for (const name of [
+    "Mẫu thành phần giao diện",
+    "Mẫu phản hồi giao diện",
+    "Mẫu trạng thái dữ liệu",
+  ]) {
     expect(screen.queryByRole("region", { name })).not.toBeInTheDocument();
   }
   const art = container.querySelector('img[src="/images/home-bouquet.svg"]');

@@ -11,18 +11,24 @@ for (const width of [320, 768, 1440]) {
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveCount(1);
     const image = main(page).locator('img[src="/images/home-bouquet.svg"]');
     await expect(image).toBeVisible();
-    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0))
+      .toBe(true);
     await expect(image).toHaveAttribute("alt", "");
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
     const footer = page.getByRole("contentinfo");
     await expect(footer).toBeVisible();
     if (width < 768) {
       const nav = page.getByRole("navigation", { name: "Điều hướng di động" });
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await expect.poll(async () => {
-        const [f, n] = await Promise.all([footer.boundingBox(), nav.boundingBox()]);
-        return Boolean(f && n && f.y + f.height <= n.y + 1);
-      }).toBe(true);
+      await expect
+        .poll(async () => {
+          const [f, n] = await Promise.all([footer.boundingBox(), nav.boundingBox()]);
+          return Boolean(f && n && f.y + f.height <= n.y + 1);
+        })
+        .toBe(true);
     }
   });
 }
@@ -40,7 +46,9 @@ test("homepage shopping links navigate to the existing public pages", async ({ p
   await page.goto("/");
   await main(page).getByRole("link", { name: "Xem thông tin hỗ trợ" }).click();
   await expect(page).toHaveURL("/support");
-  await expect(main(page).getByRole("heading", { level: 1, name: "Hỗ trợ khách hàng" })).toBeVisible();
+  await expect(
+    main(page).getByRole("heading", { level: 1, name: "Hỗ trợ khách hàng" }),
+  ).toBeVisible();
 });
 
 test("developer previews are isolated from the public homepage", async ({ page }) => {

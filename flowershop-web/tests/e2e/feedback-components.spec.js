@@ -15,7 +15,9 @@ test("native modal supports Escape and restores focus to its opener", async ({ p
   await expect(trigger).toBeFocused();
 });
 
-test("confirmation starts with cancel focus and confirms only on explicit action", async ({ page }) => {
+test("confirmation starts with cancel focus and confirms only on explicit action", async ({
+  page,
+}) => {
   await page.goto("/design-system-preview");
   const trigger = preview(page).getByRole("button", { name: "Mở xác nhận mẫu" });
   await trigger.click();
@@ -62,7 +64,9 @@ test("semantic badges and modal fit a 320px viewport", async ({ page }) => {
   expect(bounds).not.toBeNull();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
   await dialog.getByRole("button", { name: "Hủy" }).click();
   await expect(dialog).toHaveCount(0);
 });

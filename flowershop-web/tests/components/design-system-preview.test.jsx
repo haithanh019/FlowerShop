@@ -22,7 +22,11 @@ it("fails closed when the server preview flag is absent or not explicitly enable
 it("retains all three shared preview regions when explicitly enabled", () => {
   vi.stubEnv("FLOWERSHOP_UI_PREVIEW", "1");
   render(<DesignSystemPreviewPage />);
-  for (const name of ["Mẫu thành phần giao diện", "Mẫu phản hồi giao diện", "Mẫu trạng thái dữ liệu"]) {
+  for (const name of [
+    "Mẫu thành phần giao diện",
+    "Mẫu phản hồi giao diện",
+    "Mẫu trạng thái dữ liệu",
+  ]) {
     expect(screen.getByRole("region", { name })).toBeVisible();
   }
 });

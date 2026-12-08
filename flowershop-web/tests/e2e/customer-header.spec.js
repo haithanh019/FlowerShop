@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
-test("storefront header links navigate and show the active page", async ({ page }) => {
+test("storefront header links navigate and show the active page", async ({ page, context }) => {
+  await setTestSession(context, "Customer");
   await page.goto("/");
   const header = page.getByRole("banner");
   const nav = header.getByRole("navigation", { name: "Điều hướng cửa hàng" });

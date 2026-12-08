@@ -16,7 +16,7 @@ import PasswordField from "./password-field";
 
 const defaultValues = { email: "", password: "" };
 
-export default function LoginForm() {
+export default function LoginForm({ returnTo = null }) {
   const { refreshSession } = useAuth();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -73,7 +73,13 @@ export default function LoginForm() {
         >
           Đăng nhập thành công.
         </p>
-        <p className="text-sm text-muted">Bạn có thể trở về cửa hàng để tiếp tục.</p>
+        {returnTo ? (
+          <Link href={returnTo} prefetch={false} className="font-semibold text-primary underline">
+            Tiếp tục đến trang yêu cầu
+          </Link>
+        ) : (
+          <p className="text-sm text-muted">Bạn có thể trở về cửa hàng để tiếp tục.</p>
+        )}
       </div>
     );
   }

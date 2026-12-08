@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
 const mobileNav = (page) => page.getByRole("navigation", { name: "Điều hướng di động" });
 
@@ -18,7 +19,11 @@ test("desktop footer exposes real route placeholders and hides mobile navigation
   await expect(page.getByRole("heading", { level: 1, name: "Chính sách cửa hàng" })).toBeVisible();
 });
 
-test("mobile navigation links remain usable and reflect the current route", async ({ page }) => {
+test("mobile navigation links remain usable and reflect the current route", async ({
+  page,
+  context,
+}) => {
+  await setTestSession(context, "Customer");
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/");
   const nav = mobileNav(page);

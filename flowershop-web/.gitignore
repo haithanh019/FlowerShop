@@ -29,6 +29,9 @@ next-env.d.ts
 *.pem
 *.key
 *.pfx
+# Public test-only TLS material. Never place real credentials here.
+!/tests/fixtures/auth-fixture-cert.pem
+!/tests/fixtures/auth-fixture-key.pem
 
 # Logs and local tooling
 *.log

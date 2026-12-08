@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
 const endpoint = "**/api/auth/session";
 const header = (page) => page.getByRole("banner");
@@ -21,16 +22,16 @@ test("real session route returns guest with no-store and rejects malformed cooki
 });
 test("verified customer and admin navigation uses the public session projection", async ({
   page,
+  context,
 }) => {
-  let role = "Customer";
-  await page.route(endpoint, (route) => route.fulfill({ status: 200, json: active(role) }));
+  await setTestSession(context, "Customer");
   await page.goto("/");
   await header(page).locator("summary").click();
   await expect(header(page).getByRole("link", { name: "Tài khoản khách hàng" })).toBeVisible();
   await header(page).getByRole("link", { name: "Tài khoản khách hàng" }).click();
   await expect(page).toHaveURL("/account");
   await expect(page.getByRole("heading", { level: 1, name: "Tài khoản" })).toBeVisible();
-  role = "Admin";
+  await setTestSession(context, "Admin");
   await page.goto("/");
   await header(page).locator("summary").click();
   await expect(header(page).getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();

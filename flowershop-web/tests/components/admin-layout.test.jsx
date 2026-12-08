@@ -8,6 +8,7 @@ import AdminSidebar from "@/components/layouts/admin-sidebar";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
+vi.mock("@/lib/auth/server-route-guard", () => ({ requireRouteRole: vi.fn(async () => {}) }));
 
 beforeEach(() => {
   vi.mocked(usePathname).mockReturnValue("/admin");
@@ -69,12 +70,9 @@ describe("admin layout", () => {
     fireEvent.click(link);
     expect(disclosure).not.toHaveAttribute("open");
   });
-  it("renders a single main landmark and a data-free dashboard fixture", () => {
-    render(
-      <AdminLayout>
-        <AdminDashboardPage />
-      </AdminLayout>,
-    );
+  it("renders a single main landmark and a data-free dashboard fixture", async () => {
+    const dashboard = await AdminDashboardPage();
+    render(<AdminLayout>{dashboard}</AdminLayout>);
     expect(screen.getByRole("main")).toHaveAttribute("id", "admin-main-content");
     expect(screen.getByRole("heading", { level: 1, name: "Tổng quan quản trị" })).toBeVisible();
     expect(screen.getAllByText("Chưa triển khai")).toHaveLength(5);

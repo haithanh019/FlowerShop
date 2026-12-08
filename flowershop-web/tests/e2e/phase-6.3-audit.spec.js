@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
 const customerMobile = (page) =>
   page.getByRole("navigation", { name: "Điều hướng di động", exact: true });
@@ -33,7 +34,11 @@ async function expectNamedControls(scope) {
 }
 
 for (const width of [767, 768, 1023, 1024]) {
-  test(`customer and admin breakpoints remain consistent at ${width}px`, async ({ page }) => {
+  test(`customer and admin breakpoints remain consistent at ${width}px`, async ({
+    page,
+    context,
+  }) => {
+    await setTestSession(context, "Admin");
     await page.setViewportSize({ width, height: 800 });
     await expectPageStructure(page, "/", "FlowerShop");
     if (width < 768) {
@@ -57,7 +62,9 @@ for (const width of [767, 768, 1023, 1024]) {
 
 test("all six storefront routes expose meaningful landmarks and named controls on mobile", async ({
   page,
+  context,
 }) => {
+  await setTestSession(context, "Customer");
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 800 });
   for (const [path, title] of [
@@ -88,7 +95,9 @@ test("all six storefront routes expose meaningful landmarks and named controls o
 
 test("all six admin routes retain isolated landmarks, metadata and current navigation", async ({
   page,
+  context,
 }) => {
+  await setTestSession(context, "Admin");
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const [path, title, label] of [

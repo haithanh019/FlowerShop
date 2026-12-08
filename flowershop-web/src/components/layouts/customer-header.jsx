@@ -102,6 +102,7 @@ function AccountMenu() {
           <Link
             key={href}
             href={href}
+            prefetch={false}
             className="flex min-h-11 items-center rounded-control px-3 text-sm text-foreground hover:bg-background"
             onClick={(event) => {
               event.currentTarget.closest("details").open = false;
@@ -138,7 +139,7 @@ export default function CustomerHeader() {
           </Link>
           <div className="flex items-center gap-1 lg:col-start-3 lg:row-start-1">
             <AccountMenu />
-            <Link href="/cart" aria-label="Giỏ hàng" className={actionClasses}>
+            <Link href="/cart" prefetch={false} aria-label="Giỏ hàng" className={actionClasses}>
               <HeaderIcon name="cart" />
               <span className="hidden sm:inline">Giỏ hàng</span>
             </Link>

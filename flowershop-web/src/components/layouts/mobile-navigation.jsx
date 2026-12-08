@@ -65,6 +65,7 @@ export default function MobileNavigation() {
           <li key={href} className="min-w-0 p-1">
             <Link
               href={href}
+              prefetch={href === "/cart" ? false : undefined}
               aria-current={pathname === href ? "page" : undefined}
               className={cn(
                 "flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-xs leading-tight break-words focus-visible:outline-offset-[-2px]",

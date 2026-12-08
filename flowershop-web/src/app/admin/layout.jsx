@@ -9,7 +9,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-// Layout foundation only; authentication and authorization are added in Phase 6.4.
+// Presentation only. Each protected page calls requireRouteRole before rendering.
 export default function AdminLayout({ children }) {
   return (
     <div className="min-h-dvh bg-background">

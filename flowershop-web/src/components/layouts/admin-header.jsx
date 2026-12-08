@@ -13,6 +13,7 @@ export default function AdminHeader() {
       <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <Link
           href="/admin"
+          prefetch={false}
           className="inline-flex min-h-11 items-center gap-2 font-display text-xl font-semibold text-primary"
         >
           {SITE.name} <span className="font-sans text-xs font-medium text-muted">Admin</span>

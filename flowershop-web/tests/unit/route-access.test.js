@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { ROUTE_ROLES, routeRedirect, safeReturnTo } from "@/lib/auth/route-access";
+
+describe("protected route decisions", () => {
+  it("preserves only exact protected paths", () => {
+    for (const path of Object.keys(ROUTE_ROLES)) expect(safeReturnTo(path)).toBe(path);
+  });
+  it("rejects external, encoded, malformed and unknown destinations", () => {
+    for (const value of [
+      "https://evil.example",
+      "//evil.example",
+      "/\\evil.example",
+      "%2Fadmin",
+      "/admin?x=1",
+      "/admin#x",
+      "/admin/",
+      "/administrator",
+      "/login",
+      "constructor",
+      ["/admin"],
+      null,
+      undefined,
+    ]) {
+      expect(safeReturnTo(value)).toBeNull();
+    }
+  });
+  it("sends a guest to login with an exact next destination", () => {
+    expect(routeRedirect("/admin/orders", null)).toBe("/login?next=%2Fadmin%2Forders");
+  });
+  it("allows each matching role", () => {
+    for (const [path, role] of Object.entries(ROUTE_ROLES)) {
+      expect(routeRedirect(path, { role })).toBeNull();
+    }
+  });
+  it("denies a verified user with the wrong role", () => {
+    expect(routeRedirect("/cart", { role: "Admin" })).toBe("/forbidden");
+    expect(routeRedirect("/admin/products", { role: "Customer" })).toBe("/forbidden");
+    expect(routeRedirect("/admin", { role: "Unknown" })).toBe("/forbidden");
+  });
+  it("fails closed on an unknown route", () => {
+    expect(() => routeRedirect("/unknown", { role: "Admin" })).toThrow(TypeError);
+  });
+});

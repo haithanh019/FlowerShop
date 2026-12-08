@@ -14,6 +14,7 @@ function AdminNavigation({ label, pathname, onNavigate }) {
           <li key={href}>
             <Link
               href={href}
+              prefetch={false}
               aria-current={pathname === href ? "page" : undefined}
               onClick={onNavigate}
               className={cn(

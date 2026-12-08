@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
+
+test.beforeEach(async ({ context }) => {
+  await setTestSession(context, "Admin");
+});
 
 const desktopNav = (page) =>
   page.getByRole("navigation", { name: "Điều hướng quản trị", exact: true });

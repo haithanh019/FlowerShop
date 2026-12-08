@@ -26,8 +26,8 @@ export default function EmptyState({
         <path d="M4 7h16l2 10H2L4 7Z" />
         <path d="M2 17h6l2 2h4l2-2h6M8 4h8" />
       </svg>
-      <p className="font-semibold text-foreground break-words">{title}</p>
-      {description && <p className="max-w-sm text-sm text-muted break-words">{description}</p>}
+      <p className="font-semibold text-foreground wrap-break-word">{title}</p>
+      {description && <p className="max-w-sm text-sm text-muted wrap-break-word">{description}</p>}
       {action}
     </div>
   );

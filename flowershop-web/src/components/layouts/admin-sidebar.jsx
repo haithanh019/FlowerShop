@@ -18,7 +18,7 @@ function AdminNavigation({ label, pathname, onNavigate }) {
               aria-current={pathname === href ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
-                "flex min-h-11 items-center rounded-control px-3 py-2 text-sm break-words",
+                "flex min-h-11 items-center rounded-control px-3 py-2 text-sm wrap-break-word",
                 isActiveAdminPath(pathname, href)
                   ? "bg-primary font-semibold text-on-primary"
                   : "font-medium text-muted hover:bg-background hover:text-primary",

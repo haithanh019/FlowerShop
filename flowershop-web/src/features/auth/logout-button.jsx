@@ -8,12 +8,13 @@ import { notify } from "@/lib/ui/notify";
 
 export default function LogoutButton({ className }) {
   const { status, loggingOut, logout } = useAuth();
-  if (status !== "authenticated") return null;
+  // Session verification may fail while the HttpOnly cookie still exists.
+  // Browser logout requires no upstream request and remains safe in that state.
+  if (status !== "authenticated" && status !== "unavailable") return null;
 
   async function submit() {
     try {
       await logout();
-      // Discard the old Next router cache, client state and private data in the document.
       window.location.replace("/");
     } catch (error) {
       notify(

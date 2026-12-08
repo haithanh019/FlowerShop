@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/api-error";
+import { isAllowedAuthOrigin } from "./auth-request";
 import { readSessionCookie, sessionCookieName } from "./session-reader";
 import { verifySession } from "./session-verifier";
 
@@ -11,6 +12,11 @@ export async function handleSession(request, getClient, configuredOrigin) {
   if (new URL(request.url).search) return json({ status: 400, code: "INVALID_API_REQUEST" }, 400);
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") {
+    return json({ status: 403, code: "AUTH_ORIGIN_REJECTED" }, 403);
+  }
+  // GET normally has no Origin header. Reject an explicitly foreign origin even
+  // when Fetch Metadata is absent (older clients and intermediaries).
+  if (request.headers.has("origin") && !isAllowedAuthOrigin(request, configuredOrigin)) {
     return json({ status: 403, code: "AUTH_ORIGIN_REJECTED" }, 403);
   }
   const name = sessionCookieName(request, configuredOrigin);

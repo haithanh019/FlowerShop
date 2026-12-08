@@ -11,7 +11,7 @@ export default function LoadingState({ label = "Đang tải dữ liệu...", cla
       )}
     >
       <Spinner />
-      <span className="text-sm font-medium break-words">{label}</span>
+      <span className="text-sm font-medium wrap-break-word">{label}</span>
     </div>
   );
 }

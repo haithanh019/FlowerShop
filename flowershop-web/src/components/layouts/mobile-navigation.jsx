@@ -60,7 +60,7 @@ export default function MobileNavigation() {
       aria-label="Điều hướng di động"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom,0px)] md:hidden"
     >
-      <ul className="grid h-[var(--mobile-nav-height)] grid-cols-4">
+      <ul className="grid h-(--mobile-nav-height) grid-cols-4">
         {MOBILE_NAV_LINKS.map(({ href, label }) => (
           <li key={href} className="min-w-0 p-1">
             <Link
@@ -68,7 +68,7 @@ export default function MobileNavigation() {
               prefetch={href === "/cart" ? false : undefined}
               aria-current={pathname === href ? "page" : undefined}
               className={cn(
-                "flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-xs leading-tight break-words focus-visible:outline-offset-[-2px]",
+                "flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-xs leading-tight wrap-break-word focus-visible:-outline-offset-2",
                 isActivePath(pathname, href)
                   ? "bg-background font-semibold text-primary"
                   : "font-medium text-muted hover:bg-background hover:text-primary",

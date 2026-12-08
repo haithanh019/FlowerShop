@@ -33,7 +33,7 @@ export default function ErrorState({ error, onRetry, retrying = false, className
           <path d="M12 7v6m0 4h.01" />
         </svg>
         <p className="font-semibold text-danger">Không thể tải dữ liệu</p>
-        <p className="max-w-sm text-sm text-muted break-words">{message}</p>
+        <p className="max-w-sm text-sm text-muted wrap-break-word">{message}</p>
       </div>
       {typeof onRetry === "function" && (
         <Button variant="secondary" loading={retrying} onClick={onRetry}>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LogoutButton from "@/features/auth/logout-button";
 
 export const metadata = {
   title: "Không thể xác minh phiên",
@@ -15,9 +16,12 @@ export default function SessionUnavailablePage() {
         <p className="mt-4 text-muted">
           Không thể xác minh phiên đăng nhập lúc này. Vui lòng thử lại sau.
         </p>
-        <Link href="/" className="mt-6 inline-flex min-h-11 items-center text-primary underline">
-          Về trang chủ
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link href="/" className="inline-flex min-h-11 items-center text-primary underline">
+            Về trang chủ
+          </Link>
+          <LogoutButton />
+        </div>
       </div>
     </main>
   );

@@ -63,8 +63,8 @@ Only introduce subfolders and dependencies when needed. The `.gitkeep` files res
 
 ## Current scope
 
-6.3.8 — Responsive & Design System Audit (acceptance requires local verification). The API foundation from Phase 6.2 is unchanged. Phase 6.3 adds semantic Tailwind tokens, reusable form, feedback and data-state components, storefront header/footer/mobile navigation and a separate admin layout. Homepage previews and business-route placeholders are temporary. Admin placeholders are accessible without a session and must not expose protected data or mutations. Authentication, authorization, protected BFF routes and business features remain deferred.
+Phase 6.4 — Authentication & Authorization (6.4.7 security audit; local acceptance pending). The public API foundation and shared design system remain in place. Registration, login, backend-verified JWT sessions, server-side guards for nine protected routes, logout, session expiration and private cache cleanup are implemented. Admin, account, cart and checkout pages are guarded, data-free placeholders. No general protected BFF or private business-data queries are enabled. Homepage previews remain temporary until Phase 6.5.
 
-See [Phase 6.3 audit and manual accessibility checklist](docs/phase-6.3-audit.md).
+See [Authentication security audit](docs/phase-6.4-audit.md) for release gates, security limitations and prerequisites for private business features. The offline Playwright gate starts a local HTTPS fixture on port 3101 and Next.js on port 3100; it does not use a database. Never use the fixture certificates or keys in production.
 
-See [Phase 6.2 audit and live test instructions](docs/phase-6.2-audit.md). Run the live gate only against local processes and a local development database with suitable fixtures. It is intentionally separate from the offline regression gate.
+See [Phase 6.3 audit and manual accessibility checklist](docs/phase-6.3-audit.md) and [Phase 6.2 audit and live test instructions](docs/phase-6.2-audit.md). Run the live gate only against local processes and a local development database with suitable fixtures. It is intentionally separate from the offline regression gate.

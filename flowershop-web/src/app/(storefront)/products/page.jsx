@@ -8,7 +8,7 @@ export default async function ProductsPage({ searchParams }) {
   const keyword = normalizeSearchTerm(q);
   return (
     <RoutePlaceholder title="Sản phẩm">
-      {keyword && <p className="mt-3 break-words">Từ khóa: {keyword}</p>}
+      {keyword && <p className="mt-3 wrap-break-word">Từ khóa: {keyword}</p>}
     </RoutePlaceholder>
   );
 }

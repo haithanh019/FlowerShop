@@ -15,7 +15,7 @@ export default function Badge({ variant = "neutral", className, children, ...pro
     <span
       {...props}
       className={cn(
-        "inline-flex max-w-full items-center rounded-full border px-3 py-1 text-xs font-medium break-words",
+        "inline-flex max-w-full items-center rounded-full border px-3 py-1 text-xs font-medium wrap-break-word",
         variants[variant],
         className,
       )}

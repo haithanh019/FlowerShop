@@ -43,7 +43,7 @@ export default function FormField({
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="break-words text-sm text-danger">
+        <p id={errorId} role="alert" className="wrap-break-word text-sm text-danger">
           {error}
         </p>
       )}

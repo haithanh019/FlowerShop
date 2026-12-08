@@ -34,7 +34,7 @@ export default function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex max-w-full items-center justify-center gap-2 rounded-control font-semibold whitespace-normal break-words transition-colors duration-(--motion-duration-fast) ease-brand disabled:opacity-60",
+        "inline-flex max-w-full items-center justify-center gap-2 rounded-control font-semibold whitespace-normal wrap-break-word transition-colors duration-(--motion-duration-fast) ease-brand disabled:opacity-60",
         variants[variant],
         sizes[size],
         className,

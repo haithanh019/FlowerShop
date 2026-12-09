@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+
+const main = (page) => page.getByRole("main");
+
+for (const width of [320, 768, 1440]) {
+  test(`public homepage and local artwork fit a ${width}px viewport`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const response = await page.goto("/");
+    expect(response?.status()).toBe(200);
+    await expect(main(page).getByRole("heading", { level: 1, name: "FlowerShop" })).toBeVisible();
+    await expect(main(page).getByRole("heading", { level: 1 })).toHaveCount(1);
+    const image = main(page).locator('img[src="/images/home-bouquet.svg"]');
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0))
+      .toBe(true);
+    await expect(image).toHaveAttribute("alt", "");
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toBeVisible();
+    if (width < 768) {
+      const nav = page.getByRole("navigation", { name: "Điều hướng di động" });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect
+        .poll(async () => {
+          const [f, n] = await Promise.all([footer.boundingBox(), nav.boundingBox()]);
+          return Boolean(f && n && f.y + f.height <= n.y + 1);
+        })
+        .toBe(true);
+    }
+  });
+}
+
+test("homepage shopping links navigate to the existing public pages", async ({ page }) => {
+  await page.goto("/");
+  const hero = main(page).getByRole("region", { name: "FlowerShop" });
+  await hero.getByRole("link", { name: "Khám phá sản phẩm" }).click();
+  await expect(page).toHaveURL("/products");
+  await expect(main(page).getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
+  await page.goto("/");
+  await hero.getByRole("link", { name: "Xem danh mục" }).click();
+  await expect(page).toHaveURL("/categories");
+  await expect(main(page).getByRole("heading", { level: 1, name: "Danh mục" })).toBeVisible();
+  await page.goto("/");
+  await main(page).getByRole("link", { name: "Xem thông tin hỗ trợ" }).click();
+  await expect(page).toHaveURL("/support");
+  await expect(
+    main(page).getByRole("heading", { level: 1, name: "Hỗ trợ khách hàng" }),
+  ).toBeVisible();
+});
+
+test("developer previews are isolated from the public homepage", async ({ page }) => {
+  const names = ["Mẫu thành phần giao diện", "Mẫu phản hồi giao diện", "Mẫu trạng thái dữ liệu"];
+  await page.goto("/");
+  for (const name of names) await expect(page.getByRole("region", { name })).toHaveCount(0);
+  const response = await page.goto("/design-system-preview");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /\bnoindex\b/);
+  for (const name of names) await expect(page.getByRole("region", { name })).toBeVisible();
+});

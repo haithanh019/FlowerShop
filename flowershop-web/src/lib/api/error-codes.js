@@ -1,0 +1,90 @@
+// Exact codes verified in the backend handoff, plus frontend-owned codes.
+export const ERROR_CODES = Object.freeze({
+  NOTIFICATION_NOT_FOUND: "Không tìm thấy thông báo.",
+  ORDER_ALREADY_CANCELLED: "Đơn hàng đã được hủy.",
+  INSUFFICIENT_STOCK: "Số lượng sản phẩm trong kho không đủ. Vui lòng kiểm tra lại giỏ hàng.",
+  RESOURCE_LOCK_UNAVAILABLE: "Dữ liệu đang được xử lý. Vui lòng thử lại sau.",
+  UNIQUE_CONSTRAINT_VIOLATION: "Dữ liệu đã tồn tại hoặc bị trùng lặp.",
+  VALIDATION_FAILED: "Vui lòng kiểm tra lại thông tin đã nhập.",
+  ODATA_QUERY_INVALID: "Điều kiện tìm kiếm hoặc lọc không hợp lệ.",
+  INVALID_API_REQUEST: "Yêu cầu không hợp lệ.",
+  AUTH_ORIGIN_REJECTED: "Yêu cầu không đến từ cửa hàng hợp lệ.",
+  AUTH_BODY_TOO_LARGE: "Dữ liệu gửi lên vượt quá giới hạn.",
+  ENDPOINT_NOT_AVAILABLE: "Không tìm thấy chức năng được yêu cầu.",
+  METHOD_NOT_ALLOWED: "Thao tác này không được hỗ trợ.",
+  INVALID_CREDENTIALS: "Email hoặc mật khẩu không chính xác.",
+  EMAIL_ALREADY_REGISTERED: "Email này đã được đăng ký.",
+  BACKEND_UNAVAILABLE: "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.",
+  BFF_UNAVAILABLE: "Dịch vụ tạm thời không khả dụng.",
+  NETWORK_ERROR: "Không thể kết nối đến hệ thống. Vui lòng kiểm tra kết nối.",
+  REQUEST_TIMEOUT: "Yêu cầu đã quá thời gian chờ. Vui lòng kiểm tra kết quả trước khi thử lại.",
+  REQUEST_ABORTED: "Yêu cầu đã được hủy.",
+  INVALID_UPSTREAM_STATUS: "Hệ thống trả về phản hồi không hợp lệ.",
+  INVALID_JSON_RESPONSE: "Hệ thống trả về dữ liệu không hợp lệ.",
+  UNEXPECTED_SUCCESS_STATUS: "Hệ thống trả về trạng thái không mong đợi.",
+  INVALID_NEXT_LINK: "Không thể tải trang dữ liệu tiếp theo.",
+  UNKNOWN_ERROR: "Đã xảy ra lỗi. Vui lòng thử lại sau.",
+});
+
+const STATUS_MESSAGES = Object.freeze({
+  400: "Yêu cầu không hợp lệ. Vui lòng kiểm tra lại thông tin.",
+  401: "Vui lòng đăng nhập để tiếp tục.",
+  403: "Bạn không có quyền thực hiện thao tác này.",
+  404: "Không tìm thấy dữ liệu được yêu cầu.",
+  405: "Thao tác này không được hỗ trợ.",
+  409: "Dữ liệu đã thay đổi hoặc xảy ra xung đột. Vui lòng kiểm tra lại.",
+  429: "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.",
+});
+
+// A code is trusted only for its documented HTTP status.
+const BACKEND_CODE_STATUS = Object.freeze({
+  NOTIFICATION_NOT_FOUND: 404,
+  ORDER_ALREADY_CANCELLED: 409,
+  INSUFFICIENT_STOCK: 409,
+  RESOURCE_LOCK_UNAVAILABLE: 409,
+  UNIQUE_CONSTRAINT_VIOLATION: 409,
+  EMAIL_ALREADY_REGISTERED: 409,
+});
+
+const BFF_CODE_STATUS = Object.freeze({
+  ...BACKEND_CODE_STATUS,
+  VALIDATION_FAILED: 400,
+  ODATA_QUERY_INVALID: 400,
+  INVALID_API_REQUEST: 400,
+  AUTH_ORIGIN_REJECTED: 403,
+  AUTH_BODY_TOO_LARGE: 413,
+  ENDPOINT_NOT_AVAILABLE: 404,
+  METHOD_NOT_ALLOWED: 405,
+  INVALID_CREDENTIALS: 401,
+  BACKEND_UNAVAILABLE: 502,
+  BFF_UNAVAILABLE: 503,
+  NETWORK_ERROR: 502,
+  REQUEST_TIMEOUT: 504,
+  REQUEST_ABORTED: 502,
+  INVALID_UPSTREAM_STATUS: 502,
+  INVALID_JSON_RESPONSE: 502,
+  UNEXPECTED_SUCCESS_STATUS: 502,
+  INVALID_NEXT_LINK: 502,
+});
+
+export function isKnownBackendCode(code, status) {
+  return (
+    typeof code === "string" &&
+    Object.hasOwn(BACKEND_CODE_STATUS, code) &&
+    BACKEND_CODE_STATUS[code] === status
+  );
+}
+
+export function isKnownBffCode(code, status) {
+  return (
+    typeof code === "string" &&
+    Object.hasOwn(BFF_CODE_STATUS, code) &&
+    BFF_CODE_STATUS[code] === status
+  );
+}
+
+export function getErrorMessage(code, status) {
+  if (Object.hasOwn(ERROR_CODES, code)) return ERROR_CODES[code];
+  if (Object.hasOwn(STATUS_MESSAGES, status)) return STATUS_MESSAGES[status];
+  return status >= 500 ? ERROR_CODES.BACKEND_UNAVAILABLE : ERROR_CODES.UNKNOWN_ERROR;
+}

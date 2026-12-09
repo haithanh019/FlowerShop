@@ -1,0 +1,18 @@
+# 6.3.5 — Customer Header & Navigation
+
+The storefront route group owns the customer header. Root layout, providers, API/BFF, Tailwind loader and design tokens remain unchanged. Auth pages use the separate `(auth)` route group. The global not-found page remains at the root.
+
+## Navigation contract
+
+- `/`: current foundation homepage; all three design-system previews remain.
+- `/products?q=...`: placeholder accepts a single search term, trims it and caps it at 250 UTF-16 units. A native GET form handles URL encoding. It deliberately does not run a product search yet; Phase 6.5 implements data retrieval.
+- `/categories`, `/cart`: temporary placeholder pages replaced by their feature phases.
+- `/login`, `/register`: temporary auth pages, not real login or registration; no credentials collected. Replace them in Phase 6.4. No session or cart count is simulated.
+
+`CustomerHeader` uses semantic banner, navigation, search landmarks, links and native `details`/`summary` for account disclosure. The account menu closes on Escape and link activation. There is no dropdown outside-click behavior, hamburger, sticky header or mobile bottom navigation yet. The navigation remains visible at all widths. Skip link targets `main#main-content`; subsequent storefront pages must preserve that target and `tabIndex={-1}`. The decorative SVG icons have no accessible names; parent actions are labelled. Active nested route styling is separate from exact `aria-current="page"`.
+
+No new dependency, API request, backend change, fake categories, stock, or cart quantity. Header icons are local inline SVGs; the planned icon library can be introduced when needed. No business feature is considered implemented merely because a placeholder route exists.
+
+## Verification
+
+Run `npm run format`, `npm run check`, `npm run test -- tests/unit/navigation.test.js tests/components/customer-header.test.jsx`, and `npm run verify`. Stop dev server before the full gate. New tests: 4 unit, 5 component, 5 Playwright; the earlier tests remain unchanged. Inspect 320px, tablet and desktop widths manually; verify keyboard Escape, search and skip link. No backend needed.

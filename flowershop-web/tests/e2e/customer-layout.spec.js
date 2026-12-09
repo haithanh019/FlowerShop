@@ -1,0 +1,95 @@
+import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
+
+const mobileNav = (page) => page.getByRole("navigation", { name: "Điều hướng di động" });
+
+test("desktop footer exposes real route placeholders and hides mobile navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toBeVisible();
+  await expect(mobileNav(page)).toHaveCount(0);
+  await footer.getByRole("link", { name: "Hỗ trợ khách hàng" }).click();
+  await expect(page).toHaveURL("/support");
+  await expect(page.getByRole("heading", { level: 1, name: "Hỗ trợ khách hàng" })).toBeVisible();
+  await footer.getByRole("link", { name: "Chính sách cửa hàng" }).click();
+  await expect(page).toHaveURL("/policies");
+  await expect(page.getByRole("heading", { level: 1, name: "Chính sách cửa hàng" })).toBeVisible();
+});
+
+test("mobile navigation links remain usable and reflect the current route", async ({
+  page,
+  context,
+}) => {
+  await setTestSession(context, "Customer");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const nav = mobileNav(page);
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Trang chủ" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await nav.getByRole("link", { name: "Sản phẩm" }).click();
+  await expect(page).toHaveURL("/products");
+  await expect(nav.getByRole("link", { name: "Sản phẩm" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Giỏ hàng" }).click();
+  await expect(page).toHaveURL("/cart");
+  await expect(nav.getByRole("link", { name: "Giỏ hàng" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1, name: "Giỏ hàng" })).toBeVisible();
+});
+
+for (const width of [320, 767]) {
+  test(`mobile footer and toast clear the fixed navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/design-system-preview");
+    const nav = mobileNav(page);
+    await expect(nav).toHaveCSS("position", "fixed");
+    const footer = page.getByRole("contentinfo");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect
+      .poll(async () => {
+        const [f, n] = await Promise.all([footer.boundingBox(), nav.boundingBox()]);
+        return Boolean(f && n && f.y + f.height <= n.y + 1);
+      })
+      .toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page
+      .getByRole("region", { name: "Mẫu phản hồi giao diện" })
+      .getByRole("button", { name: "Hiện thông báo" })
+      .click();
+    const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Thông báo mẫu." });
+    await expect(toast).toBeVisible();
+    await expect
+      .poll(async () => {
+        const [t, n] = await Promise.all([toast.boundingBox(), nav.boundingBox()]);
+        return Boolean(t && n && t.y + t.height <= n.y);
+      })
+      .toBe(true);
+  });
+}
+
+test("auth and global not-found routes do not inherit storefront footer or mobile bar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const path of ["/login", "/register", "/test-not-found"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
+    await expect(mobileNav(page)).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--storefront-nav-clearance")
+            .trim(),
+        ),
+      )
+      .toMatch(/^0(?:px)?$/);
+  }
+});

@@ -1,4 +1,4 @@
-# Product Service, List, Search, Filters & Detail — 6.5.3–6.5.7
+# Product Service, List, Search, Filters, Detail & Gallery — 6.5.3–6.5.8
 
 ## Backend contract
 
@@ -55,7 +55,7 @@ Predicates are joined with `and` (five at most, matching the shared builder limi
 
 Deliberate limits until their own steps:
 
-- The image slot is decorative. The list DTO has no image field, and `products.images` would need one request per card; real images belong to 6.5.8.
+- The card image slot is decorative. The list DTO has no image field, and `products.images` would need one Backend request per card (20 per page). Real card images need a primary image URL in the Backend list DTO.
 
 ## Product search (6.5.5)
 
@@ -92,14 +92,21 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - The whole product card is one link to this page.
 - The category name comes from `categories.detail`. It is secondary: if it fails, the product still renders without the category line.
 - An unknown or inactive product shows "Không tìm thấy sản phẩm". A slug longer than 250 characters returns 404.
-- There is no purchase button yet: Add to Cart belongs to 6.7.2. Images belong to 6.5.8, reviews to 6.5.9, and per-product metadata to 6.5.10.
+- There is no purchase button yet: Add to Cart belongs to 6.7.2. Reviews belong to 6.5.9, and per-product metadata to 6.5.10.
+
+## Image gallery (6.5.8)
+
+- `ProductGallery` reads `products.images` (`GET /api/products/{productId}/images`), keeps the Backend order and starts with the primary image. Thumbnails appear only when there are at least two images.
+- `product-image-service.js` accepts HTTPS URLs only.
+- Images use `next/image` with `unoptimized`: the browser loads the stored URL (Cloudinary) directly, so Next.js is not an image proxy and no host allowlist is needed. Resized Cloudinary variants are a later performance task.
+- No images, or a file that fails to load, shows the decorative artwork. A failed request adds a message and an explicit retry. The product information stays usable in every case.
 
 ## Verification
 
 ```powershell
 npm run format
 npm run check
-npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx tests/components/product-detail.test.jsx
+npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx tests/components/product-detail.test.jsx tests/components/product-gallery.test.jsx
 npm run build
 npm run verify
 ```

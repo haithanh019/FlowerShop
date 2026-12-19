@@ -1,4 +1,4 @@
-// Decorative slot: product DTOs have no image field (real images: 6.5.8).
+// Decorative fallback: list DTOs have no image field, and a product may have no usable image.
 export default function ProductArtwork() {
   return (
     <div

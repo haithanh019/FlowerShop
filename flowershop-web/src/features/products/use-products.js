@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { getProductImagesQueryOptions } from "@/features/products/product-image-service";
 import {
   getProductBySlugQueryOptions,
   getProductsQueryOptions,
@@ -8,6 +9,10 @@ import {
 
 export function useProducts(options) {
   return useQuery(getProductsQueryOptions(options));
+}
+
+export function useProductImages(productId) {
+  return useQuery(getProductImagesQueryOptions(productId));
 }
 
 export function useProductBySlug(slug) {

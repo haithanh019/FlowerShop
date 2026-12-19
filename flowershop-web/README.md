@@ -63,7 +63,7 @@ Only introduce subfolders and dependencies when needed. The `.gitkeep` files res
 
 ## Current scope
 
-Phase 6.5.7 — Product Detail. Phase 6.4 authentication and authorization remain in place. The public homepage now presents the FlowerShop brand and links to the existing product, category and support routes. Category and product pages read the live catalog through the public BFF; no sample products or prices are displayed. See [Products](docs/products.md) and [Categories](docs/categories.md). The Design System previews are isolated at `/design-system-preview` and require the server-only `FLOWERSHOP_UI_PREVIEW=1` flag, set by the offline Playwright server only by default. Do not enable this flag on a deployed store.
+Phase 6.5.8 — Product Image Gallery. Phase 6.4 authentication and authorization remain in place. The public homepage now presents the FlowerShop brand and links to the existing product, category and support routes. Category and product pages read the live catalog through the public BFF; no sample products or prices are displayed. See [Products](docs/products.md) and [Categories](docs/categories.md). The Design System previews are isolated at `/design-system-preview` and require the server-only `FLOWERSHOP_UI_PREVIEW=1` flag, set by the offline Playwright server only by default. Do not enable this flag on a deployed store.
 
 See [Homepage implementation and regression migration](docs/homepage.md).
 

@@ -33,6 +33,7 @@ beforeEach(() => {
     "/api/bff/products.list": () => Response.json({ value: [product], "@odata.count": 1 }),
     [`/api/bff/products.detail/${id}`]: () => Response.json(product),
     [`/api/bff/categories.detail/${categoryId}`]: () => Response.json(category),
+    [`/api/bff/products.images/${id}`]: () => Response.json([]),
   };
   vi.stubGlobal(
     "fetch",

@@ -206,6 +206,42 @@ test("product detail fits a 320px viewport with long content", async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("switches product images by keyboard and fits 320px", async ({ page }) => {
+  const rose = product(1);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route("https://images.example.test/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"/>',
+    }),
+  );
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([rose])));
+  await page.route(`**/api/bff/products.detail/${rose.Id}`, (route) => fulfill(route, rose));
+  await page.route(`**/api/bff/products.images/${rose.Id}`, (route) =>
+    fulfill(
+      route,
+      [1, 2, 3, 4, 5, 6].map((number) => ({
+        id: `0000000${number}-0000-4000-8000-000000000003`,
+        productId: rose.Id,
+        imageUrl: `https://images.example.test/${number}.svg`,
+        isPrimary: number === 1,
+        sortOrder: number,
+        createdAt: "2026-12-01T08:30:00",
+      })),
+    ),
+  );
+  await page.goto("/products/san-pham-1");
+  const main = page.getByRole("main");
+  const first = main.getByRole("img", { name: "Sản phẩm 1 – ảnh 1/6" });
+  await expect(first).toBeVisible();
+  const box = await first.boundingBox();
+  expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+  await main.getByRole("button", { name: "Xem ảnh 2" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(main.getByRole("img", { name: "Sản phẩm 1 – ảnh 2/6" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("shows an empty product state", async ({ page }) => {
   await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([])));
   await page.goto("/products");

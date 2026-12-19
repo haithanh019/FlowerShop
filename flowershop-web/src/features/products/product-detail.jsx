@@ -5,8 +5,8 @@ import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import { useCategoryById } from "@/features/categories/use-categories";
-import ProductArtwork from "@/features/products/product-artwork";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
+import ProductGallery from "@/features/products/product-gallery";
 import { useProductBySlug } from "@/features/products/use-products";
 import { formatCurrency } from "@/utils/currency";
 
@@ -78,7 +78,7 @@ export default function ProductDetail({ slug }) {
       </nav>
       <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-10">
         <div className="min-w-0 rounded-panel border border-border bg-surface p-3 shadow-panel">
-          <ProductArtwork />
+          <ProductGallery key={product.id} productId={product.id} productName={product.name} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <h1 className="font-display text-3xl font-semibold text-primary sm:text-4xl wrap-break-word">

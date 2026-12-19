@@ -1,4 +1,4 @@
-import RoutePlaceholder from "@/components/layouts/route-placeholder";
+import Link from "next/link";
 import ProductGrid from "@/features/products/product-grid";
 import { normalizeSearchTerm } from "@/utils/navigation";
 
@@ -11,15 +11,6 @@ export default async function ProductsPage({ searchParams }) {
   const { q } = await searchParams;
   const keyword = normalizeSearchTerm(q);
 
-  // Search results arrive in 6.5.5; never show the unfiltered list as if it matched a keyword.
-  if (keyword) {
-    return (
-      <RoutePlaceholder title="Sản phẩm">
-        <p className="mt-3 wrap-break-word">Từ khóa: {keyword}</p>
-      </RoutePlaceholder>
-    );
-  }
-
   return (
     <main
       id="main-content"
@@ -31,13 +22,21 @@ export default async function ProductsPage({ searchParams }) {
           FlowerShop · Cửa hàng
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold text-primary sm:text-4xl">
-          Sản phẩm
+          {keyword ? "Kết quả tìm kiếm" : "Sản phẩm"}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-          Khám phá các sản phẩm hoa mới nhất của cửa hàng.
+        <p className="mt-3 text-sm leading-relaxed text-muted wrap-break-word sm:text-base">
+          {keyword ? `Từ khóa: ${keyword}` : "Khám phá các sản phẩm hoa mới nhất của cửa hàng."}
         </p>
+        {keyword && (
+          <Link
+            href="/products"
+            className="mt-2 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-primary underline underline-offset-4"
+          >
+            Xem tất cả sản phẩm
+          </Link>
+        )}
       </header>
-      <ProductGrid />
+      <ProductGrid search={keyword || undefined} />
     </main>
   );
 }

@@ -95,6 +95,15 @@ describe("ProductGrid", () => {
     expect(url.searchParams.get("$filter")).toBe(`CategoryId eq ${categoryId}`);
   });
 
+  it("searches by product name and explains an empty result", async () => {
+    fetchMock.mockResolvedValue(Response.json({ value: [], "@odata.count": 0 }));
+    renderGrid({ search: "o'hara" });
+    expect(await screen.findByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
+    expect(screen.queryByText("Chưa có sản phẩm")).not.toBeInTheDocument();
+    const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");
+    expect(url.searchParams.get("$filter")).toBe("contains(Name,'o''hara')");
+  });
+
   it("renders an empty state when there are no products", async () => {
     fetchMock.mockResolvedValue(Response.json({ value: [], "@odata.count": 0 }));
     renderGrid();

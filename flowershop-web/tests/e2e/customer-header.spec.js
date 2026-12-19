@@ -22,14 +22,20 @@ test("storefront header links navigate and show the active page", async ({ page,
 });
 
 test("search submits a safely encoded keyword to the product route", async ({ page }) => {
+  const filters = [];
+  await page.route("**/api/bff/products.list**", (route) => {
+    filters.push(new URL(route.request().url()).searchParams.get("$filter"));
+    return route.fulfill({ json: { value: [], "@odata.count": 0 } });
+  });
   await page.goto("/");
   const keyword = "Hoa hồng & tulip";
   await page.getByRole("searchbox", { name: "Từ khóa sản phẩm" }).fill(keyword);
   await page.getByRole("button", { name: "Tìm kiếm" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Kết quả tìm kiếm" })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("q")).toBe(keyword);
   await expect(page.getByText(`Từ khóa: ${keyword}`)).toBeVisible();
-  await expect(page.getByText("Chức năng đang được phát triển.")).toBeVisible();
+  await expect(page.getByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
+  expect(filters).toEqual([`contains(Name,'${keyword}')`]);
 });
 
 test("account disclosure supports keyboard and auth routes use a separate layout", async ({

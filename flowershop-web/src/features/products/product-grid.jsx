@@ -10,8 +10,8 @@ const SKELETON_COUNT = 8;
 const GRID_CLASSES = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4";
 
 // Shows the first page only; page controls arrive with filter and sort in 6.5.6.
-export default function ProductGrid({ categoryId, headingLevel }) {
-  const query = useProducts({ categoryId });
+export default function ProductGrid({ categoryId, search, headingLevel }) {
+  const query = useProducts({ categoryId, search });
 
   if (query.isPending) {
     return (
@@ -40,8 +40,12 @@ export default function ProductGrid({ categoryId, headingLevel }) {
   if (items.length === 0) {
     return (
       <EmptyState
-        title="Chưa có sản phẩm"
-        description="Các sản phẩm hoa sẽ được cập nhật tại đây. Vui lòng quay lại sau."
+        title={search ? "Không tìm thấy sản phẩm phù hợp" : "Chưa có sản phẩm"}
+        description={
+          search
+            ? "Hãy thử từ khóa khác hoặc ngắn hơn."
+            : "Các sản phẩm hoa sẽ được cập nhật tại đây. Vui lòng quay lại sau."
+        }
       />
     );
   }

@@ -1,4 +1,4 @@
-# Product Service, Card & Grid — 6.5.3–6.5.4
+# Product Service, Card, Grid & Search — 6.5.3–6.5.5
 
 ## Backend contract
 
@@ -56,9 +56,16 @@ Predicates are joined with `and` (five at most, matching the shared builder limi
 Deliberate limits until their own steps:
 
 - Only the first page (20 products) is shown, with a "Hiển thị x trên y sản phẩm" count. Page controls, filter and sort belong to 6.5.6.
-- `/products?q=` keeps the placeholder until Product Search (6.5.5), so an unfiltered list is never presented as a search result.
 - Cards do not link to `/products/[slug]` because that route does not exist before 6.5.7.
 - The image slot is decorative. The list DTO has no image field, and `products.images` would need one request per card; real images belong to 6.5.8.
+
+## Product search (6.5.5)
+
+- The header form submits `GET /products?q=<keyword>`, so a search can be shared, reloaded and used without JavaScript routing.
+- `normalizeSearchTerm` trims, normalizes to NFC, limits to 250 characters and replaces control characters and lone surrogates, so any URL yields a keyword the OData builder accepts. Repeated `q` parameters and blank keywords show the full list.
+- The keyword is matched against the product name only, with `contains(Name,'<keyword>')`. Case and accent sensitivity follow the SQL Server collation and are not changed on the client.
+- No match shows "Không tìm thấy sản phẩm phù hợp" and a link back to all products.
+- The header input is not pre-filled on the result page; the page shows the keyword instead.
 
 ## Verification
 

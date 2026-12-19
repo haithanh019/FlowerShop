@@ -3,6 +3,13 @@ export function isActivePath(pathname, href) {
 }
 
 // Single URL parameter; repeated or invalid query values are not search terms.
+// Control characters and lone surrogates (e.g. an emoji cut at the limit) would be rejected by OData.
 export function normalizeSearchTerm(value) {
-  return typeof value === "string" ? value.trim().slice(0, 250).trim() : "";
+  if (typeof value !== "string") return "";
+  return value
+    .normalize("NFC")
+    .trim()
+    .slice(0, 250)
+    .replace(/[\p{Cc}\p{Cs}]/gu, " ")
+    .trim();
 }

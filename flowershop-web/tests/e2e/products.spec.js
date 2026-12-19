@@ -44,6 +44,32 @@ test("lists backend products with price, rating and stock", async ({ page }) => 
   await expect(page.getByText("Hiển thị 2 trên 41 sản phẩm")).toBeVisible();
 });
 
+test("shows only matching products and returns to the full list", async ({ page }) => {
+  await page.route("**/api/bff/products.list**", (route) => {
+    const filter = new URL(route.request().url()).searchParams.get("$filter");
+    const all = [product(1, { Name: "Bó hồng đỏ" }), product(2, { Name: "Lan hồ điệp" })];
+    return fulfill(route, collection(filter === "contains(Name,'hồng')" ? [all[0]] : all));
+  });
+  await page.goto(`/products?q=${encodeURIComponent("hồng")}`);
+  const cards = page.getByRole("main").getByRole("listitem");
+  await expect(page.getByRole("heading", { level: 1, name: "Kết quả tìm kiếm" })).toBeVisible();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Bó hồng đỏ");
+  await page.getByRole("link", { name: "Xem tất cả sản phẩm" }).click();
+  await expect(page).toHaveURL("/products");
+  await expect(page.getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
+  await expect(cards).toHaveCount(2);
+});
+
+test("keeps the page usable for an unusual keyword at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([])));
+  const response = await page.goto(`/products?q=%01${"a".repeat(248)}${encodeURIComponent("🌸")}`);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("shows an empty product state", async ({ page }) => {
   await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([])));
   await page.goto("/products");

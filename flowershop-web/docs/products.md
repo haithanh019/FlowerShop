@@ -1,4 +1,4 @@
-# Product Service & OData Mapping — 6.5.3
+# Product Service, Card & Grid — 6.5.3–6.5.4
 
 ## Backend contract
 
@@ -44,14 +44,28 @@ The shared guards and the collection mapper live in `src/lib/odata/odata-dto.js`
 
 Predicates are joined with `and` (five at most, matching the shared builder limit). Unknown options and unsupported sorts throw `TypeError` before any request. `getProductBySlugQueryOptions(slug)` resolves the slug with `Slug eq '<value>'`, `$top=1`, then loads `products.detail` by the returned GUID, mirroring the category flow. An unknown slug resolves to `null`.
 
-`use-products.js` exposes `useProducts(options)` and `useProductBySlug(slug)` for 6.5.4–6.5.7. No UI is added in this step; the category detail placeholder stays until the product grid (6.5.4).
+`use-products.js` exposes `useProducts(options)` and `useProductBySlug(slug)` for 6.5.4–6.5.7.
+
+## Product card and grid (6.5.4)
+
+- `ProductCard` shows name, price (`formatCurrency`), rating or "Chưa có đánh giá", and stock state.
+- `ProductGrid` owns the loading, error (explicit retry), empty and success states. It accepts an optional `categoryId` and `headingLevel`.
+- `/products` lists the newest products; `/categories/[slug]` lists only products of that category.
+- Columns: 2 below 768px, 3 from 768px, 4 from 1024px.
+
+Deliberate limits until their own steps:
+
+- Only the first page (20 products) is shown, with a "Hiển thị x trên y sản phẩm" count. Page controls, filter and sort belong to 6.5.6.
+- `/products?q=` keeps the placeholder until Product Search (6.5.5), so an unfiltered list is never presented as a search result.
+- Cards do not link to `/products/[slug]` because that route does not exist before 6.5.7.
+- The image slot is decorative. The list DTO has no image field, and `products.images` would need one request per card; real images belong to 6.5.8.
 
 ## Verification
 
 ```powershell
 npm run format
 npm run check
-npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx
+npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx
 npm run build
 npm run verify
 ```

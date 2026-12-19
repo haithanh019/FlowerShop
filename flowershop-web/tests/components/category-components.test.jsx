@@ -3,11 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CategoryDetail from "@/features/categories/category-detail";
 import CategoryList from "@/features/categories/category-list";
 import { useCategories, useCategoryBySlug } from "@/features/categories/use-categories";
+import { useProducts } from "@/features/products/use-products";
 import { ApiError } from "@/lib/api/api-error";
 
 vi.mock("@/features/categories/use-categories", () => ({
   useCategories: vi.fn(),
   useCategoryBySlug: vi.fn(),
+}));
+
+vi.mock("@/features/products/use-products", () => ({
+  useProducts: vi.fn(),
 }));
 
 const category = {
@@ -95,14 +100,20 @@ describe("CategoryList", () => {
 });
 
 describe("CategoryDetail", () => {
-  it("renders the category breadcrumb, description and planned product boundary", () => {
+  it("renders the category breadcrumb, description and its own product grid", () => {
     useCategoryBySlug.mockReturnValue({ isPending: false, isError: false, data: category });
+    useProducts.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: { items: [], totalCount: 0 },
+    });
     render(<CategoryDetail slug="hoa-hong" />);
     expect(useCategoryBySlug).toHaveBeenCalledWith("hoa-hong");
     expect(screen.getByRole("heading", { level: 1, name: "Hoa hồng" })).toBeVisible();
     expect(screen.getByRole("navigation", { name: "Đường dẫn" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Sản phẩm thuộc danh mục" })).toBeVisible();
-    expect(screen.getByText(/sẽ được kết nối sau khi hoàn thành Product Service/)).toBeVisible();
+    expect(useProducts).toHaveBeenCalledWith({ categoryId: category.id });
+    expect(screen.getByText("Chưa có sản phẩm")).toBeVisible();
   });
 
   it("offers a safe route back when a slug does not exist", () => {

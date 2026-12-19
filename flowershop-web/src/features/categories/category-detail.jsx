@@ -4,6 +4,7 @@ import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import ProductGrid from "@/features/products/product-grid";
 import { useCategoryBySlug } from "@/features/categories/use-categories";
 
 export default function CategoryDetail({ slug }) {
@@ -82,9 +83,9 @@ export default function CategoryDetail({ slug }) {
         >
           Sản phẩm thuộc danh mục
         </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Danh sách sản phẩm sẽ được kết nối sau khi hoàn thành Product Service.
-        </p>
+        <div className="mt-4">
+          <ProductGrid categoryId={query.data.id} headingLevel="h3" />
+        </div>
       </section>
     </article>
   );

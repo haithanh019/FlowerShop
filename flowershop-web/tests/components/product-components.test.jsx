@@ -1,0 +1,117 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import ProductCard from "@/features/products/product-card";
+import ProductGrid from "@/features/products/product-grid";
+import { createQueryClient } from "@/lib/query/query-client";
+
+const categoryId = "8a4aa123-9912-4393-b07c-5fd7de454baa";
+const product = {
+  id: "5d1c3a52-7d0b-4c51-9f8a-1f2e3d4c5b6a",
+  name: "Bó hồng đỏ",
+  slug: "bo-hong-do",
+  description: null,
+  price: 450000,
+  categoryId,
+  isInStock: true,
+  createdAt: "2026-12-01T08:30:00Z",
+  averageRating: 4.67,
+  reviewCount: 3,
+};
+const dto = {
+  Id: product.id,
+  Name: product.name,
+  Slug: product.slug,
+  Description: null,
+  Price: product.price,
+  CategoryId: categoryId,
+  IsInStock: true,
+  CreatedAt: product.createdAt,
+  AverageRating: product.averageRating,
+  ReviewCount: product.reviewCount,
+};
+const fetchMock = vi.fn();
+
+function renderGrid(props) {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <ProductGrid {...props} />
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("ProductCard", () => {
+  it("renders name, VND price, rating and stock without a dead detail link", () => {
+    render(<ProductCard product={product} />);
+    expect(screen.getByRole("heading", { level: 2, name: "Bó hồng đỏ" })).toBeVisible();
+    expect(screen.getByText(/450\.000\s*₫/)).toBeVisible();
+    expect(screen.getByText(/4,67\/5 \(3 đánh giá\)/)).toBeVisible();
+    expect(screen.getByText("Còn hàng")).toBeVisible();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("states missing ratings and out-of-stock products explicitly", () => {
+    render(
+      <ProductCard
+        product={{ ...product, averageRating: null, reviewCount: 0, isInStock: false }}
+        headingLevel="h3"
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 3, name: "Bó hồng đỏ" })).toBeVisible();
+    expect(screen.getByText("Chưa có đánh giá")).toBeVisible();
+    expect(screen.getByText("Hết hàng")).toBeVisible();
+    expect(screen.queryByText("Còn hàng")).not.toBeInTheDocument();
+  });
+});
+
+describe("ProductGrid", () => {
+  it("announces loading and then renders products from the public BFF", async () => {
+    fetchMock.mockResolvedValue(Response.json({ value: [dto], "@odata.count": 21 }));
+    renderGrid();
+    expect(screen.getByRole("status")).toHaveTextContent("Đang tải sản phẩm...");
+    const list = await screen.findByRole("list");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText("Hiển thị 1 trên 21 sản phẩm")).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");
+    expect(url.pathname).toBe("/api/bff/products.list");
+    expect(url.searchParams.has("$filter")).toBe(false);
+  });
+
+  it("requests only the selected category", async () => {
+    fetchMock.mockResolvedValue(Response.json({ value: [dto], "@odata.count": 1 }));
+    renderGrid({ categoryId, headingLevel: "h3" });
+    expect(await screen.findByRole("heading", { level: 3, name: "Bó hồng đỏ" })).toBeVisible();
+    const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");
+    expect(url.searchParams.get("$filter")).toBe(`CategoryId eq ${categoryId}`);
+  });
+
+  it("renders an empty state when there are no products", async () => {
+    fetchMock.mockResolvedValue(Response.json({ value: [], "@odata.count": 0 }));
+    renderGrid();
+    expect(await screen.findByText("Chưa có sản phẩm")).toBeVisible();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("shows a safe error and retries only on explicit action", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ status: 502, code: "BACKEND_UNAVAILABLE" }, { status: 502 }),
+    );
+    fetchMock.mockResolvedValueOnce(Response.json({ value: [dto], "@odata.count": 1 }));
+    renderGrid();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Hệ thống đang gặp sự cố.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByRole("heading", { name: "Bó hồng đỏ" })).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

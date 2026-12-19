@@ -86,9 +86,7 @@ test("keeps backend errors safe and retries only after an explicit action", asyn
   expect(calls).toBe(2);
 });
 
-test("loads a category detail by its slug and does not fabricate product data", async ({
-  page,
-}) => {
+test("loads a category detail by its slug with only its own products", async ({ page }) => {
   await page.route("**/api/bff/categories.list**", async (route) => {
     const url = new URL(route.request().url());
     expect(url.searchParams.get("$filter")).toBe("Slug eq 'hoa-hong'");
@@ -97,10 +95,31 @@ test("loads a category detail by its slug and does not fabricate product data", 
   await page.route(`**/api/bff/categories.detail/${id(1)}`, (route) =>
     fulfillCategories(route, category(1, "Hoa hồng", "hoa-hong")),
   );
+  await page.route("**/api/bff/products.list**", async (route) => {
+    const url = new URL(route.request().url());
+    expect(url.searchParams.get("$filter")).toBe(`CategoryId eq ${id(1)}`);
+    await fulfillCategories(
+      route,
+      collection([
+        {
+          Id: id(2),
+          Name: "Bó hồng đỏ",
+          Slug: "bo-hong-do",
+          Description: null,
+          Price: 450000,
+          CategoryId: id(1),
+          IsInStock: true,
+          CreatedAt: "2026-12-01T08:30:00Z",
+          AverageRating: null,
+          ReviewCount: 0,
+        },
+      ]),
+    );
+  });
   await page.goto("/categories/hoa-hong");
   await expect(page.getByRole("heading", { level: 1, name: "Hoa hồng" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sản phẩm thuộc danh mục" })).toBeVisible();
-  await expect(page.getByText(/sẽ được kết nối sau khi hoàn thành Product Service/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "Bó hồng đỏ" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Đường dẫn" }).getByRole("link", { name: "Danh mục" }),
   ).toHaveAttribute("href", "/categories");

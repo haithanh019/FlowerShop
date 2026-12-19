@@ -28,7 +28,7 @@ Query options use the existing public BFF client and TanStack Query cache. Cache
 - `/categories`: paginated category listing with loading, empty, safe error and explicit retry states
 - `/categories/[slug]`: category information resolved by its unique slug
 
-The category detail page intentionally does not show fabricated product data. Product listing inside a category is deferred until Product Service and OData mapping are implemented in 6.5.3.
+Since 6.5.4 the category detail page lists its own products through the shared product grid, filtered by `CategoryId`. See [products.md](products.md).
 
 Category cards do not display image placeholders because the Backend category DTO has no image field. No product count, rating, price or category image is invented.
 

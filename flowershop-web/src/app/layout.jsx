@@ -19,6 +19,8 @@ export const metadata = {
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
+  // Next.js fills the Open Graph title and description from each page.
+  openGraph: { type: "website", siteName: SITE.name, locale: "vi_VN" },
 };
 
 export default function RootLayout({ children }) {

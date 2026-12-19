@@ -3,7 +3,7 @@ import SessionLink from "@/features/auth/session-link";
 import LoginForm from "@/features/auth/login-form";
 import { SITE } from "@/constants/site";
 
-export const metadata = { title: "Đăng nhập" };
+export const metadata = { title: "Đăng nhập", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }) {
   const returnTo = safeReturnTo((await searchParams)?.next);

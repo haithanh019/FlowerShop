@@ -124,6 +124,15 @@ function productFilters({ categoryId, search, minPrice, maxPrice, inStock }) {
   return filters;
 }
 
+// Newest first without criteria; used to walk the whole catalog.
+export function getProductPageQuery(page) {
+  return buildODataPageQuery("products.list", {
+    page,
+    orderBy: PRODUCT_SORTS[DEFAULT_PRODUCT_SORT],
+    select: PRODUCT_FIELDS,
+  });
+}
+
 export function getProductsQueryOptions({
   page = 1,
   pageSize = PRODUCT_PAGE_SIZE,
@@ -149,18 +158,21 @@ export function getProductsQueryOptions({
   return withMappedQuery(publicQueryOptions("products.list", { query }), mapProductODataCollection);
 }
 
-export function getProductBySlugQueryOptions(slug) {
+export function buildProductSlugQuery(slug) {
   if (typeof slug !== "string" || !slug.trim()) {
     throw new TypeError("A product slug is required");
   }
 
-  const query = buildODataQuery("products.list", {
+  return buildODataQuery("products.list", {
     filters: [{ field: "Slug", operator: "eq", value: slug }],
     top: 1,
     count: true,
     select: PRODUCT_FIELDS,
   });
-  const options = publicQueryOptions("products.list", { query });
+}
+
+export function getProductBySlugQueryOptions(slug) {
+  const options = publicQueryOptions("products.list", { query: buildProductSlugQuery(slug) });
 
   return {
     ...options,

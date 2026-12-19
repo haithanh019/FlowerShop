@@ -1,16 +1,31 @@
 import { notFound } from "next/navigation";
+import { findProductBySlug } from "@/features/catalog/catalog-server";
+import { parseCatalogSlug } from "@/features/catalog/catalog-slug";
 import ProductDetail from "@/features/products/product-detail";
-import { ODATA_LIMITS } from "@/lib/odata/odata-schema";
+import { productJsonLd } from "@/lib/seo/product-json-ld";
+import { canonicalUrl } from "@/lib/seo/site-url";
+import { truncateText } from "@/utils/text";
 
-export const metadata = {
-  title: "Chi tiết sản phẩm",
-  description: "Thông tin sản phẩm hoa tại FlowerShop.",
-};
+async function readProduct(params) {
+  const slug = parseCatalogSlug((await params).slug);
+  const product = slug === null ? null : await findProductBySlug(slug);
+  if (product === null) notFound();
+  return { slug, product };
+}
+
+export async function generateMetadata({ params }) {
+  const { slug, product } = await readProduct(params);
+  return {
+    title: product?.name ?? "Chi tiết sản phẩm",
+    description:
+      truncateText(product?.description) ||
+      (product ? `${product.name} tại FlowerShop.` : "Thông tin sản phẩm hoa tại FlowerShop."),
+    alternates: canonicalUrl(`/products/${encodeURIComponent(slug)}`),
+  };
+}
 
 export default async function ProductDetailPage({ params }) {
-  const { slug } = await params;
-  // A longer value cannot be a stored slug and would be rejected by the query builder.
-  if (slug.length > ODATA_LIMITS.maxStringLength) notFound();
+  const { slug, product } = await readProduct(params);
 
   return (
     <main
@@ -18,7 +33,13 @@ export default async function ProductDetailPage({ params }) {
       tabIndex={-1}
       className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
     >
-      <ProductDetail slug={slug} />
+      {product && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: productJsonLd(product) }}
+        />
+      )}
+      <ProductDetail slug={slug} initialProduct={product} />
     </main>
   );
 }

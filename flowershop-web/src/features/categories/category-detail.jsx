@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import { CategoryNotFound } from "@/features/catalog/catalog-not-found";
 import ProductGrid from "@/features/products/product-grid";
 import { useCategoryBySlug } from "@/features/categories/use-categories";
 
-export default function CategoryDetail({ slug, page }) {
-  const query = useCategoryBySlug(slug);
+export default function CategoryDetail({ slug, page, initialCategory }) {
+  const query = useCategoryBySlug(slug, initialCategory);
 
   if (query.isPending) {
     return (
@@ -31,18 +31,7 @@ export default function CategoryDetail({ slug, page }) {
   if (!query.data) {
     return (
       <div className="mx-auto mt-8 max-w-content px-4 sm:px-6">
-        <EmptyState
-          title="Không tìm thấy danh mục"
-          description="Danh mục bạn đang tìm kiếm không tồn tại hoặc đã được cập nhật."
-          action={
-            <Link
-              href="/categories"
-              className="inline-flex min-h-11 items-center rounded-control px-4 font-semibold text-primary underline underline-offset-4"
-            >
-              Quay lại danh mục
-            </Link>
-          }
-        />
+        <CategoryNotFound />
       </div>
     );
   }

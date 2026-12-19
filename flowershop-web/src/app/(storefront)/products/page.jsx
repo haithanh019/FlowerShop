@@ -1,12 +1,20 @@
 import Link from "next/link";
 import ProductFilters from "@/features/products/product-filters";
 import ProductGrid from "@/features/products/product-grid";
-import { parseProductParams } from "@/features/products/product-params";
+import { buildProductsHref, parseProductParams } from "@/features/products/product-params";
+import { canonicalUrl } from "@/lib/seo/site-url";
 
-export const metadata = {
-  title: "Sản phẩm",
-  description: "Khám phá các sản phẩm hoa tại FlowerShop.",
-};
+// Search, filter and sort variations repeat the same products, so only the plain pages are indexed.
+export async function generateMetadata({ searchParams }) {
+  const { page, ...criteria } = parseProductParams(await searchParams);
+  return {
+    title: criteria.search ? `Kết quả tìm kiếm: ${criteria.search}` : "Sản phẩm",
+    description: "Khám phá các sản phẩm hoa tại FlowerShop.",
+    ...(Object.keys(criteria).length > 0
+      ? { robots: { index: false, follow: true } }
+      : { alternates: canonicalUrl(buildProductsHref("/products", { page })) }),
+  };
+}
 
 export default async function ProductsPage({ searchParams }) {
   const criteria = parseProductParams(await searchParams);

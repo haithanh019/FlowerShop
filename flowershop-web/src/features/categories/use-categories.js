@@ -15,6 +15,7 @@ export function useCategoryById(id) {
   return useQuery(getCategoryByIdQueryOptions(id));
 }
 
-export function useCategoryBySlug(slug) {
-  return useQuery(getCategoryBySlugQueryOptions(slug));
+// initialData comes from the server render; undefined means the browser loads the category itself.
+export function useCategoryBySlug(slug, initialData) {
+  return useQuery({ ...getCategoryBySlugQueryOptions(slug), initialData });
 }

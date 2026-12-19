@@ -1,6 +1,9 @@
 import Link from "next/link";
 import HomeHero from "@/features/home/home-hero";
 import HomeDiscovery from "@/features/home/home-discovery";
+import { canonicalUrl } from "@/lib/seo/site-url";
+
+export const metadata = { alternates: canonicalUrl("/") };
 
 export default function HomePage() {
   return (

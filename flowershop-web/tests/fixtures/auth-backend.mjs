@@ -1,6 +1,7 @@
 import { createServer } from "node:https";
 import { readFileSync } from "node:fs";
 import { inspectFixtureToken } from "./auth-fixture.mjs";
+import { readCatalogFixture } from "./catalog-fixture.mjs";
 
 // Offline E2E fixture: read-only, local bind, no real accounts or database.
 const server = createServer(
@@ -10,6 +11,12 @@ const server = createServer(
   },
   (request, response) => {
     const url = new URL(request.url, "https://127.0.0.1:3101");
+    const catalog = request.method === "GET" && readCatalogFixture(url);
+    if (catalog) {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify(catalog));
+      return;
+    }
     const role =
       request.method === "GET" && url.pathname === "/api/me/profile"
         ? "Customer"

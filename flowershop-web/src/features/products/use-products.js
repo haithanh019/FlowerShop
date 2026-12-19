@@ -15,6 +15,7 @@ export function useProductImages(productId) {
   return useQuery(getProductImagesQueryOptions(productId));
 }
 
-export function useProductBySlug(slug) {
-  return useQuery(getProductBySlugQueryOptions(slug));
+// initialData comes from the server render; undefined means the browser loads the product itself.
+export function useProductBySlug(slug, initialData) {
+  return useQuery({ ...getProductBySlugQueryOptions(slug), initialData });
 }

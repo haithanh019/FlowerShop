@@ -26,7 +26,7 @@ Query options use the existing public BFF client and TanStack Query cache. Cache
 ## Routes
 
 - `/categories`: paginated category listing with loading, empty, safe error and explicit retry states
-- `/categories/[slug]`: category information resolved by its unique slug
+- `/categories/[slug]`: category information resolved by its unique slug; an unknown or impossible slug returns HTTP 404 (see [seo.md](seo.md))
 
 Since 6.5.4 the category detail page lists its own products through the shared product grid, filtered by `CategoryId`. See [products.md](products.md).
 

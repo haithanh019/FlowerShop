@@ -91,8 +91,8 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - `/products/[slug]` shows name, price, rating, stock, category and description through `useProductBySlug`. Line breaks in the description are kept.
 - The whole product card is one link to this page.
 - The category name comes from `categories.detail`. It is secondary: if it fails, the product still renders without the category line.
-- An unknown or inactive product shows "Không tìm thấy sản phẩm". A slug longer than 250 characters returns 404.
-- There is no purchase button yet: Add to Cart belongs to 6.7.2. Per-product metadata belongs to 6.5.10.
+- An unknown or inactive product shows "Không tìm thấy sản phẩm" with HTTP 404. So does a slug that cannot exist (malformed, longer than 250 characters, control characters).
+- There is no purchase button yet: Add to Cart belongs to 6.7.2. Since 6.5.10 the server looks the product up first; see below.
 
 ## Image gallery (6.5.8)
 
@@ -107,6 +107,8 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - Each star row filters the list; pressing it again shows every review. A new filter returns to page 1. The filter and page are component state, not URL parameters.
 - The Backend never exposes the reviewer (`reviewerLabel` is always `Customer`), so every review is shown as "Khách hàng".
 - The summary and the list fail and retry independently; neither blocks the product information. Writing a review requires a customer account and a delivered order, and is a later step.
+
+SEO, sitemap and the server lookup of products and categories are described in [seo.md](seo.md).
 
 ## Verification
 

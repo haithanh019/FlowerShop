@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import { ProductNotFound } from "@/features/catalog/catalog-not-found";
 import { useCategoryById } from "@/features/categories/use-categories";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
 import ProductGallery from "@/features/products/product-gallery";
@@ -28,8 +28,8 @@ function ProductCategory({ categoryId }) {
   );
 }
 
-export default function ProductDetail({ slug }) {
-  const query = useProductBySlug(slug);
+export default function ProductDetail({ slug, initialProduct }) {
+  const query = useProductBySlug(slug, initialProduct);
 
   if (query.isPending) return <LoadingState label="Đang tải thông tin sản phẩm..." />;
 
@@ -44,22 +44,7 @@ export default function ProductDetail({ slug }) {
   }
 
   const product = query.data;
-  if (!product) {
-    return (
-      <EmptyState
-        title="Không tìm thấy sản phẩm"
-        description="Sản phẩm bạn đang tìm không tồn tại hoặc đã ngừng kinh doanh."
-        action={
-          <Link
-            href="/products"
-            className="inline-flex min-h-11 items-center rounded-control px-4 font-semibold text-primary underline underline-offset-4"
-          >
-            Xem tất cả sản phẩm
-          </Link>
-        }
-      />
-    );
-  }
+  if (!product) return <ProductNotFound />;
 
   return (
     <article>

@@ -54,8 +54,8 @@ export function mapCategoryODataCollection(payload) {
   return mapODataCollection(payload, mapCategoryODataDto, "category");
 }
 
-export function getCategoriesQueryOptions({ page = 1, pageSize = CATEGORY_PAGE_SIZE } = {}) {
-  const query = buildODataPageQuery("categories.list", {
+export function getCategoryPageQuery(page = 1, pageSize = CATEGORY_PAGE_SIZE) {
+  return buildODataPageQuery("categories.list", {
     page,
     pageSize,
     orderBy: [
@@ -64,9 +64,11 @@ export function getCategoriesQueryOptions({ page = 1, pageSize = CATEGORY_PAGE_S
     ],
     select: CATEGORY_FIELDS,
   });
+}
 
+export function getCategoriesQueryOptions({ page, pageSize } = {}) {
   return withMappedQuery(
-    publicQueryOptions("categories.list", { query }),
+    publicQueryOptions("categories.list", { query: getCategoryPageQuery(page, pageSize) }),
     mapCategoryODataCollection,
   );
 }
@@ -78,18 +80,21 @@ export function getCategoryByIdQueryOptions(id) {
   );
 }
 
-export function getCategoryBySlugQueryOptions(slug) {
+export function buildCategorySlugQuery(slug) {
   if (typeof slug !== "string" || !slug.trim()) {
     throw new TypeError("A category slug is required");
   }
 
-  const query = buildODataQuery("categories.list", {
+  return buildODataQuery("categories.list", {
     filters: [{ field: "Slug", operator: "eq", value: slug }],
     top: 1,
     count: true,
     select: CATEGORY_FIELDS,
   });
-  const options = publicQueryOptions("categories.list", { query });
+}
+
+export function getCategoryBySlugQueryOptions(slug) {
+  const options = publicQueryOptions("categories.list", { query: buildCategorySlugQuery(slug) });
 
   return {
     ...options,

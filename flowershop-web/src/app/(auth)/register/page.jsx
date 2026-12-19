@@ -2,7 +2,7 @@ import Link from "next/link";
 import RegisterForm from "@/features/auth/register-form";
 import { SITE } from "@/constants/site";
 
-export const metadata = { title: "Đăng ký" };
+export const metadata = { title: "Đăng ký", robots: { index: false, follow: false } };
 
 export default function RegisterPage() {
   return (

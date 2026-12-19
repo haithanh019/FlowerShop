@@ -108,7 +108,7 @@ describe("CategoryDetail", () => {
       data: { items: [], totalCount: 0 },
     });
     render(<CategoryDetail slug="hoa-hong" />);
-    expect(useCategoryBySlug).toHaveBeenCalledWith("hoa-hong");
+    expect(useCategoryBySlug).toHaveBeenCalledWith("hoa-hong", undefined);
     expect(screen.getByRole("heading", { level: 1, name: "Hoa hồng" })).toBeVisible();
     expect(screen.getByRole("navigation", { name: "Đường dẫn" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Sản phẩm thuộc danh mục" })).toBeVisible();

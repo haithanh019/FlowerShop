@@ -1,17 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import ProductCardSkeleton from "@/components/common/product-card-skeleton";
 import ProductCard from "@/features/products/product-card";
+import { buildProductsHref } from "@/features/products/product-params";
+import { PRODUCT_MAX_PAGE, PRODUCT_PAGE_SIZE } from "@/features/products/product-service";
 import { useProducts } from "@/features/products/use-products";
+import { getPagination } from "@/utils/pagination";
 
 const SKELETON_COUNT = 8;
 const GRID_CLASSES = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4";
+const PAGE_LINK_CLASSES =
+  "inline-flex min-h-11 items-center rounded-control border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-background";
 
-// Shows the first page only; page controls arrive with filter and sort in 6.5.6.
-export default function ProductGrid({ categoryId, search, headingLevel }) {
-  const query = useProducts({ categoryId, search });
+// criteria mirrors the URL of basePath; categoryId is a fixed scope that is not part of the query string.
+export default function ProductGrid({ basePath, criteria = {}, categoryId, headingLevel }) {
+  const query = useProducts(categoryId ? { ...criteria, categoryId } : criteria);
+  const { page = 1, ...filters } = criteria;
+  const pageHref = (target) => buildProductsHref(basePath, { ...filters, page: target });
 
   if (query.isPending) {
     return (
@@ -37,23 +45,44 @@ export default function ProductGrid({ categoryId, search, headingLevel }) {
   }
 
   const { items, totalCount } = query.data;
-  if (items.length === 0) {
+  if (items.length === 0 && page > 1) {
     return (
       <EmptyState
-        title={search ? "Không tìm thấy sản phẩm phù hợp" : "Chưa có sản phẩm"}
+        title="Trang này không có sản phẩm"
+        description="Danh sách sản phẩm có thể đã thay đổi."
+        action={
+          <Link href={pageHref(1)} className={PAGE_LINK_CLASSES}>
+            Về trang đầu
+          </Link>
+        }
+      />
+    );
+  }
+  if (items.length === 0) {
+    const filtered = Object.keys(filters).some((name) => name !== "sort");
+    return (
+      <EmptyState
+        title={filtered ? "Không tìm thấy sản phẩm phù hợp" : "Chưa có sản phẩm"}
         description={
-          search
-            ? "Hãy thử từ khóa khác hoặc ngắn hơn."
+          filtered
+            ? "Hãy thử từ khóa hoặc bộ lọc khác."
             : "Các sản phẩm hoa sẽ được cập nhật tại đây. Vui lòng quay lại sau."
         }
       />
     );
   }
 
+  const first = (page - 1) * PRODUCT_PAGE_SIZE + 1;
+  const { totalPages, hasPrevious, hasNext } = getPagination({
+    page,
+    pageSize: PRODUCT_PAGE_SIZE,
+    totalCount,
+  });
+
   return (
     <>
       <p className="text-sm text-muted">
-        Hiển thị {items.length} trên {totalCount} sản phẩm
+        Hiển thị {first}–{first + items.length - 1} trên {totalCount} sản phẩm
       </p>
       <ul className={`mt-4 ${GRID_CLASSES}`}>
         {items.map((product) => (
@@ -62,6 +91,26 @@ export default function ProductGrid({ categoryId, search, headingLevel }) {
           </li>
         ))}
       </ul>
+      {totalPages > 1 && (
+        <nav
+          aria-label="Phân trang sản phẩm"
+          className="mt-8 flex flex-wrap items-center justify-center gap-3"
+        >
+          {hasPrevious && (
+            <Link href={pageHref(page - 1)} className={PAGE_LINK_CLASSES}>
+              Trang trước
+            </Link>
+          )}
+          <span className="text-sm text-muted">
+            Trang {page} / {totalPages}
+          </span>
+          {hasNext && page < PRODUCT_MAX_PAGE && (
+            <Link href={pageHref(page + 1)} className={PAGE_LINK_CLASSES}>
+              Trang tiếp theo
+            </Link>
+          )}
+        </nav>
+      )}
     </>
   );
 }

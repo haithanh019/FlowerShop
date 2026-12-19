@@ -35,7 +35,7 @@ const fetchMock = vi.fn();
 function renderGrid(props) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <ProductGrid {...props} />
+      <ProductGrid basePath="/products" {...props} />
     </QueryClientProvider>,
   );
 }
@@ -80,7 +80,7 @@ describe("ProductGrid", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Đang tải sản phẩm...");
     const list = await screen.findByRole("list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByText("Hiển thị 1 trên 21 sản phẩm")).toBeVisible();
+    expect(screen.getByText("Hiển thị 1–1 trên 21 sản phẩm")).toBeVisible();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");
     expect(url.pathname).toBe("/api/bff/products.list");
@@ -95,9 +95,35 @@ describe("ProductGrid", () => {
     expect(url.searchParams.get("$filter")).toBe(`CategoryId eq ${categoryId}`);
   });
 
+  it("links to neighbouring pages and keeps the other criteria", async () => {
+    fetchMock.mockResolvedValue(Response.json({ value: [dto], "@odata.count": 41 }));
+    renderGrid({ criteria: { search: "lan", sort: "price-asc", page: 2 } });
+    expect(await screen.findByText("Trang 2 / 3")).toBeVisible();
+    expect(screen.getByText("Hiển thị 21–21 trên 41 sản phẩm")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Trang trước" })).toHaveAttribute(
+      "href",
+      "/products?q=lan&sort=price-asc",
+    );
+    expect(screen.getByRole("link", { name: "Trang tiếp theo" })).toHaveAttribute(
+      "href",
+      "/products?q=lan&sort=price-asc&page=3",
+    );
+    const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");
+    expect(url.searchParams.get("$skip")).toBe("20");
+  });
+
+  it("offers the first page when the requested page no longer exists", async () => {
+    fetchMock.mockResolvedValue(Response.json({ value: [], "@odata.count": 3 }));
+    renderGrid({ basePath: "/categories/hoa-hong", criteria: { page: 9 }, categoryId });
+    expect(await screen.findByRole("link", { name: "Về trang đầu" })).toHaveAttribute(
+      "href",
+      "/categories/hoa-hong",
+    );
+  });
+
   it("searches by product name and explains an empty result", async () => {
     fetchMock.mockResolvedValue(Response.json({ value: [], "@odata.count": 0 }));
-    renderGrid({ search: "o'hara" });
+    renderGrid({ criteria: { search: "o'hara" } });
     expect(await screen.findByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
     expect(screen.queryByText("Chưa có sản phẩm")).not.toBeInTheDocument();
     const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");

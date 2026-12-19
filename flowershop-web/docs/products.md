@@ -1,4 +1,4 @@
-# Product Service, Card, Grid & Search — 6.5.3–6.5.5
+# Product Service, Card, Grid, Search & Filters — 6.5.3–6.5.6
 
 ## Backend contract
 
@@ -49,13 +49,12 @@ Predicates are joined with `and` (five at most, matching the shared builder limi
 ## Product card and grid (6.5.4)
 
 - `ProductCard` shows name, price (`formatCurrency`), rating or "Chưa có đánh giá", and stock state.
-- `ProductGrid` owns the loading, error (explicit retry), empty and success states. It accepts an optional `categoryId` and `headingLevel`.
+- `ProductGrid` owns the loading, error (explicit retry), empty and success states. It receives the URL `criteria` and `basePath`, plus an optional fixed `categoryId` and `headingLevel`.
 - `/products` lists the newest products; `/categories/[slug]` lists only products of that category.
 - Columns: 2 below 768px, 3 from 768px, 4 from 1024px.
 
 Deliberate limits until their own steps:
 
-- Only the first page (20 products) is shown, with a "Hiển thị x trên y sản phẩm" count. Page controls, filter and sort belong to 6.5.6.
 - Cards do not link to `/products/[slug]` because that route does not exist before 6.5.7.
 - The image slot is decorative. The list DTO has no image field, and `products.images` would need one request per card; real images belong to 6.5.8.
 
@@ -67,14 +66,35 @@ Deliberate limits until their own steps:
 - No match shows "Không tìm thấy sản phẩm phù hợp" and a link back to all products.
 - The header input is not pre-filled on the result page; the page shows the keyword instead.
 
+## Filter, sort and pagination (6.5.6)
+
+The URL is the only state, so results can be shared, reloaded and reached with back/forward. `product-params.js` owns both directions:
+
+- `parseProductParams` keeps only valid values and silently drops the rest, so a malformed link still renders a list.
+- `buildProductsHref` omits defaults. Applying filters keeps `q` and returns to page 1.
+
+| URL parameter          | Values                                                   |
+| ---------------------- | -------------------------------------------------------- |
+| `q`                    | keyword (6.5.5)                                          |
+| `categoryId`           | category GUID                                            |
+| `minPrice`, `maxPrice` | whole VND, up to 12 digits; an inverted range is ignored |
+| `inStock`              | `true`                                                   |
+| `sort`                 | `price-asc`, `price-desc`, `name-asc`, `rating-desc`     |
+| `page`                 | 2–501                                                    |
+
+- `ProductFilters` validates with React Hook Form and Zod before navigating. The panel opens by itself when a filter is active.
+- The category select lists the first 20 categories (one Backend page) and says so when there are more. Every category stays reachable from `/categories`.
+- `/categories/[slug]` supports `page` only.
+- A page beyond the end offers a link back to the first page.
+
 ## Verification
 
 ```powershell
 npm run format
 npm run check
-npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx
+npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx
 npm run build
 npm run verify
 ```
 
-The offline tests mock the Backend behind the real public BFF handler. Query translation of `contains`, `IsInStock` (computed) and `AverageRating` ordering on SQL Server still needs `npm run test:live` against the local HTTPS Backend.
+The offline tests mock the Backend behind the real public BFF handler. On 19/12/2026 `npm run test:live` (8 tests) and a separate read-only check passed against the local Backend with 23 products: real pagination, name search, stock, category and price filters, every sort, and all five filters combined. Name search ignores case but not accents: "HỒNG" matches "Hồng", "Hong" does not. Matching unaccented input needs a Backend change.

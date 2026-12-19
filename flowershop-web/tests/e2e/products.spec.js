@@ -41,7 +41,7 @@ test("lists backend products with price, rating and stock", async ({ page }) => 
   await expect(cards.nth(1)).toContainText(/1\.250\.000\s*₫/);
   await expect(cards.nth(1)).toContainText("Chưa có đánh giá");
   await expect(cards.nth(1)).toContainText("Hết hàng");
-  await expect(page.getByText("Hiển thị 2 trên 41 sản phẩm")).toBeVisible();
+  await expect(page.getByText("Hiển thị 1–2 trên 41 sản phẩm")).toBeVisible();
 });
 
 test("shows only matching products and returns to the full list", async ({ page }) => {
@@ -67,6 +67,87 @@ test("keeps the page usable for an unusual keyword at 320px", async ({ page }) =
   const response = await page.goto(`/products?q=%01${"a".repeat(248)}${encodeURIComponent("🌸")}`);
   expect(response?.status()).toBe(200);
   await expect(page.getByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("filters and sorts through the URL and restores them on reload and back", async ({ page }) => {
+  let params;
+  await page.route("**/api/bff/categories.list**", (route) =>
+    fulfill(
+      route,
+      collection([
+        {
+          Id: categoryId,
+          Name: "Hoa hồng",
+          Slug: "hoa-hong",
+          Description: null,
+          CreatedAt: "2026-12-01T08:30:00Z",
+          UpdatedAt: null,
+        },
+      ]),
+    ),
+  );
+  await page.route("**/api/bff/products.list**", (route) => {
+    params = new URL(route.request().url()).searchParams;
+    return fulfill(route, collection([product(1)]));
+  });
+  await page.goto("/products?q=lan");
+  await page.getByText("Lọc và sắp xếp", { exact: true }).click();
+  await page.getByLabel("Danh mục", { exact: true }).selectOption({ label: "Hoa hồng" });
+  await page.getByLabel("Giá từ (₫)").fill("500000");
+  await page.getByLabel("Giá đến (₫)").fill("100000");
+  await page.getByRole("button", { name: "Áp dụng" }).click();
+  await expect(page.getByText("Giá đến phải lớn hơn hoặc bằng giá từ.")).toBeVisible();
+  await expect(page).toHaveURL("/products?q=lan");
+  await page.getByLabel("Giá đến (₫)").fill("900000");
+  await page.getByLabel("Chỉ hiện sản phẩm còn hàng").check();
+  await page.getByLabel("Sắp xếp", { exact: true }).selectOption("price-asc");
+  await page.getByRole("button", { name: "Áp dụng" }).click();
+  await expect(page).toHaveURL(/sort=price-asc/);
+  const filter = `CategoryId eq ${categoryId} and contains(Name,'lan') and Price ge 500000 and Price le 900000 and IsInStock eq true`;
+  await expect.poll(() => params.get("$filter")).toBe(filter);
+  expect(params.get("$orderby")).toBe("Price asc,Id asc");
+  await page.reload();
+  await expect(page.getByLabel("Danh mục", { exact: true })).toHaveValue(categoryId);
+  await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("500000");
+  await expect(page.getByLabel("Chỉ hiện sản phẩm còn hàng")).toBeChecked();
+  await page.getByRole("link", { name: "Xóa bộ lọc" }).click();
+  await expect(page).toHaveURL("/products?q=lan");
+  await page.goBack();
+  await expect(page.getByLabel("Sắp xếp", { exact: true })).toHaveValue("price-asc");
+});
+
+test("pages through products with shareable URLs", async ({ page }) => {
+  const all = Array.from({ length: 41 }, (_, index) => product(index + 1));
+  await page.route("**/api/bff/products.list**", (route) => {
+    const skip = Number(new URL(route.request().url()).searchParams.get("$skip"));
+    return fulfill(route, collection(all.slice(skip, skip + 20), all.length));
+  });
+  await page.goto("/products");
+  await expect(page.getByText("Hiển thị 1–20 trên 41 sản phẩm")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Trang trước" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Trang tiếp theo" }).click();
+  await expect(page).toHaveURL("/products?page=2");
+  await expect(page.getByText("Hiển thị 21–40 trên 41 sản phẩm")).toBeVisible();
+  await page.getByRole("link", { name: "Trang tiếp theo" }).click();
+  await expect(page.getByText("Hiển thị 41–41 trên 41 sản phẩm")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Trang tiếp theo" })).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByText("Trang 2 / 3")).toBeVisible();
+  await page.goto("/products?page=9");
+  await page.getByRole("link", { name: "Về trang đầu" }).click();
+  await expect(page).toHaveURL("/products");
+});
+
+test("open filters fit a 320px viewport and ignore invalid URL values", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route("**/api/bff/products.list**", (route) =>
+    fulfill(route, collection([product(1)])),
+  );
+  const response = await page.goto("/products?minPrice=abc&sort=x&page=-1&inStock=true");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Áp dụng" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

@@ -7,7 +7,7 @@ import LoadingState from "@/components/common/loading-state";
 import ProductGrid from "@/features/products/product-grid";
 import { useCategoryBySlug } from "@/features/categories/use-categories";
 
-export default function CategoryDetail({ slug }) {
+export default function CategoryDetail({ slug, page }) {
   const query = useCategoryBySlug(slug);
 
   if (query.isPending) {
@@ -84,7 +84,12 @@ export default function CategoryDetail({ slug }) {
           Sản phẩm thuộc danh mục
         </h2>
         <div className="mt-4">
-          <ProductGrid categoryId={query.data.id} headingLevel="h3" />
+          <ProductGrid
+            basePath={`/categories/${encodeURIComponent(query.data.slug)}`}
+            criteria={page ? { page } : {}}
+            categoryId={query.data.id}
+            headingLevel="h3"
+          />
         </div>
       </section>
     </article>

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import ProductFilters from "@/features/products/product-filters";
 import ProductGrid from "@/features/products/product-grid";
-import { normalizeSearchTerm } from "@/utils/navigation";
+import { parseProductParams } from "@/features/products/product-params";
 
 export const metadata = {
   title: "Sản phẩm",
@@ -8,8 +9,8 @@ export const metadata = {
 };
 
 export default async function ProductsPage({ searchParams }) {
-  const { q } = await searchParams;
-  const keyword = normalizeSearchTerm(q);
+  const criteria = parseProductParams(await searchParams);
+  const keyword = criteria.search;
 
   return (
     <main
@@ -25,7 +26,7 @@ export default async function ProductsPage({ searchParams }) {
           {keyword ? "Kết quả tìm kiếm" : "Sản phẩm"}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted wrap-break-word sm:text-base">
-          {keyword ? `Từ khóa: ${keyword}` : "Khám phá các sản phẩm hoa mới nhất của cửa hàng."}
+          {keyword ? `Từ khóa: ${keyword}` : "Khám phá các sản phẩm hoa của cửa hàng."}
         </p>
         {keyword && (
           <Link
@@ -36,7 +37,8 @@ export default async function ProductsPage({ searchParams }) {
           </Link>
         )}
       </header>
-      <ProductGrid search={keyword || undefined} />
+      <ProductFilters criteria={criteria} />
+      <ProductGrid basePath="/products" criteria={criteria} />
     </main>
   );
 }

@@ -71,6 +71,13 @@ export function getCategoriesQueryOptions({ page = 1, pageSize = CATEGORY_PAGE_S
   );
 }
 
+export function getCategoryByIdQueryOptions(id) {
+  return withMappedQuery(
+    publicQueryOptions("categories.detail", { params: { key: id } }),
+    mapCategoryODataDto,
+  );
+}
+
 export function getCategoryBySlugQueryOptions(slug) {
   if (typeof slug !== "string" || !slug.trim()) {
     throw new TypeError("A category slug is required");

@@ -151,6 +151,61 @@ test("open filters fit a 320px viewport and ignore invalid URL values", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("opens a product from its card and reaches its category", async ({ page }) => {
+  const rose = product(1, {
+    Name: "Bó hồng đỏ",
+    Slug: "bo-hong-do",
+    Description: "Mười hai đóa hồng.\nGói giấy kraft.",
+  });
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([rose])));
+  await page.route(`**/api/bff/products.detail/${rose.Id}`, (route) => fulfill(route, rose));
+  await page.route(`**/api/bff/categories.detail/${categoryId}`, (route) =>
+    fulfill(route, {
+      Id: categoryId,
+      Name: "Hoa hồng",
+      Slug: "hoa-hong",
+      Description: null,
+      CreatedAt: "2026-12-01T08:30:00Z",
+      UpdatedAt: null,
+    }),
+  );
+  await page.goto("/products");
+  // Click the middle of the card, not the name: the whole card is the target.
+  await page.getByRole("main").getByRole("listitem").click();
+  await expect(page).toHaveURL("/products/bo-hong-do");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Bó hồng đỏ" })).toBeVisible();
+  await expect(main.getByText("Gói giấy kraft.")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Hoa hồng" })).toHaveAttribute(
+    "href",
+    "/categories/hoa-hong",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL("/products");
+});
+
+test("handles unknown and impossible product slugs", async ({ page }) => {
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([])));
+  await page.goto("/products/khong-ton-tai");
+  await expect(page.getByText("Không tìm thấy sản phẩm")).toBeVisible();
+  const response = await page.goto(`/products/${"a".repeat(251)}`);
+  expect(response?.status()).toBe(404);
+});
+
+test("product detail fits a 320px viewport with long content", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const long = product(1, {
+    Name: "Hoa".repeat(40),
+    Description: "a".repeat(400),
+    Price: 999999999,
+  });
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([long])));
+  await page.route(`**/api/bff/products.detail/${long.Id}`, (route) => fulfill(route, long));
+  await page.goto("/products/san-pham-1");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("shows an empty product state", async ({ page }) => {
   await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([])));
   await page.goto("/products");

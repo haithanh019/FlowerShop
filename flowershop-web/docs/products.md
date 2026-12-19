@@ -1,4 +1,4 @@
-# Product Service, Card, Grid, Search & Filters — 6.5.3–6.5.6
+# Product Service, List, Search, Filters & Detail — 6.5.3–6.5.7
 
 ## Backend contract
 
@@ -55,7 +55,6 @@ Predicates are joined with `and` (five at most, matching the shared builder limi
 
 Deliberate limits until their own steps:
 
-- Cards do not link to `/products/[slug]` because that route does not exist before 6.5.7.
 - The image slot is decorative. The list DTO has no image field, and `products.images` would need one request per card; real images belong to 6.5.8.
 
 ## Product search (6.5.5)
@@ -87,12 +86,20 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - `/categories/[slug]` supports `page` only.
 - A page beyond the end offers a link back to the first page.
 
+## Product detail (6.5.7)
+
+- `/products/[slug]` shows name, price, rating, stock, category and description through `useProductBySlug`. Line breaks in the description are kept.
+- The whole product card is one link to this page.
+- The category name comes from `categories.detail`. It is secondary: if it fails, the product still renders without the category line.
+- An unknown or inactive product shows "Không tìm thấy sản phẩm". A slug longer than 250 characters returns 404.
+- There is no purchase button yet: Add to Cart belongs to 6.7.2. Images belong to 6.5.8, reviews to 6.5.9, and per-product metadata to 6.5.10.
+
 ## Verification
 
 ```powershell
 npm run format
 npm run check
-npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx
+npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx tests/components/product-detail.test.jsx
 npm run build
 npm run verify
 ```

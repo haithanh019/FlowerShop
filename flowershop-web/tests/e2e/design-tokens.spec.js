@@ -108,7 +108,13 @@ test("applies global body styles and semantic Tailwind utilities", async ({ page
   );
   const heading = page.getByRole("heading", { level: 1, name: "FlowerShop" });
   await expect(heading).toHaveCSS("color", "rgb(70, 99, 79)");
-  await expect(heading).toHaveCSS("font-family", /Georgia/);
+  await expect(heading).toHaveCSS("font-family", /Playfair Display/);
+  // Stacked Vietnamese diacritics must come from the display font, not a system fallback.
+  const loaded = await page.evaluate(async () => {
+    const faces = await document.fonts.load('600 36px "Playfair Display"', "ầồấ");
+    return faces.map(({ status }) => status);
+  });
+  expect(loaded).toContain("loaded");
 });
 
 for (const width of [320, 1440]) {

@@ -1,3 +1,4 @@
+import AddressBook from "@/features/addresses/address-book";
 import ProfileForm from "@/features/profile/profile-form";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
 
@@ -20,6 +21,12 @@ export default async function AccountPage() {
           Thông tin cá nhân
         </h2>
         <ProfileForm accountId={accountId} />
+      </section>
+      <section
+        aria-labelledby="addresses-title"
+        className="mt-8 rounded-panel border border-border bg-surface p-5 shadow-panel sm:p-8"
+      >
+        <AddressBook accountId={accountId} />
       </section>
     </main>
   );

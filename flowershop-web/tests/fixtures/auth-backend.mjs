@@ -1,6 +1,7 @@
 import { createServer } from "node:https";
 import { readFileSync } from "node:fs";
 import { inspectFixtureToken } from "./auth-fixture.mjs";
+import { handleAddressFixture } from "./address-fixture.mjs";
 import { readCatalogFixture } from "./catalog-fixture.mjs";
 
 const profile = (userId, changes) => ({
@@ -25,7 +26,7 @@ async function updateProfile(request, response) {
   response.end(JSON.stringify(status === 200 ? profile(userId, { fullName, phoneNumber }) : {}));
 }
 
-// Offline E2E fixture: stateless, local bind, no real accounts or database.
+// Offline E2E fixture: local bind, no real accounts or database.
 const server = createServer(
   {
     key: readFileSync(new URL("./auth-fixture-key.pem", import.meta.url)),
@@ -37,6 +38,10 @@ const server = createServer(
     if (catalog) {
       response.writeHead(200, { "Content-Type": "application/json" });
       response.end(JSON.stringify(catalog));
+      return;
+    }
+    if (url.pathname.startsWith("/api/me/addresses")) {
+      void handleAddressFixture(request, response, url);
       return;
     }
     if (request.method === "PUT" && url.pathname === "/api/me/profile") {

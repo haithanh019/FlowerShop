@@ -11,7 +11,15 @@ const PUBLIC_READ_KEYS = new Set([
 ]);
 
 // Enabled one feature at a time. Everything else stays unreachable from the browser.
-const PRIVATE_KEYS = new Set(["profile.get", "profile.update"]);
+const PRIVATE_KEYS = new Set([
+  "profile.get",
+  "profile.update",
+  "addresses.list",
+  "addresses.create",
+  "addresses.update",
+  "addresses.remove",
+  "addresses.setDefault",
+]);
 
 export const ACCOUNT_HEADER = "X-FlowerShop-Account";
 

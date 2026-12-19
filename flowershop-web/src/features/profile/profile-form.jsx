@@ -9,8 +9,7 @@ import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { profileSchema } from "@/features/profile/profile.schema";
 import { useProfile, useUpdateProfile } from "@/features/profile/use-profile";
-import { ApiError } from "@/lib/api/api-error";
-import { getErrorMessage } from "@/lib/api/error-codes";
+import { setFormErrors } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
 
 const toFormValues = ({ fullName, phoneNumber }) => ({ fullName, phoneNumber: phoneNumber ?? "" });
@@ -31,18 +30,7 @@ function ProfileFields({ accountId, profile }) {
       reset(toFormValues(await mutateAsync(values)));
       notify("success", "Đã lưu thông tin tài khoản.");
     } catch (error) {
-      const known = error instanceof ApiError;
-      for (const field of ["fullName", "phoneNumber"]) {
-        if (known && Object.hasOwn(error.fieldErrors, field)) {
-          setError(field, { type: "server", message: error.fieldErrors[field] });
-        }
-      }
-      setError("root.server", {
-        type: "server",
-        message: known
-          ? getErrorMessage(error.code, error.status)
-          : getErrorMessage("UNKNOWN_ERROR"),
-      });
+      setFormErrors(setError, error, ["fullName", "phoneNumber"]);
     }
   }
 

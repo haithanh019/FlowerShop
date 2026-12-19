@@ -1,5 +1,6 @@
 // Exact codes verified in the backend handoff, plus frontend-owned codes.
 export const ERROR_CODES = Object.freeze({
+  ADDRESS_NOT_FOUND: "Địa chỉ này không còn tồn tại.",
   NOTIFICATION_NOT_FOUND: "Không tìm thấy thông báo.",
   ORDER_ALREADY_CANCELLED: "Đơn hàng đã được hủy.",
   INSUFFICIENT_STOCK: "Số lượng sản phẩm trong kho không đủ. Vui lòng kiểm tra lại giỏ hàng.",
@@ -41,6 +42,7 @@ const STATUS_MESSAGES = Object.freeze({
 
 // A code is trusted only for its documented HTTP status.
 const BACKEND_CODE_STATUS = Object.freeze({
+  ADDRESS_NOT_FOUND: 404,
   NOTIFICATION_NOT_FOUND: 404,
   ORDER_ALREADY_CANCELLED: 409,
   INSUFFICIENT_STOCK: 409,

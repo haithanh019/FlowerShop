@@ -62,7 +62,15 @@ it("forwards the cookie token and body, and returns an uncached response", async
 });
 
 it("exposes only the enabled private endpoints", async () => {
-  const enabled = ["profile.get", "profile.update"];
+  const enabled = [
+    "profile.get",
+    "profile.update",
+    "addresses.list",
+    "addresses.create",
+    "addresses.update",
+    "addresses.remove",
+    "addresses.setDefault",
+  ];
   for (const key of Object.keys(API_ENDPOINTS).filter((name) => !enabled.includes(name))) {
     await expectRejected(await send(key), 404, "ENDPOINT_NOT_AVAILABLE");
   }

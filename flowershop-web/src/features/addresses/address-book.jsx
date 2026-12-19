@@ -45,7 +45,9 @@ export default function AddressBook({ accountId }) {
   // "new", the id of the address being edited, or null.
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
-  const locked = remove.isPending || setDefault.isPending || editing !== null;
+  // Set in the click itself: the mutation state arrives a moment later, after a fast second click.
+  const [busy, setBusy] = useState(false);
+  const locked = busy || editing !== null;
 
   // The control that had the focus is gone once a form closes or an address is removed.
   function closeForm() {
@@ -59,21 +61,25 @@ export default function AddressBook({ accountId }) {
   }
 
   async function handleSetDefault(address) {
+    setBusy(true);
     try {
       await setDefault.mutateAsync(address.id);
       notify("success", "Đã đổi địa chỉ mặc định.");
     } catch (error) {
       notify("error", getSafeErrorMessage(error));
     }
+    setBusy(false);
   }
 
   async function handleRemove() {
+    setBusy(true);
     try {
       await remove.mutateAsync(removing.id);
       notify("success", "Đã xóa địa chỉ.");
     } catch (error) {
       notify("error", getSafeErrorMessage(error));
     }
+    setBusy(false);
     setRemoving(null);
     titleRef.current?.focus();
   }
@@ -189,7 +195,7 @@ export default function AddressBook({ accountId }) {
         }
         confirmLabel="Xóa địa chỉ"
         destructive
-        busy={remove.isPending}
+        busy={busy}
       />
     </>
   );

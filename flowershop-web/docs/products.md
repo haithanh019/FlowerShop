@@ -92,7 +92,7 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - The whole product card is one link to this page.
 - The category name comes from `categories.detail`. It is secondary: if it fails, the product still renders without the category line.
 - An unknown or inactive product shows "Không tìm thấy sản phẩm" with HTTP 404. So does a slug that cannot exist (malformed, longer than 250 characters, control characters).
-- There is no purchase button yet: Add to Cart belongs to 6.7.2. Since 6.5.10 the server looks the product up first; see below.
+- Add to Cart is described in [cart.md](cart.md). Since 6.5.10 the server looks the product up first; see below.
 
 ## Image gallery (6.5.8)
 

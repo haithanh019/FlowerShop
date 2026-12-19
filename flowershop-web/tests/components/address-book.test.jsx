@@ -134,10 +134,13 @@ it("removes an address only after confirmation", async () => {
   fireEvent.click(within(await actions(2)).getByRole("button", { name: "Xóa" }));
   expect(calls("DELETE")).toHaveLength(0);
   list = [address(1)];
-  fireEvent.click(screen.getByRole("button", { name: "Xóa địa chỉ" }));
+  const confirm = screen.getByRole("button", { name: "Xóa địa chỉ" });
+  fireEvent.click(confirm);
+  fireEvent.click(confirm);
   await waitFor(() => {
     expect(notify).toHaveBeenCalledWith("success", "Đã xóa địa chỉ.");
   });
+  expect(calls("DELETE")).toHaveLength(1);
   expect(calls("DELETE")[0][0]).toBe(`/api/private/addresses.remove/${address(2).addressId}`);
   expect(screen.queryByText("Người nhận 2")).not.toBeInTheDocument();
 });

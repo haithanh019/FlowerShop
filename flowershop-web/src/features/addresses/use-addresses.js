@@ -1,14 +1,14 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   getAddressesQueryOptions,
   removeAddress,
   saveAddress,
   setDefaultAddress,
 } from "@/features/addresses/address-service";
+import { usePrivateMutation } from "@/features/auth/use-private-mutation";
 import { useSessionRecovery } from "@/features/auth/use-session-recovery";
-import { privateQueryKey } from "@/lib/query/private-cache";
 
 export function useAddresses(accountId) {
   const query = useQuery(getAddressesQueryOptions(accountId));
@@ -16,18 +16,9 @@ export function useAddresses(accountId) {
   return query;
 }
 
-// The Backend may move the default to another address, so the whole list is read again. It is
-// also read after a failure: a request that timed out may still have been saved.
 function useAddressMutation(accountId, name, mutationFn) {
-  const client = useQueryClient();
-  const mutation = useMutation({
-    mutationKey: privateQueryKey(accountId, name),
-    mutationFn: (input) => mutationFn(accountId, input),
-    onSettled: () =>
-      client.invalidateQueries({ queryKey: getAddressesQueryOptions(accountId).queryKey }),
-  });
-  useSessionRecovery(mutation.error);
-  return mutation;
+  const refreshKey = getAddressesQueryOptions(accountId).queryKey;
+  return usePrivateMutation(accountId, name, { mutationFn, refreshKey });
 }
 
 export function useSaveAddress(accountId) {

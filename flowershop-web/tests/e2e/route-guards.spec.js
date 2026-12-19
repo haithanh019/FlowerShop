@@ -78,6 +78,7 @@ test("client session claims cannot authorize a server page", async ({ page }) =>
     route.fulfill({
       json: {
         authenticated: true,
+        accountId: "10000000-0000-4000-8000-000000000002",
         role: "Admin",
         expiresAtUtc: new Date(Date.now() + 600_000).toISOString(),
       },

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import CartCount from "@/features/cart/cart-count";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -120,6 +121,7 @@ function AccountMenu() {
 
 export default function CustomerHeader() {
   const pathname = usePathname();
+  const { session } = useAuth();
 
   return (
     <header className="border-b border-border bg-surface">
@@ -141,9 +143,10 @@ export default function CustomerHeader() {
           </Link>
           <div className="flex items-center gap-1 lg:col-start-3 lg:row-start-1">
             <AccountMenu />
-            <Link href="/cart" prefetch={false} aria-label="Giỏ hàng" className={actionClasses}>
+            <Link href="/cart" prefetch={false} className={actionClasses}>
               <HeaderIcon name="cart" />
-              <span className="hidden sm:inline">Giỏ hàng</span>
+              <span className="max-sm:sr-only">Giỏ hàng</span>
+              {session?.role === "Customer" && <CartCount accountId={session.accountId} />}
             </Link>
           </div>
           <form

@@ -6,9 +6,9 @@ Signed-in pages call the Backend through `/api/private/{endpointKey}/{routeParam
 
 1. Add the registry key to `PRIVATE_KEYS` in `src/lib/api/request-path.js`. Only enabled keys are reachable; method, role, body and path come from `api-contract.json`.
 2. Call it from a feature service with `requestPrivateApi(key, { accountId, params, body, signal })`.
-3. Use `privateQueryKey(accountId, ...)` for every query and mutation key, and `useSessionRecovery(error)` for their errors.
+3. Use `privateQueryKey(accountId, ...)` for every query and mutation key, and `useSessionRecovery(error)` for their errors. `usePrivateMutation` does both for writes and reads the affected query again.
 
-`accountId` comes from `requireRouteRole()` in the Server Component. It is the only session value that reaches the browser code.
+`accountId` comes from `requireRouteRole()` on protected pages and from `useAuth().session.accountId` on public pages. It is an identifier, not a credential.
 
 ## Checks before the Backend is called
 

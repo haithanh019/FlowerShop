@@ -25,7 +25,12 @@ export async function handleSession(request, getClient, configuredOrigin) {
   try {
     const session = await verifySession(token, getClient, { signal: request.signal });
     if (!session) return json({ authenticated: false });
-    return json({ authenticated: true, role: session.role, expiresAtUtc: session.expiresAtUtc });
+    return json({
+      authenticated: true,
+      accountId: session.userId,
+      role: session.role,
+      expiresAtUtc: session.expiresAtUtc,
+    });
   } catch (error) {
     if (error instanceof ApiError && [502, 503, 504].includes(error.status)) {
       return json({ status: error.status, code: error.code }, error.status);

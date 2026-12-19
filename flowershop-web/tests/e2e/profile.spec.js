@@ -46,7 +46,7 @@ test("the private BFF refuses guests, foreign origins and endpoints that are not
   expect((await get("profile.get")).status()).toBe(401);
   await setTestSession(context, "Customer");
   expect((await get("profile.get", { Origin: "https://evil.example" })).status()).toBe(403);
-  expect((await get("cart.get")).status()).toBe(404);
+  expect((await get("auth.login")).status()).toBe(404);
   expect((await get("profile.get")).status()).toBe(409);
 });
 

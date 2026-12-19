@@ -16,6 +16,7 @@ beforeEach(() => {
 const guest = { authenticated: false };
 const active = (role) => ({
   authenticated: true,
+  accountId: "10000000-0000-4000-8000-000000000001",
   role,
   expiresAtUtc: new Date(Date.now() + 600_000).toISOString(),
 });

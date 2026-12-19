@@ -70,6 +70,10 @@ it("exposes only the enabled private endpoints", async () => {
     "addresses.update",
     "addresses.remove",
     "addresses.setDefault",
+    "cart.get",
+    "cart.addItem",
+    "cart.updateItem",
+    "cart.removeItem",
   ];
   for (const key of Object.keys(API_ENDPOINTS).filter((name) => !enabled.includes(name))) {
     await expectRejected(await send(key), 404, "ENDPOINT_NOT_AVAILABLE");

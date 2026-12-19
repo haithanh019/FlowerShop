@@ -54,7 +54,12 @@ test("session reads do not leak identity across isolated browser contexts", asyn
       expect(response.status()).toBe(200);
       expect(await response.json()).toEqual(
         role
-          ? { authenticated: true, role, expiresAtUtc: expect.any(String) }
+          ? {
+              authenticated: true,
+              accountId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+              role,
+              expiresAtUtc: expect.any(String),
+            }
           : { authenticated: false },
       );
       expect(response.headers()["cache-control"]).toBe("no-store");

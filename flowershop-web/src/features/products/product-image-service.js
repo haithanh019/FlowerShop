@@ -1,7 +1,7 @@
 import { isGuid, isRecord, withMappedQuery } from "@/lib/odata/odata-dto";
 import { publicQueryOptions } from "@/lib/query/public-query";
 
-function isHttpsUrl(value) {
+export function isHttpsUrl(value) {
   return typeof value === "string" && URL.canParse(value) && new URL(value).protocol === "https:";
 }
 

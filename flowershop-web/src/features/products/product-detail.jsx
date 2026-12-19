@@ -4,6 +4,7 @@ import Link from "next/link";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import { ProductNotFound } from "@/features/catalog/catalog-not-found";
+import AddToCart from "@/features/cart/add-to-cart";
 import { useCategoryById } from "@/features/categories/use-categories";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
 import ProductGallery from "@/features/products/product-gallery";
@@ -75,6 +76,7 @@ export default function ProductDetail({ slug, initialProduct }) {
             {formatCurrency(product.price)}
           </p>
           <ProductStock product={product} className="self-start" />
+          <AddToCart product={product} />
           <ProductCategory categoryId={product.categoryId} />
           <section aria-labelledby="product-description-title" className="mt-2">
             <h2 id="product-description-title" className="font-semibold text-foreground">

@@ -2,6 +2,7 @@ import { createServer } from "node:https";
 import { readFileSync } from "node:fs";
 import { inspectFixtureToken } from "./auth-fixture.mjs";
 import { handleAddressFixture } from "./address-fixture.mjs";
+import { handleCartFixture } from "./cart-fixture.mjs";
 import { readCatalogFixture } from "./catalog-fixture.mjs";
 
 const profile = (userId, changes) => ({
@@ -42,6 +43,10 @@ const server = createServer(
     }
     if (url.pathname.startsWith("/api/me/addresses")) {
       void handleAddressFixture(request, response, url);
+      return;
+    }
+    if (url.pathname.startsWith("/api/cart")) {
+      void handleCartFixture(request, response, url);
       return;
     }
     if (request.method === "PUT" && url.pathname === "/api/me/profile") {

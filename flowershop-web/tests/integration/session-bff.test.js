@@ -51,6 +51,7 @@ describe("verified session BFF", () => {
     const body = await response.json();
     expect(body).toEqual({
       authenticated: true,
+      accountId: expect.stringMatching(/^[0-9a-f-]{36}$/),
       role: "Customer",
       expiresAtUtc: expect.any(String),
     });
@@ -67,6 +68,7 @@ describe("verified session BFF", () => {
     const response = await handleSession(request(token("Admin")), getClient);
     expect(await response.json()).toEqual({
       authenticated: true,
+      accountId: expect.stringMatching(/^[0-9a-f-]{36}$/),
       role: "Admin",
       expiresAtUtc: expect.any(String),
     });

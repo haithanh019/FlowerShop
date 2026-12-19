@@ -1,5 +1,6 @@
 import { ApiError, createApiErrorFromBff, createApiErrorFromTransport } from "@/lib/api/api-error";
 import { fetchJson, TransportError } from "@/lib/api/fetch-json";
+import { isGuid } from "@/lib/odata/odata-dto";
 import { parseApiDateTime } from "@/utils/date-time";
 
 export const SESSION_QUERY_KEY = Object.freeze(["auth", "session"]);
@@ -14,7 +15,8 @@ export function readPublicSession(data) {
   if (data.authenticated === false && Object.keys(data).length === 1) return GUEST_SESSION;
   if (
     data.authenticated !== true ||
-    Object.keys(data).length !== 3 ||
+    Object.keys(data).length !== 4 ||
+    !isGuid(data.accountId) ||
     !["Customer", "Admin"].includes(data.role) ||
     typeof data.expiresAtUtc !== "string"
   )
@@ -25,7 +27,12 @@ export function readPublicSession(data) {
   } catch {
     throw invalid();
   }
-  return { authenticated: true, role: data.role, expiresAtUtc: data.expiresAtUtc };
+  return {
+    authenticated: true,
+    accountId: data.accountId,
+    role: data.role,
+    expiresAtUtc: data.expiresAtUtc,
+  };
 }
 
 export async function requestSession({ signal } = {}, transportOptions) {

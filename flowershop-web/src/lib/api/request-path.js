@@ -10,6 +10,15 @@ const PUBLIC_READ_KEYS = new Set([
   "categories.detail",
 ]);
 
+// Enabled one feature at a time. Everything else stays unreachable from the browser.
+const PRIVATE_KEYS = new Set(["profile.get", "profile.update"]);
+
+export const ACCOUNT_HEADER = "X-FlowerShop-Account";
+
+export function isPrivateEndpoint(key) {
+  return PRIVATE_KEYS.has(key) && getEndpoint(key).role !== "Public";
+}
+
 export function isPublicReadEndpoint(key) {
   if (!PUBLIC_READ_KEYS.has(key)) return false;
   const { role, method } = getEndpoint(key);
@@ -53,18 +62,29 @@ export function buildBackendUrl(origin, key, params = {}, query = {}) {
   return url;
 }
 
+function buildBffPath(prefix, key, params, query) {
+  buildEndpointPath(key, params);
+  const segments = [key, ...routeNames(key).map((name) => params[name])];
+  const search = buildQuery(key, query);
+  return `${prefix}/${segments.join("/")}${search ? `?${search}` : ""}`;
+}
+
 export function buildPublicBffPath(key, params = {}, query = {}) {
   if (!isPublicReadEndpoint(key)) {
     throw new Error("Endpoint is not enabled in the public BFF");
   }
-  buildEndpointPath(key, params);
-  const segments = [key, ...routeNames(key).map((name) => params[name])];
-  const search = buildQuery(key, query);
-  return `/api/bff/${segments.join("/")}${search ? `?${search}` : ""}`;
+  return buildBffPath("/api/bff", key, params, query);
 }
 
-export function parsePublicBffSegments(segments) {
-  if (!Array.isArray(segments) || !isPublicReadEndpoint(segments[0])) {
+export function buildPrivateBffPath(key, params = {}, query = {}) {
+  if (!isPrivateEndpoint(key)) {
+    throw new Error("Endpoint is not enabled in the private BFF");
+  }
+  return buildBffPath("/api/private", key, params, query);
+}
+
+function parseBffSegments(segments, isEnabled) {
+  if (!Array.isArray(segments) || !isEnabled(segments[0])) {
     return null;
   }
   const [key, ...values] = segments;
@@ -75,4 +95,12 @@ export function parsePublicBffSegments(segments) {
   const params = Object.fromEntries(names.map((name, index) => [name, values[index]]));
   buildEndpointPath(key, params);
   return { key, params };
+}
+
+export function parsePublicBffSegments(segments) {
+  return parseBffSegments(segments, isPublicReadEndpoint);
+}
+
+export function parsePrivateBffSegments(segments) {
+  return parseBffSegments(segments, isPrivateEndpoint);
 }

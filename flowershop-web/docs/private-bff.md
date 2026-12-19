@@ -1,0 +1,31 @@
+# Private BFF And Profile — 6.6.1
+
+Signed-in pages call the Backend through `/api/private/{endpointKey}/{routeParams}`. The public BFF stays GET-only and never sends a token.
+
+## Adding a private endpoint
+
+1. Add the registry key to `PRIVATE_KEYS` in `src/lib/api/request-path.js`. Only enabled keys are reachable; method, role, body and path come from `api-contract.json`.
+2. Call it from a feature service with `requestPrivateApi(key, { accountId, params, body, signal })`.
+3. Use `privateQueryKey(accountId, ...)` for every query and mutation key, and `useSessionRecovery(error)` for their errors.
+
+`accountId` comes from `requireRouteRole()` in the Server Component. It is the only session value that reaches the browser code.
+
+## Checks before the Backend is called
+
+| Check                                                         | Failure                    |
+| ------------------------------------------------------------- | -------------------------- |
+| Key is enabled, route and query parameters match the contract | 404 / 400                  |
+| HTTP method matches the contract                              | 405                        |
+| Same origin; writes must send an allowed `Origin`             | 403 `AUTH_ORIGIN_REJECTED` |
+| Session cookie is present, well formed and not expired        | 401 `SESSION_REQUIRED`     |
+| `X-FlowerShop-Account` equals the account in the cookie       | 409 `ACCOUNT_CHANGED`      |
+| Role matches the contract                                     | 403 `ACCESS_DENIED`        |
+| Body is a JSON object of at most 8 KiB                        | 400 / 413                  |
+
+The Backend remains the authority: it validates the JWT, the role, the DTO and the ownership of each record. The account header is a consistency check, not a credential. It stops a page opened by one account from saving data after another tab signed in as someone else.
+
+Responses are `no-store`. A 401 refreshes the session, so the route boundary sends the customer to login. `ACCOUNT_CHANGED` reloads the page for the new account.
+
+## Profile
+
+`/account` reads `profile.get` and saves `profile.update`. Only full name and phone can change; a blank phone is sent as `null`. The form follows the Backend limits (name 2–150 characters, phone up to 20 characters with at least 7 digits). A save that finishes after logout does not restore the cleared cache.

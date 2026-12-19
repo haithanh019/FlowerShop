@@ -33,5 +33,6 @@ export async function requireRouteRole(path) {
   }
   const destination = routeRedirect(path, session);
   if (destination) redirect(destination);
-  // Do not serialize session/accessToken to Client Components.
+  // Only the account id may reach Client Components, never the session or accessToken.
+  return session.userId;
 }

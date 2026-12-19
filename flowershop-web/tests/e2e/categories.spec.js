@@ -44,10 +44,14 @@ test("paginates categories using the backend OData skip and top values", async (
     await fulfillCategories(route, collection(items.slice(skip, skip + 20), items.length));
   });
   await page.goto("/categories");
-  await expect(page.getByRole("heading", { level: 2, name: "Danh mục 1" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Danh mục 1", exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Trang 1 / 2")).toBeVisible();
   await page.getByRole("button", { name: "Trang tiếp theo" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Danh mục 21" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Danh mục 21", exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Trang 2 / 2")).toBeVisible();
   expect(requestedSkips).toContain(0);
   expect(requestedSkips).toContain(20);
@@ -73,7 +77,9 @@ test("keeps backend errors safe and retries only after an explicit action", asyn
     await fulfillCategories(route, collection([category(1, "Hoa lan", "hoa-lan")]));
   });
   await page.goto("/categories");
-  await expect(page.getByRole("alert")).toContainText("Hệ thống đang gặp sự cố.");
+  await expect(page.getByRole("alert").filter({ hasText: "Không thể tải dữ liệu" })).toContainText(
+    "Hệ thống đang gặp sự cố.",
+  );
   await expect(page.getByText(/stack|SQL|exception/i)).toHaveCount(0);
   await page.getByRole("button", { name: "Thử lại" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Hoa lan" })).toBeVisible();
@@ -95,7 +101,9 @@ test("loads a category detail by its slug and does not fabricate product data", 
   await expect(page.getByRole("heading", { level: 1, name: "Hoa hồng" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sản phẩm thuộc danh mục" })).toBeVisible();
   await expect(page.getByText(/sẽ được kết nối sau khi hoàn thành Product Service/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Danh mục" })).toHaveAttribute("href", "/categories");
+  await expect(
+    page.getByRole("navigation", { name: "Đường dẫn" }).getByRole("link", { name: "Danh mục" }),
+  ).toHaveAttribute("href", "/categories");
 });
 
 test("shows a safe not-found state for an unknown category slug", async ({ page }) => {
@@ -125,7 +133,9 @@ test("category cards and detail remain usable at a narrow mobile viewport", asyn
     ),
   );
   await page.goto("/categories");
-  await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: /Những bó hoa dành cho các dịp kỷ niệm/ }),
+  ).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true);

@@ -21,7 +21,9 @@ const category = {
   UpdatedAt: null,
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 function installBff(fetchImpl) {
   const client = createBackendClient(origin, { fetchImpl });

@@ -13,7 +13,7 @@ Reviewed on develop-BE `e918748`: `ProductsController.cs`, `ProductODataDto.cs`,
 - Allowed sort fields: `Id`, `Name`, `Slug`, `Price`, `CreatedAt`, `CategoryId`, `AverageRating`, `ReviewCount`.
 - Both endpoints are already allowlisted by the public BFF. No BFF or Backend change is needed.
 
-Product images (`products.images`) and reviews (`products.reviews`, `products.reviewSummary`) are separate REST endpoints and belong to 6.5.8 and 6.5.9.
+Product images (`products.images`) and reviews (`products.reviews`, `products.reviewSummary`) are separate REST endpoints; see 6.5.8 and 6.5.9 below.
 
 ## Frontend data contract
 
@@ -92,7 +92,7 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - The whole product card is one link to this page.
 - The category name comes from `categories.detail`. It is secondary: if it fails, the product still renders without the category line.
 - An unknown or inactive product shows "Không tìm thấy sản phẩm". A slug longer than 250 characters returns 404.
-- There is no purchase button yet: Add to Cart belongs to 6.7.2. Reviews belong to 6.5.9, and per-product metadata to 6.5.10.
+- There is no purchase button yet: Add to Cart belongs to 6.7.2. Per-product metadata belongs to 6.5.10.
 
 ## Image gallery (6.5.8)
 
@@ -101,12 +101,19 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - Images use `next/image` with `unoptimized`: the browser loads the stored URL (Cloudinary) directly, so Next.js is not an image proxy and no host allowlist is needed. Resized Cloudinary variants are a later performance task.
 - No images, or a file that fails to load, shows the decorative artwork. A failed request adds a message and an explicit retry. The product information stays usable in every case.
 
+## Public reviews and rating summary (6.5.9)
+
+- `src/features/reviews` reads `products.reviewSummary` (average, total, five star counts) and `products.reviews` (10 per page, optional `rating`). Both return published reviews only.
+- Each star row filters the list; pressing it again shows every review. A new filter returns to page 1. The filter and page are component state, not URL parameters.
+- The Backend never exposes the reviewer (`reviewerLabel` is always `Customer`), so every review is shown as "Khách hàng".
+- The summary and the list fail and retry independently; neither blocks the product information. Writing a review requires a customer account and a delivered order, and is a later step.
+
 ## Verification
 
 ```powershell
 npm run format
 npm run check
-npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx tests/components/product-detail.test.jsx tests/components/product-gallery.test.jsx
+npm run test -- tests/unit/product-service.test.js tests/integration/product-service.test.js tests/unit/category-service.test.js tests/integration/category-service.test.js tests/components/category-components.test.jsx tests/components/product-components.test.jsx tests/unit/product-params.test.js tests/components/product-filters.test.jsx tests/components/product-detail.test.jsx tests/components/product-gallery.test.jsx tests/components/product-reviews.test.jsx
 npm run build
 npm run verify
 ```

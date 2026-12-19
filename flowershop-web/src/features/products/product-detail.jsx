@@ -8,6 +8,7 @@ import { useCategoryById } from "@/features/categories/use-categories";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
 import ProductGallery from "@/features/products/product-gallery";
 import { useProductBySlug } from "@/features/products/use-products";
+import ProductReviews from "@/features/reviews/product-reviews";
 import { formatCurrency } from "@/utils/currency";
 
 // Secondary data: the product stays usable while the category loads or when it fails.
@@ -100,6 +101,7 @@ export default function ProductDetail({ slug }) {
           </section>
         </div>
       </div>
+      <ProductReviews key={product.id} productId={product.id} />
     </article>
   );
 }

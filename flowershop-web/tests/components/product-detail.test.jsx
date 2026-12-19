@@ -34,6 +34,19 @@ beforeEach(() => {
     [`/api/bff/products.detail/${id}`]: () => Response.json(product),
     [`/api/bff/categories.detail/${categoryId}`]: () => Response.json(category),
     [`/api/bff/products.images/${id}`]: () => Response.json([]),
+    [`/api/bff/products.reviewSummary/${id}`]: () =>
+      Response.json({
+        productId: id,
+        averageRating: 4.5,
+        reviewCount: 2,
+        oneStarCount: 0,
+        twoStarCount: 0,
+        threeStarCount: 0,
+        fourStarCount: 1,
+        fiveStarCount: 1,
+      }),
+    [`/api/bff/products.reviews/${id}`]: () =>
+      Response.json({ items: [], page: 1, pageSize: 10, totalCount: 0, totalPages: 0 }),
   };
   vi.stubGlobal(
     "fetch",

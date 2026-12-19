@@ -242,6 +242,58 @@ test("switches product images by keyboard and fits 320px", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("filters and pages public reviews and fits 320px", async ({ page }) => {
+  const rose = product(1, { AverageRating: 4.8, ReviewCount: 12 });
+  const review = (number, rating) => ({
+    reviewId: `${String(number).padStart(8, "0")}-0000-4000-8000-000000000004`,
+    rating,
+    comment: `Nhận xét ${number} ${"a".repeat(200)}`,
+    reviewerLabel: "Customer",
+    createdAtUtc: "2026-12-01T08:30:00Z",
+    updatedAtUtc: null,
+  });
+  const all = Array.from({ length: 12 }, (_, index) => review(index + 1, index < 10 ? 5 : 4));
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([rose])));
+  await page.route(`**/api/bff/products.detail/${rose.Id}`, (route) => fulfill(route, rose));
+  await page.route(`**/api/bff/products.reviewSummary/${rose.Id}`, (route) =>
+    fulfill(route, {
+      productId: rose.Id,
+      averageRating: 4.8,
+      reviewCount: 12,
+      oneStarCount: 0,
+      twoStarCount: 0,
+      threeStarCount: 0,
+      fourStarCount: 2,
+      fiveStarCount: 10,
+    }),
+  );
+  await page.route(`**/api/bff/products.reviews/${rose.Id}?**`, (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const current = Number(params.get("page"));
+    const rating = params.get("rating");
+    const matches = all.filter((item) => rating === null || item.rating === Number(rating));
+    return fulfill(route, {
+      items: matches.slice((current - 1) * 10, current * 10),
+      page: current,
+      pageSize: 10,
+      totalCount: matches.length,
+      totalPages: Math.ceil(matches.length / 10),
+    });
+  });
+  await page.goto("/products/san-pham-1");
+  const items = page.getByRole("list", { name: "Danh sách đánh giá" }).getByRole("listitem");
+  await expect(items).toHaveCount(10);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Trang tiếp theo" }).click();
+  await expect(items).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Tất cả đánh giá" })).toBeInViewport();
+  await page.getByRole("button", { name: "5 sao: 10 đánh giá" }).click();
+  await expect(page.getByRole("heading", { name: "Đánh giá 5 sao" })).toBeVisible();
+  await expect(items).toHaveCount(10);
+  await expect(page.getByRole("navigation", { name: "Phân trang đánh giá" })).toHaveCount(0);
+});
+
 test("shows an empty product state", async ({ page }) => {
   await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([])));
   await page.goto("/products");

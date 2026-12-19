@@ -2,6 +2,14 @@ import { buildODataPageQuery, buildODataQuery } from "@/lib/odata/odata-query";
 import { publicQueryOptions } from "@/lib/query/public-query";
 import { requestPublicApi } from "@/lib/api/public-client";
 import { ODATA_LIMITS } from "@/lib/odata/odata-schema";
+import {
+  isDateTime,
+  isGuid,
+  isNonBlankString,
+  isRecord,
+  mapODataCollection,
+  withMappedQuery,
+} from "@/lib/odata/odata-dto";
 
 export const CATEGORY_PAGE_SIZE = ODATA_LIMITS.serverPageSize;
 export const CATEGORY_MAX_PAGE = Math.floor(ODATA_LIMITS.maxSkip / CATEGORY_PAGE_SIZE) + 1;
@@ -14,16 +22,6 @@ const CATEGORY_FIELDS = Object.freeze([
   "CreatedAt",
   "UpdatedAt",
 ]);
-const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function isRecord(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function isDateTime(value) {
-  return typeof value === "string" && Number.isFinite(Date.parse(value));
-}
-
 export function mapCategoryODataDto(value) {
   if (!isRecord(value)) {
     throw new TypeError("Invalid category response from the API");
@@ -32,12 +30,9 @@ export function mapCategoryODataDto(value) {
   const description = value.Description ?? null;
   const updatedAt = value.UpdatedAt ?? null;
   if (
-    typeof value.Id !== "string" ||
-    !GUID_PATTERN.test(value.Id) ||
-    typeof value.Name !== "string" ||
-    !value.Name.trim() ||
-    typeof value.Slug !== "string" ||
-    !value.Slug.trim() ||
+    !isGuid(value.Id) ||
+    !isNonBlankString(value.Name) ||
+    !isNonBlankString(value.Slug) ||
     !(description === null || typeof description === "string") ||
     !isDateTime(value.CreatedAt) ||
     !(updatedAt === null || isDateTime(updatedAt))
@@ -56,26 +51,7 @@ export function mapCategoryODataDto(value) {
 }
 
 export function mapCategoryODataCollection(payload) {
-  if (
-    !isRecord(payload) ||
-    !Array.isArray(payload.value) ||
-    !Number.isSafeInteger(payload["@odata.count"]) ||
-    payload["@odata.count"] < 0
-  ) {
-    throw new TypeError("Invalid category collection from the API");
-  }
-
-  return Object.freeze({
-    items: Object.freeze(payload.value.map(mapCategoryODataDto)),
-    totalCount: payload["@odata.count"],
-  });
-}
-
-function mapQueryResult(options, mapper) {
-  return {
-    ...options,
-    queryFn: async ({ signal }) => mapper(await options.queryFn({ signal })),
-  };
+  return mapODataCollection(payload, mapCategoryODataDto, "category");
 }
 
 export function getCategoriesQueryOptions({ page = 1, pageSize = CATEGORY_PAGE_SIZE } = {}) {
@@ -89,7 +65,7 @@ export function getCategoriesQueryOptions({ page = 1, pageSize = CATEGORY_PAGE_S
     select: CATEGORY_FIELDS,
   });
 
-  return mapQueryResult(
+  return withMappedQuery(
     publicQueryOptions("categories.list", { query }),
     mapCategoryODataCollection,
   );

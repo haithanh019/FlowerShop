@@ -1,6 +1,7 @@
 import { ApiError } from "@/lib/api/api-error";
 import { isKnownBffCode } from "@/lib/api/error-codes";
 import { isAllowedAuthOrigin, readAuthJson } from "@/lib/auth/auth-request";
+import { getClientAddress } from "@/lib/auth/client-address";
 
 function json(data, status, retryAfter) {
   const headers = new Headers({ "Cache-Control": "no-store" });
@@ -40,7 +41,10 @@ export async function handleAccountAction(
     );
   }
   try {
-    await run(parsed.data, { signal: request.signal });
+    await run(parsed.data, {
+      signal: request.signal,
+      clientAddress: getClientAddress(request),
+    });
     return json({ [flag]: true }, successStatus);
   } catch (error) {
     if (!(error instanceof ApiError)) return failure(503, "BFF_UNAVAILABLE");

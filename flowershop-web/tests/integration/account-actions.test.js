@@ -52,6 +52,19 @@ describe("public account actions", () => {
     expect(response.headers.has("set-cookie")).toBe(false);
   });
 
+  it("names only the address added by the server in front of the website", async () => {
+    for (const [header, expected] of [
+      ["203.0.113.5", "203.0.113.5"],
+      ["198.51.100.1, 203.0.113.5", "203.0.113.5"],
+      ["198.51.100.1, 2001:db8::1", "2001:db8::1"],
+      ["198.51.100.1, unknown", null],
+    ]) {
+      const { fetchImpl, service } = setup();
+      await reset(post(valid, { "X-Forwarded-For": header }), service);
+      expect(fetchImpl.mock.calls[0][1].headers.get("x-forwarded-for")).toBe(expected);
+    }
+  });
+
   it("stops foreign origins and bad input before the Backend", async () => {
     const { fetchImpl, service } = setup();
     const foreign = await reset(post(valid, { Origin: "https://evil.example" }), service);

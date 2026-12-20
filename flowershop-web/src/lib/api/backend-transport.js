@@ -3,7 +3,7 @@ import { buildBackendUrl } from "./request-path";
 import { fetchJson, TransportError } from "./fetch-json";
 
 export function createBackendClient(origin, transportOptions = {}) {
-  async function request(key, { params, query, body, accessToken, signal } = {}) {
+  async function request(key, { params, query, body, accessToken, signal, clientAddress } = {}) {
     const endpoint = getEndpoint(key);
     const url = buildBackendUrl(origin, key, params, query);
     const headers = new Headers({ Accept: "application/json" });
@@ -13,6 +13,8 @@ export function createBackendClient(origin, transportOptions = {}) {
       }
       headers.set("Authorization", `Bearer ${accessToken}`);
     }
+
+    if (clientAddress) headers.set("X-Forwarded-For", clientAddress);
 
     let payload;
     if (endpoint.request === null) {

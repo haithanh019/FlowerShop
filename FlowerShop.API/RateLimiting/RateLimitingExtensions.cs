@@ -1,5 +1,8 @@
-﻿
+using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FlowerShop.API.RateLimiting;
 
@@ -8,55 +11,41 @@ public static class RateLimitingExtensions
     public static IServiceCollection AddApiRateLimiting(
         this IServiceCollection services)
     {
-        services.AddRateLimiter(options =>
+        services.AddSingleton<SignInAttemptLimiter>();
+        return services.AddRateLimiter(options =>
         {
-            // Return 429 when a limiter rejects a request.
-            options.RejectionStatusCode =
-                StatusCodes.Status429TooManyRequests;
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = (context, _) =>
+            {
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait))
+                    context.HttpContext.Response.Headers.RetryAfter =
+                        Math.Ceiling(wait.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+                return ValueTask.CompletedTask;
+            };
 
-            // LOGIN:
-            // Maximum 10 requests per minute per IP.
-            options.AddPolicy("auth-login", context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString()
-                        ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 10,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                        AutoReplenishment = true
-                    }));
-
-            // REGISTER:
-            // Maximum 5 requests per 10 minutes per IP.
-            options.AddPolicy("auth-register", context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString()
-                        ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 5,
-                        Window = TimeSpan.FromMinutes(10),
-                        QueueLimit = 0,
-                        AutoReplenishment = true
-                    }));
-
-            // FORGOT PASSWORD, RESET PASSWORD, VERIFY EMAIL:
-            // Maximum 10 requests per 10 minutes per IP.
-            options.AddPolicy("auth-recovery", context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString()
-                        ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 10,
-                        Window = TimeSpan.FromMinutes(10),
-                        QueueLimit = 0,
-                        AutoReplenishment = true
-                    }));
+            // For each customer address
+            AddPolicy(options, "auth-login", 10, TimeSpan.FromMinutes(1), AddressKey);
+            AddPolicy(options, "auth-register", 5, TimeSpan.FromMinutes(10), AddressKey);
+            AddPolicy(options, "auth-recovery", 10, TimeSpan.FromMinutes(10), AddressKey);
+            // For each account. An open order page asks for the payment state every 10 seconds.
+            AddPolicy(options, "payment", 20, TimeSpan.FromMinutes(1),
+                context => context.User.FindFirst("sub")?.Value ?? AddressKey(context));
         });
+    }
 
-        return services;
+    private static void AddPolicy(RateLimiterOptions options, string name, int limit, TimeSpan window,
+        Func<HttpContext, string> key)
+        => options.AddPolicy(name, context => RateLimitPartition.GetFixedWindowLimiter(key(context),
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = window, QueueLimit = 0 }));
+
+    private static string AddressKey(HttpContext context)
+    {
+        var address = context.Connection.RemoteIpAddress;
+        if (address is null) return "unknown";
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        // One IPv6 customer owns a whole /64 network and can change the rest at will.
+        return address.AddressFamily == AddressFamily.InterNetworkV6
+            ? new IPAddress([.. address.GetAddressBytes().AsSpan(0, 8), .. new byte[8]]).ToString()
+            : address.ToString();
     }
 }

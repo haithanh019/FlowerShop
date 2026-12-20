@@ -2,6 +2,7 @@ using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FlowerShop.API.Controllers;
 
@@ -9,6 +10,7 @@ namespace FlowerShop.API.Controllers;
 [Route("api/orders/{orderId:guid}/payment")]
 [Authorize(Roles = "Customer")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+[EnableRateLimiting("payment")]
 public sealed class OnlinePaymentsController(IOnlinePaymentService payments) : ControllerBase
 {
     // The payment page of an unpaid online order. Safe to repeat.
@@ -18,6 +20,7 @@ public sealed class OnlinePaymentsController(IOnlinePaymentService payments) : C
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> OpenLink(Guid orderId, CancellationToken cancellationToken)
         => TryGetUserId(out var userId)
@@ -31,6 +34,7 @@ public sealed class OnlinePaymentsController(IOnlinePaymentService payments) : C
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Refresh(Guid orderId, CancellationToken cancellationToken)
         => TryGetUserId(out var userId)

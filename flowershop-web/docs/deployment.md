@@ -44,7 +44,7 @@ npm run start -- --hostname 127.0.0.1 --port 3000
 
 ## Before opening to customers
 
-1. **Sign-in limits (Backend).** The API allows 10 sign-ins per minute and 5 registrations per 10 minutes for each IP address. All requests come from the web server, so all customers share these limits: the sixth registration within 10 minutes is refused for everyone. The API has to accept the customer address from the web server as a trusted proxy, or the limit has to move to the reverse proxy. The web application deliberately forwards no address until this is decided.
+1. **Sign-in limits (Backend).** The API limits sign-ins, registrations and account mails for each customer address. The web application passes on the last entry of `X-Forwarded-For`, so the reverse proxy must add the visitor's address there (nginx: `$proxy_add_x_forwarded_for`) and Next.js must be reachable only through it. List the web server in `Proxy__TrustedAddresses` of the API; addresses named by anyone else are ignored. With a CDN in front of the proxy, let the proxy restore the visitor's address first.
 2. **Policies.** Contact details and the delivery, return and privacy texts need final content.
 3. **API certificate.** Node.js must trust it. Never disable certificate checks.
 

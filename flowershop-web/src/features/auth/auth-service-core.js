@@ -23,10 +23,10 @@ function validatedBody(schema, input) {
 // Dependency-injected implementation for testing. Import auth.service.js from server code.
 // Never call this from a Client Component or return the login result to a browser.
 export function createAuthService(client) {
-  async function send(key, body, signal, expectedStatus, readResponse) {
+  async function send(key, body, options, expectedStatus, readResponse) {
     let result;
     try {
-      result = await client.request(key, { body, signal });
+      result = await client.request(key, { body, ...options });
     } catch (error) {
       if (error instanceof TransportError) throw createApiErrorFromTransport(error);
       throw error;
@@ -39,19 +39,18 @@ export function createAuthService(client) {
   }
 
   // These actions answer 204 without a body.
-  const action =
-    (key, schema) =>
-    async (input, { signal } = {}) =>
-      send(key, validatedBody(schema, input), signal, 204, () => true);
+  const action = (key, schema) => async (input, options) =>
+    send(key, validatedBody(schema, input), options, 204, () => true);
 
+  // options: { signal, clientAddress }
   return Object.freeze({
-    async register(input, { signal } = {}) {
+    async register(input, options) {
       const body = validatedBody(registerSchema, input);
-      return send("auth.register", body, signal, 201, readRegisterResponse);
+      return send("auth.register", body, options, 201, readRegisterResponse);
     },
-    async login(input, { signal } = {}) {
+    async login(input, options) {
       const body = validatedBody(loginSchema, input);
-      return send("auth.login", body, signal, 200, readLoginResponse);
+      return send("auth.login", body, options, 200, readLoginResponse);
     },
     forgotPassword: action("auth.forgotPassword", forgotPasswordSchema),
     resetPassword: action("auth.resetPassword", resetPasswordSchema),

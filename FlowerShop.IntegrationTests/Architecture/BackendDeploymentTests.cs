@@ -71,6 +71,9 @@ public sealed class BackendDeploymentTests
     [InlineData("Telegram:ChatId", "")]
     [InlineData("Telegram:ChatId", "my group")]
     [InlineData("Telegram:BotToken", "1/../2")]
+    [InlineData("Proxy:TrustedAddresses:0", null)]
+    [InlineData("Proxy:TrustedAddresses:0", "0.0.0.0/0")]
+    [InlineData("Proxy:TrustedAddresses:0", "shop.example.invalid")]
     [InlineData("WebApp:BaseUrl", null)]
     [InlineData("WebApp:BaseUrl", "http://shop.example.invalid")]
     [InlineData("WebApp:BaseUrl", "https://shop.example.invalid/orders")]
@@ -164,6 +167,7 @@ public sealed class BackendDeploymentTests
             ["EmailSettings:SmtpPass"] = "test-only",
             ["Telegram:BotToken"] = "1:test-only",
             ["Telegram:ChatId"] = "-1001",
+            ["Proxy:TrustedAddresses:0"] = "10.0.0.4",
             ["Shipping:Fee"] = "30000",
             ["Shipping:FreeFrom"] = "500000",
             ["Cloudinary:CloudName"] = "test-only",

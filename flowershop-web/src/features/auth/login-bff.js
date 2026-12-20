@@ -1,6 +1,7 @@
 import { ApiError } from "@/lib/api/api-error";
 import { isKnownBffCode } from "@/lib/api/error-codes";
 import { isAllowedAuthOrigin, readAuthJson } from "@/lib/auth/auth-request";
+import { getClientAddress } from "@/lib/auth/client-address";
 import { createSessionCookie } from "@/lib/auth/session-cookie";
 import { loginSchema } from "./auth.schema";
 
@@ -37,7 +38,10 @@ export async function handleLogin(request, getService, configuredOrigin) {
     );
   }
   try {
-    const session = await getService().login(parsed.data, { signal: request.signal });
+    const session = await getService().login(parsed.data, {
+      signal: request.signal,
+      clientAddress: getClientAddress(request),
+    });
     const cookie = createSessionCookie(session, request.headers.get("origin"));
     return Response.json(
       { authenticated: true },

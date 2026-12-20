@@ -15,6 +15,7 @@ using FlowerShop.Infrastructure.Email;
 using FlowerShop.Infrastructure.Payments;
 using FlowerShop.Infrastructure.Telegram;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -69,18 +70,28 @@ public class Program
         builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"], timeout: TimeSpan.FromSeconds(10));
         builder.Services.AddOpenApi();
 
+        // The website sends the customer's address. It is believed only from the declared servers.
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+            options.KnownProxies.Clear();
+            options.KnownIPNetworks.Clear();
+            foreach (var network in deployment.TrustedProxies) options.KnownIPNetworks.Add(network);
+        });
+
         var app = builder.Build();
+        app.UseForwardedHeaders();
         app.UseExceptionHandler(new ExceptionHandlerOptions { AllowStatusCode404Response = true });
         if (app.Environment.IsDevelopment()) app.MapOpenApi();
         if (deployed) app.UseHsts();
-        // Direct HTTPS hosting is the reviewed baseline. Forwarded headers require a trusted
-        // proxy/network configuration; do not enable unrestricted forwarding here.
+        // Direct HTTPS hosting is the reviewed baseline. Scheme and host are never taken from headers.
         app.UseHttpsRedirection();
         app.UseRouting();
         app.UseCors(DeploymentSettings.CorsPolicyName);
-        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
+        // After authentication: some limits count per account.
+        app.UseRateLimiter();
         app.MapControllers();
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = registration => registration.Tags.Contains("ready") }).AllowAnonymous();

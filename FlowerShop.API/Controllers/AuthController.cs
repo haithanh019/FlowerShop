@@ -1,3 +1,5 @@
+using FlowerShop.API.RateLimiting;
+using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.DTOs.Auth;
 using FlowerShop.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +13,8 @@ namespace FlowerShop.API.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(
     IAuthService service,
-    IAccountRecoveryService recovery) : ControllerBase
+    IAccountRecoveryService recovery,
+    SignInAttemptLimiter attempts) : ControllerBase
 {
     // POST /api/auth/login
     [AllowAnonymous]
@@ -25,8 +28,17 @@ public sealed class AuthController(
         [FromBody] LoginDto dto,
         CancellationToken cancellationToken)
     {
-        var result = await service.LoginAsync(dto, cancellationToken);
-        return Ok(result);
+        if (attempts.IsBlocked(dto.Email))
+            return StatusCode(StatusCodes.Status429TooManyRequests);
+        try
+        {
+            return Ok(await service.LoginAsync(dto, cancellationToken));
+        }
+        catch (BusinessException ex) when (ex.ErrorType == BusinessErrorType.Unauthorized)
+        {
+            attempts.CountFailure(dto.Email);
+            throw;
+        }
     }
 
     // POST /api/auth/register

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Infrastructure.Email;
 using FlowerShop.Infrastructure.Payments;
@@ -14,6 +15,7 @@ public sealed class DeploymentSettings
     public const string CorsPolicyName = "FlowerShopFrontend";
     public string ConnectionString { get; }
     public string[] AllowedOrigins { get; }
+    public IPNetwork[] TrustedProxies { get; }
     public bool? VoucherRedemptionEnabled { get; }
     public ShippingPolicy? Shipping { get; }
     public Uri? WebAppUrl { get; }
@@ -21,11 +23,12 @@ public sealed class DeploymentSettings
     public EmailSettings? Email { get; }
     public TelegramSettings? Telegram { get; }
 
-    private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled,
+    private DeploymentSettings(string connectionString, string[] origins, IPNetwork[] trustedProxies, bool? voucherEnabled,
         ShippingPolicy? shipping, Uri? webAppUrl, PayOSSettings? payOS, EmailSettings? email, TelegramSettings? telegram)
     {
         ConnectionString = connectionString;
         AllowedOrigins = origins;
+        TrustedProxies = trustedProxies;
         VoucherRedemptionEnabled = voucherEnabled;
         Shipping = shipping;
         WebAppUrl = webAppUrl;
@@ -54,6 +57,8 @@ public sealed class DeploymentSettings
                 throw new InvalidOperationException("Cors:AllowedOrigins must contain canonical origins only; deployed origins must use HTTPS.");
         }
         origins = origins.Distinct(StringComparer.Ordinal).ToArray();
+
+        var trustedProxies = ReadTrustedProxies(configuration, deployed);
 
         bool? voucherEnabled = null;
         var flag = configuration["Checkout:VoucherRedemptionEnabled"];
@@ -99,7 +104,27 @@ public sealed class DeploymentSettings
                 if (string.IsNullOrWhiteSpace(configuration[$"Cloudinary:{field}"]))
                     throw new InvalidOperationException($"Cloudinary:{field} is required for deployment.");
         }
-        return new DeploymentSettings(connection, origins, voucherEnabled, shipping, webAppUrl, payOS, email, telegram);
+        return new DeploymentSettings(connection, origins, trustedProxies, voucherEnabled, shipping, webAppUrl, payOS, email, telegram);
+    }
+
+    // The servers of the website. Without them all customers would share one sign-in limit.
+    private static IPNetwork[] ReadTrustedProxies(IConfiguration configuration, bool deployed)
+    {
+        var values = configuration.GetSection("Proxy:TrustedAddresses").GetChildren()
+            .Select(x => x.Value ?? string.Empty).ToArray();
+        if (values.Length == 0)
+            return deployed
+                ? throw new InvalidOperationException("Proxy:TrustedAddresses must list the addresses of the website's servers for deployment.")
+                : [new(IPAddress.Loopback, 32), new(IPAddress.IPv6Loopback, 128)];
+        return values.Select(value =>
+        {
+            if (IPAddress.TryParse(value, out var address))
+                return new IPNetwork(address, address.GetAddressBytes().Length * 8);
+            // A network for everyone would let anyone claim any address.
+            return IPNetwork.TryParse(value, out var network) && network.PrefixLength >= 8
+                ? network
+                : throw new InvalidOperationException("Proxy:TrustedAddresses must hold addresses or networks such as 10.0.0.4 or 10.0.0.0/24.");
+        }).ToArray();
     }
 
     // Without any key the shop offers COD only. A half-filled section is a mistake.

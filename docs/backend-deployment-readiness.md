@@ -29,7 +29,7 @@ Reviewed baseline: develop, 2026-12-01. Scope: application startup, browser inte
 | PayOS__ClientId, PayOS__ApiKey, PayOS__ChecksumKey | payOS keys, all three or none. Without them customers can only pay COD |
 | PayOS__BaseUrl | optional, defaults to https://api-merchant.payos.vn |
 | WebApp__BaseUrl | address of the website, e.g. https://shop.example.invalid. Customers return there after paying and open it from mails. appsettings.json has the local address; deployment with payOS, mail or Telegram needs an HTTPS one |
-| EmailSettings__SmtpHost, EmailSettings__SmtpPort, EmailSettings__SmtpUser, EmailSettings__SmtpPass | mail server, all four or none. TLS is always used (465 from the start, other ports with STARTTLS). Gmail needs an app password. Without them mails wait in OutboxMessages for up to two days |
+| EmailSettings__SmtpHost, EmailSettings__SmtpPort, EmailSettings__SmtpUser, EmailSettings__SmtpPass | mail server, required for deployment. Elsewhere all four or none. TLS is always used (465 from the start, other ports with STARTTLS). Gmail needs an app password. Without them mails wait in OutboxMessages for up to two days |
 | EmailSettings__FromAddress | optional sender, defaults to SmtpUser |
 | Telegram__BotToken, Telegram__ChatId | notices for the shop's staff, both or none: token from BotFather and the number of one private group with the bot in it. Notices hold the order code, total, status and an admin link, never names, phone numbers or addresses |
 | Proxy__TrustedAddresses__0, Proxy__TrustedAddresses__1, … | addresses or networks of the website's servers, e.g. 10.0.0.4 or 10.0.0.0/24. Required for deployment. Only they may name the customer's address in X-Forwarded-For; the sign-in limits count per address. Development trusts the local computer |
@@ -53,8 +53,8 @@ Register `https://<API address>/api/payments/payos/webhook` as the webhook of th
 
 ## Local acceptance
 
-- Strict build; BackendDeploymentTests expected 17 cases (5 facts + 12 theory cases). Pure configuration tests do not access DB; HTTP health/preflight tests use existing isolated test host and DB. Forced unhealthy check simulates a failed readiness dependency, not an actual outage. Preflight test installs test-only CORS policy to verify middleware; the real deployed environment and certificate must still be tested separately.
-- Run full regression with no external rollout overrides. Existing Architecture/ApiContract/Security tests remain unchanged.
+- Strict build; run BackendDeploymentTests. Pure configuration tests do not access DB; HTTP health/preflight tests use existing isolated test host and DB. Forced unhealthy check simulates a failed readiness dependency, not an actual outage. Preflight test installs test-only CORS policy to verify middleware; the real deployed environment and certificate must still be tested separately.
+- Run full regression with no external rollout overrides. 
 - Publish Release build locally and inspect output; do not run with Production until configuration and certificate are supplied. Manual production acceptance remains pending until real infrastructure is selected.
 
 Reference: https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0 ; https://learn.microsoft.com/en-us/dotnet/api/microsoft.data.sqlclient.sqlconnectionstringbuilder.encrypt

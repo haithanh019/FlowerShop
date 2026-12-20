@@ -13,7 +13,7 @@ This is the final handoff addendum to the API inventory and frontend guide deliv
 
 ## Frontend baseline
 
-Use Node.js + JavaScript as agreed; React/Next.js is the planned direction, not yet implemented or version-pinned by this BE release. Configure backend base URL per environment, local HTTPS profile https://localhost:7221 (confirm actual launch port). Keep secrets server-side. For a cross-origin development frontend at http://localhost:3000, add `Cors:AllowedOrigins:0` via API user secrets and restart API. Production requires exact HTTPS origins or a same-origin BFF; no wildcard or credentialed CORS. CORS is not authorization. Health endpoints /health/live and /health/ready are operational probes, not business data endpoints.
+The website is `flowershop-web` (Next.js, JavaScript). Configure backend base URL per environment, local HTTPS profile https://localhost:7221 (confirm actual launch port). Keep secrets server-side. For a cross-origin development frontend at http://localhost:3000, add `Cors:AllowedOrigins:0` via API user secrets and restart API. Production requires exact HTTPS origins or a same-origin BFF; no wildcard or credentialed CORS. CORS is not authorization. Health endpoints /health/live and /health/ready are operational probes, not business data endpoints.
 
 ## Suggested FE work order (for the separate FE plan)
 
@@ -25,4 +25,4 @@ Use Node.js + JavaScript as agreed; React/Next.js is the planned direction, not 
 6. Admin dashboard: category/product/images/stock, order fulfillment/COD settlement, voucher terms/status, review moderation. Route guard is UI only; server authorization remains authoritative.
 7. FE integration and acceptance: public/customer/admin journeys, error/expiry/403/409/429, responsive/accessibility, browser CORS, testing and deployment configuration. Do not add unimplemented API routes on the client.
 
-Backend contract is frozen as an MVP baseline; any required additions discovered during FE integration should be tracked as deliberate BE changes with contract tests. Online payment, refresh token, password reset and real-time notifications are not available. No FE project or deployment is created by this handoff package.
+Backend contract is frozen as an MVP baseline; any required additions discovered during FE integration should be tracked as deliberate BE changes with contract tests. Refresh tokens and real-time notifications are not available. Online payment, mails, password reset and Telegram notices were added in phase 2: see docs/backend-phase-2.md.

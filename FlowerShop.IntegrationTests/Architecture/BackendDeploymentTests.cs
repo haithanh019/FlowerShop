@@ -55,6 +55,20 @@ public sealed class BackendDeploymentTests
         Assert.Contains("Location", policy.ExposedHeaders);
     }
 
+    [Fact]
+    public void Deployment_ShouldRequireMailButNotPayOSOrTelegram()
+    {
+        static IConfiguration Without(string section)
+        {
+            var config = Config();
+            foreach (var item in config.GetSection(section).GetChildren().ToArray()) item.Value = "";
+            return config;
+        }
+        Assert.Throws<InvalidOperationException>(() => DeploymentSettings.Load(Without("EmailSettings"), deployed: true));
+        Assert.Null(DeploymentSettings.Load(Without("PayOS"), deployed: true).PayOS);
+        Assert.Null(DeploymentSettings.Load(Without("Telegram"), deployed: true).Telegram);
+    }
+
     [Theory]
     [InlineData("AllowedHosts", "*")]
     [InlineData("AllowedHosts", "")]

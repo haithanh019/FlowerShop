@@ -87,6 +87,8 @@ public sealed class DeploymentSettings
                 throw new InvalidOperationException("Checkout:VoucherRedemptionEnabled must be explicitly configured for deployment.");
             if (shipping is null)
                 throw new InvalidOperationException("Shipping:Fee must be explicitly configured for deployment.");
+            if (email is null)
+                throw new InvalidOperationException("EmailSettings is required for deployment: forgotten passwords need mail.");
             var hosts = (configuration["AllowedHosts"] ?? string.Empty)
                 .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             if (hosts.Length == 0 || hosts.Any(x => x.Contains('*') || x.Contains('/') || x.Contains(':') || x.Any(char.IsWhiteSpace)))
@@ -134,7 +136,7 @@ public sealed class DeploymentSettings
                 ReadBaseUrl(configuration, "PayOS:BaseUrl", true) ?? new Uri("https://api-merchant.payos.vn"), webAppUrl!)
             : null;
 
-    // Without it no mail is sent; the messages of the last two days go out once it is configured.
+    // Optional only outside a deployment. Without it no mail is sent; the messages of the last two days go out once it is configured.
     private static EmailSettings? ReadEmail(IConfiguration configuration, Uri? webAppUrl)
     {
         if (ReadTogether(configuration, "EmailSettings", webAppUrl, "SmtpHost", "SmtpPort", "SmtpUser", "SmtpPass") is not { } values)

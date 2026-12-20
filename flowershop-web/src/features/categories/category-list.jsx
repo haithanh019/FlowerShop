@@ -4,13 +4,14 @@ import { useState } from "react";
 import Button from "@/components/ui/button";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
+import PageTitle from "@/components/ui/page-title";
 import CategoryCard from "@/features/categories/category-card";
 import CategoryCardSkeleton from "@/features/categories/category-card-skeleton";
 import { useCategories } from "@/features/categories/use-categories";
 import { CATEGORY_MAX_PAGE, CATEGORY_PAGE_SIZE } from "@/features/categories/category-service";
 import { getPagination } from "@/utils/pagination";
 
-const SKELETON_COUNT = 6;
+const SKELETON_COUNT = 8;
 
 export default function CategoryList() {
   const [page, setPage] = useState(1);
@@ -30,15 +31,7 @@ export default function CategoryList() {
       className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
     >
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
-          FlowerShop · Khám phá
-        </p>
-        <h1
-          id="categories-title"
-          className="mt-3 font-display text-3xl font-semibold text-primary sm:text-4xl"
-        >
-          Danh mục hoa
-        </h1>
+        <PageTitle id="categories-title">Danh mục hoa</PageTitle>
         <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
           Khám phá các danh mục để tìm những sản phẩm phù hợp với dịp tặng và người bạn trân quý.
         </p>
@@ -47,7 +40,7 @@ export default function CategoryList() {
       {query.isPending && (
         <div role="status" className="mt-8">
           <span className="sr-only">Đang tải danh mục...</span>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
             {Array.from({ length: SKELETON_COUNT }, (_, index) => (
               <CategoryCardSkeleton key={index} />
             ))}
@@ -76,7 +69,7 @@ export default function CategoryList() {
 
       {query.isSuccess && query.data.items.length > 0 && (
         <>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
             {query.data.items.map((category) => (
               <CategoryCard key={category.id} category={category} />
             ))}

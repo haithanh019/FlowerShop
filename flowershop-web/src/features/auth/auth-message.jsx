@@ -1,4 +1,4 @@
-import Link from "next/link";
+import ButtonLink from "@/components/ui/button-link";
 
 // The result of an account action and where to go next.
 export default function AuthMessage({ success = false, href, linkText, children }) {
@@ -12,14 +12,7 @@ export default function AuthMessage({ success = false, href, linkText, children 
       >
         {children}
       </p>
-      {href && (
-        <Link
-          href={href}
-          className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
-        >
-          {linkText}
-        </Link>
-      )}
+      {href && <ButtonLink href={href}>{linkText}</ButtonLink>}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import Pager from "@/components/common/pager";
 import QueryState from "@/components/common/query-state";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
+import RowList from "@/components/ui/row-list";
 import { REVIEW_STATUS } from "@/constants/enums";
 import ReviewForm from "@/features/reviews/review-form";
 import StarRating from "@/features/reviews/star-rating";
@@ -35,21 +36,16 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
           }
         />
       ) : (
-        <EmptyState {...empty} />
+        <EmptyState icon="star" {...empty} />
       );
     }
     return (
       <>
-        <ul className="grid gap-4">
+        <RowList>
           {items.map((item) => (
-            <li
-              key={item.orderItemId}
-              className="rounded-panel border border-border bg-surface p-4"
-            >
-              {renderItem(item)}
-            </li>
+            <li key={item.orderItemId}>{renderItem(item)}</li>
           ))}
-        </ul>
+        </RowList>
         <Pager
           label={`Phân trang ${title}`}
           page={page}
@@ -69,7 +65,7 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
         id={id}
         ref={titleRef}
         tabIndex={-1}
-        className="mb-4 text-lg font-semibold text-foreground"
+        className="mb-4 font-display text-2xl font-semibold text-foreground"
       >
         {title}
       </h2>

@@ -3,13 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import Button from "@/components/ui/button";
+import ButtonLink from "@/components/ui/button-link";
 import QuantityField from "@/features/cart/quantity-field";
 import { useAddCartItem } from "@/features/cart/use-cart";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { useAuth } from "@/providers/auth-provider";
-
-const linkClasses =
-  "inline-flex min-h-12 items-center justify-center rounded-control px-4 text-sm font-semibold";
 
 function AddToCartControls({ accountId, productId }) {
   const [quantity, setQuantity] = useState(1);
@@ -74,13 +72,14 @@ export default function AddToCart({ product }) {
   }
   if (status === "guest") {
     return (
-      <Link
+      <ButtonLink
         href={`/login?next=${encodeURIComponent(`/products/${encodeURIComponent(product.slug)}`)}`}
         prefetch={false}
-        className={`${linkClasses} w-full bg-primary text-on-primary hover:bg-primary-hover`}
+        size="lg"
+        className="w-full"
       >
         Đăng nhập để mua hàng
-      </Link>
+      </ButtonLink>
     );
   }
   return (

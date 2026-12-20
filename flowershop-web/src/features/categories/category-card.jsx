@@ -1,38 +1,29 @@
-import Link from "next/link";
+"use client";
 
+import Link from "next/link";
+import ProductArtwork from "@/features/products/product-artwork";
+import ProductPhoto from "@/features/products/product-photo";
+import { useProducts } from "@/features/products/use-products";
+
+// Like CategoryTile, with the description, and shown also while the category has no flowers.
 export default function CategoryCard({ category }) {
-  const href = `/categories/${encodeURIComponent(category.slug)}`;
+  const { data } = useProducts({ categoryId: category.id, pageSize: 1 });
+  const product = data?.items[0];
 
   return (
-    <article className="flex min-w-0 flex-col rounded-panel border border-border bg-surface p-5 shadow-panel transition-colors duration-(--motion-duration-fast) hover:border-primary/50 sm:p-6">
-      <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">Danh mục</p>
-      <h2 className="mt-3 font-display text-xl font-semibold text-primary wrap-break-word">
-        <Link href={href} className="rounded-sm hover:underline focus-visible:outline-2">
+    <article className="group relative min-w-0">
+      {product ? <ProductPhoto productId={product.id} /> : <ProductArtwork />}
+      <h2 className="mt-4 font-display text-xl font-semibold text-foreground wrap-break-word sm:text-2xl">
+        <Link
+          href={`/categories/${encodeURIComponent(category.slug)}`}
+          className="rounded-sm after:absolute after:inset-0 group-hover:text-primary"
+        >
           {category.name}
         </Link>
       </h2>
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted wrap-break-word">
+      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted wrap-break-word">
         {category.description || "Khám phá các sản phẩm thuộc danh mục này."}
       </p>
-      <Link
-        href={href}
-        aria-label={`Khám phá danh mục ${category.name}`}
-        className="mt-5 inline-flex min-h-11 items-center gap-2 self-start rounded-control text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2"
-      >
-        Khám phá danh mục
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-4"
-        >
-          <path d="M5 12h14m-6-6 6 6-6 6" />
-        </svg>
-      </Link>
     </article>
   );
 }

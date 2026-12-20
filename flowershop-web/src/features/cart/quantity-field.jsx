@@ -19,10 +19,15 @@ export default function QuantityField({ label, value, onChange, disabled = false
   }
 
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-1">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex items-center rounded-full border border-control-border bg-surface"
+    >
       <Button
-        variant="secondary"
+        variant="ghost"
         aria-label="Giảm số lượng"
+        className="min-w-11 px-0!"
         disabled={disabled || value <= 1}
         onClick={() => change(value - 1)}
       >
@@ -40,11 +45,12 @@ export default function QuantityField({ label, value, onChange, disabled = false
         onKeyDown={(event) => {
           if (event.key === "Enter") commitDraft();
         }}
-        className="max-w-20 text-center"
+        className="max-w-12 border-0! bg-transparent! px-0! text-center"
       />
       <Button
-        variant="secondary"
+        variant="ghost"
         aria-label="Tăng số lượng"
+        className="min-w-11 px-0!"
         disabled={disabled}
         onClick={() => change(value + 1)}
       >

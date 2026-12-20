@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import Input from "@/components/ui/input";
 import Select from "@/components/ui/select";
 import { useCategories } from "@/features/categories/use-categories";
@@ -58,18 +59,16 @@ export default function ProductFilters({ criteria }) {
   }
 
   return (
-    <details
-      open={hasActive}
-      className="mb-6 rounded-panel border border-border bg-surface shadow-panel"
-    >
-      <summary className="min-h-11 cursor-pointer rounded-panel px-4 py-3 font-semibold text-primary">
+    <details open={hasActive} className="mb-8 rounded-panel border border-border bg-surface">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-panel px-5 font-semibold text-foreground hover:text-primary [&::-webkit-details-marker]:hidden">
+        <Icon name="filter" className="size-5 text-primary" />
         Lọc và sắp xếp
       </summary>
       <form
         noValidate
         aria-label="Lọc và sắp xếp sản phẩm"
         onSubmit={(event) => handleSubmit(submit)(event)}
-        className="grid items-start gap-4 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid items-start gap-4 border-t border-border p-5 sm:grid-cols-2 lg:grid-cols-4"
       >
         <FormField label="Danh mục" description={categoryNote(categories)}>
           {(field) => (

@@ -1,25 +1,41 @@
-import Link from "next/link";
+import Image from "next/image";
+import Icon from "@/components/ui/icon";
+import PageTitle from "@/components/ui/page-title";
 import { SITE } from "@/constants/site";
+import SessionLink from "@/features/auth/session-link";
 
 export default function AuthPanel({ title, description, children }) {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6 sm:py-12"
-    >
-      <div className="rounded-panel border border-border bg-surface p-5 shadow-panel sm:p-8">
-        <p className="font-display text-lg font-semibold text-primary">{SITE.name}</p>
-        <h1 className="mt-3 font-display text-3xl font-semibold text-primary">{title}</h1>
-        <p className="mt-2 text-sm text-muted">{description}</p>
+    <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
+      <div className="relative hidden lg:block">
+        <Image
+          src="/images/auth.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 64rem) 50vw, 0px"
+          className="object-cover"
+        />
+      </div>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-lg flex-col justify-center px-4 py-10 sm:px-6"
+      >
+        <p className="flex items-center gap-2 font-display text-2xl font-semibold text-primary">
+          <Icon name="flower" />
+          {SITE.name}
+        </p>
+        <PageTitle className="mt-8">{title}</PageTitle>
+        <p className="mt-3 text-muted">{description}</p>
         {children}
-        <Link
+        {/* Full navigation clears router state after a session change. */}
+        <SessionLink
           href="/"
-          className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
+          className="mt-6 inline-flex min-h-11 items-center self-start text-sm font-medium text-primary underline"
         >
           Về trang chủ
-        </Link>
-      </div>
-    </main>
+        </SessionLink>
+      </main>
+    </div>
   );
 }

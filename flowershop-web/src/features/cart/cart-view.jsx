@@ -1,49 +1,31 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
+import ButtonLink from "@/components/ui/button-link";
+import PageTitle from "@/components/ui/page-title";
 import QuantityField from "@/features/cart/quantity-field";
 import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/features/cart/use-cart";
-import ProductArtwork from "@/features/products/product-artwork";
+import ProductThumbnail from "@/features/products/product-thumbnail";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
 import { formatCurrency } from "@/utils/currency";
 
-const IMAGE_SIZE = 96;
-
-function CartImage({ url }) {
-  const [broken, setBroken] = useState(false);
-  if (!url || broken) return <ProductArtwork />;
-  // Decorative: the product name is next to it. See ProductGallery about unoptimized.
-  return (
-    <Image
-      src={url}
-      alt=""
-      width={IMAGE_SIZE}
-      height={IMAGE_SIZE}
-      unoptimized
-      onError={() => setBroken(true)}
-      className="aspect-square w-full rounded-control bg-background object-cover"
-    />
-  );
-}
-
 function CartRow({ item, disabled, onQuantityChange, onRemove }) {
   return (
-    <li className="flex gap-4 rounded-panel border border-border bg-surface p-4">
-      <div className="w-20 shrink-0 sm:w-24">
-        <CartImage key={item.imageUrl} url={item.imageUrl} />
+    <li className="flex gap-4 py-6 sm:gap-6">
+      <div className="w-24 shrink-0 sm:w-32">
+        <ProductThumbnail key={item.imageUrl} url={item.imageUrl} />
       </div>
-      <div className="grid min-w-0 flex-1 gap-2">
-        <h2 className="font-semibold text-foreground wrap-break-word">
+      <div className="grid min-w-0 flex-1 content-start gap-2">
+        <h2 className="font-medium text-foreground wrap-break-word sm:text-lg">
           <Link
             href={`/products/${encodeURIComponent(item.productSlug)}`}
-            className="rounded-sm hover:underline"
+            className="rounded-sm hover:text-primary"
           >
             {item.productName}
           </Link>
@@ -54,14 +36,14 @@ function CartRow({ item, disabled, onQuantityChange, onRemove }) {
             Sản phẩm đã ngừng bán hoặc không đủ số lượng. Hãy giảm số lượng hoặc xóa khỏi giỏ.
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <QuantityField
             label={`Số lượng ${item.productName}`}
             value={item.quantity}
             disabled={disabled}
             onChange={onQuantityChange}
           />
-          <p className="font-semibold text-primary">{formatCurrency(item.lineTotal)}</p>
+          <p className="font-semibold text-primary sm:text-lg">{formatCurrency(item.lineTotal)}</p>
         </div>
         <Button
           size="sm"
@@ -69,7 +51,7 @@ function CartRow({ item, disabled, onQuantityChange, onRemove }) {
           aria-label={`Xóa ${item.productName} khỏi giỏ hàng`}
           disabled={disabled}
           onClick={onRemove}
-          className="justify-self-start"
+          className="-ml-4 justify-self-start"
         >
           Xóa
         </Button>
@@ -125,22 +107,16 @@ export default function CartView({ accountId }) {
     if (!items.length) {
       return (
         <EmptyState
+          icon="cart"
           title="Giỏ hàng trống"
           description="Hãy chọn những bó hoa bạn yêu thích."
-          action={
-            <Link
-              href="/products"
-              className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-            >
-              Xem sản phẩm
-            </Link>
-          }
+          action={<ButtonLink href="/products">Xem sản phẩm</ButtonLink>}
         />
       );
     }
     return (
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <ul aria-busy={busy || undefined} className="grid gap-4">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+        <ul aria-busy={busy || undefined} className="divide-y divide-border border-y border-border">
           {items.map((item) => (
             <CartRow
               key={item.id}
@@ -153,14 +129,17 @@ export default function CartView({ accountId }) {
         </ul>
         <section
           aria-labelledby="cart-summary-title"
-          className="rounded-panel border border-border bg-surface p-5 shadow-panel"
+          className="rounded-panel bg-blush p-6 lg:sticky lg:top-24"
         >
-          <h2 id="cart-summary-title" className="text-lg font-semibold text-foreground">
+          <h2
+            id="cart-summary-title"
+            className="font-display text-2xl font-semibold text-foreground"
+          >
             Tóm tắt giỏ hàng
           </h2>
           <dl
             aria-live="polite"
-            className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm text-muted"
+            className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 text-sm text-muted"
           >
             <dt>Số lượng</dt>
             <dd className="text-right text-foreground">{totalQuantity}</dd>
@@ -174,13 +153,9 @@ export default function CartView({ accountId }) {
               Tạm tính không gồm các sản phẩm chưa thể đặt mua.
             </p>
           )}
-          <Link
-            href="/checkout"
-            prefetch={false}
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
-          >
+          <ButtonLink href="/checkout" prefetch={false} size="lg" className="mt-6 w-full">
             Tiến hành đặt hàng
-          </Link>
+          </ButtonLink>
         </section>
       </div>
     );
@@ -188,13 +163,9 @@ export default function CartView({ accountId }) {
 
   return (
     <>
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        className="mb-8 font-display text-3xl font-semibold text-primary sm:text-4xl"
-      >
+      <PageTitle ref={titleRef} className="mb-8">
         Giỏ hàng
-      </h1>
+      </PageTitle>
       {renderCart()}
     </>
   );

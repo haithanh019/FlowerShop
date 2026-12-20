@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageTitle from "@/components/ui/page-title";
 import ProductFilters from "@/features/products/product-filters";
 import ProductGrid from "@/features/products/product-grid";
 import { buildProductsHref, parseProductParams } from "@/features/products/product-params";
@@ -26,13 +27,8 @@ export default async function ProductsPage({ searchParams }) {
       tabIndex={-1}
       className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
     >
-      <header className="mb-8 max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
-          FlowerShop · Cửa hàng
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-semibold text-primary sm:text-4xl">
-          {keyword ? "Kết quả tìm kiếm" : "Sản phẩm"}
-        </h1>
+      <header className="mb-8 max-w-3xl">
+        <PageTitle>{keyword ? "Kết quả tìm kiếm" : "Sản phẩm"}</PageTitle>
         <p className="mt-3 text-sm leading-relaxed text-muted wrap-break-word sm:text-base">
           {keyword ? `Từ khóa: ${keyword}` : "Khám phá các sản phẩm hoa của cửa hàng."}
         </p>

@@ -9,7 +9,7 @@ test("homepage renders with Vietnamese metadata", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" }),
   ).toBeVisible();
-  await expect(page.getByText("Cửa hàng hoa trực tuyến.")).toBeVisible();
+  await expect(page.getByText("Cửa hàng hoa trực tuyến", { exact: true })).toBeVisible();
 });
 
 test("unknown route displays not found and returns home", async ({ page }) => {

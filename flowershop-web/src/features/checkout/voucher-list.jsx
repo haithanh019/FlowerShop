@@ -10,7 +10,7 @@ export default function VoucherList({ accountId, disabled, onUse }) {
   const { data } = useVouchers(accountId);
   if (!data?.length) return null;
   return (
-    <details className="rounded-control border border-border p-3 text-sm">
+    <details className="rounded-control border border-dashed border-primary/40 p-4 text-sm">
       <summary className="cursor-pointer font-semibold text-primary">
         Mã giảm giá của bạn ({data.length})
       </summary>

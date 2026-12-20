@@ -123,6 +123,7 @@ export default function ImageManager({ accountId, productId }) {
           <Input
             {...field}
             type="file"
+            className="file:mr-3 file:rounded-full file:border-0 file:bg-blush file:px-4 file:py-1 file:text-sm file:font-semibold file:text-primary"
             accept={IMAGE_TYPES.join(",")}
             disabled={busy}
             onChange={(event) => void handleUpload(event)}

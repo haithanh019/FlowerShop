@@ -26,6 +26,7 @@ const category = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useProducts.mockReturnValue({ data: undefined });
 });
 
 describe("CategoryList", () => {
@@ -33,7 +34,7 @@ describe("CategoryList", () => {
     useCategories.mockReturnValue({ isPending: true, isError: false, isSuccess: false });
     const { container } = render(<CategoryList />);
     expect(screen.getByRole("status")).toHaveTextContent("Đang tải danh mục...");
-    expect(container.querySelectorAll('[data-testid="category-card-skeleton"]')).toHaveLength(6);
+    expect(container.querySelectorAll('[data-testid="category-card-skeleton"]')).toHaveLength(8);
   });
 
   it("renders real category fields and links to the slug route", () => {
@@ -47,7 +48,7 @@ describe("CategoryList", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Danh mục hoa" })).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "Hoa hồng" })).toBeVisible();
     expect(screen.getByText(category.description)).toBeVisible();
-    expect(screen.getByRole("link", { name: "Khám phá danh mục Hoa hồng" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Hoa hồng" })).toHaveAttribute(
       "href",
       "/categories/hoa-hong",
     );
@@ -62,7 +63,7 @@ describe("CategoryList", () => {
     });
     render(<CategoryList />);
     expect(screen.getByText("Chưa có danh mục")).toBeVisible();
-    expect(screen.queryByRole("link", { name: /Khám phá danh mục/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Hoa hồng" })).not.toBeInTheDocument();
   });
 
   it("shows only the trusted API error and retries on explicit action", () => {

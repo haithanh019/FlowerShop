@@ -4,6 +4,7 @@ import { useState } from "react";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
+import { CHOICE_CLASSES } from "@/components/ui/control-styles";
 import AddressDetails from "@/features/addresses/address-details";
 import AddressForm from "@/features/addresses/address-form";
 
@@ -26,10 +27,7 @@ export default function ShippingAddress({ accountId, query, selectedId, onSelect
         <fieldset disabled={disabled} className="grid min-w-0 gap-3">
           <legend className="sr-only">Chọn địa chỉ nhận hoa</legend>
           {query.data.map((address) => (
-            <label
-              key={address.id}
-              className="flex cursor-pointer gap-3 rounded-control border border-border p-4 has-checked:border-primary has-checked:bg-background"
-            >
+            <label key={address.id} className={CHOICE_CLASSES}>
               <input
                 type="radio"
                 name="shippingAddressId"

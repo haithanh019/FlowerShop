@@ -10,6 +10,7 @@ import FilterForm from "@/components/forms/filter-form";
 import FormField from "@/components/forms/form-field";
 import Badge from "@/components/ui/badge";
 import Input from "@/components/ui/input";
+import RowList from "@/components/ui/row-list";
 import Select from "@/components/ui/select";
 import { getEnumLabel } from "@/constants/enum-labels";
 import { VOUCHER_AVAILABILITY_STATUS } from "@/constants/enums";
@@ -34,10 +35,14 @@ export default function VoucherList({ accountId, page, ...filters }) {
   function renderVoucher(voucher) {
     const { id, code, isActive, usedCount, usageLimit } = voucher;
     return (
-      <li key={id} className="grid gap-2 rounded-panel border border-border bg-surface p-4">
+      <li key={id} className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold wrap-anywhere text-foreground">
-            <Link href={`${PATH}/${id}`} prefetch={false} className="underline">
+            <Link
+              href={`${PATH}/${id}`}
+              prefetch={false}
+              className="tracking-wide text-primary hover:underline"
+            >
               {code}
             </Link>
           </h2>
@@ -99,7 +104,7 @@ export default function VoucherList({ accountId, page, ...filters }) {
         {({ items, totalPages }) =>
           items.length ? (
             <>
-              <ul className="grid gap-4">{items.map(renderVoucher)}</ul>
+              <RowList>{items.map(renderVoucher)}</RowList>
               <Pager
                 label="Phân trang mã giảm giá"
                 page={page}

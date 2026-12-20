@@ -8,9 +8,11 @@ import FilterForm from "@/components/forms/filter-form";
 import FormField from "@/components/forms/form-field";
 import Badge from "@/components/ui/badge";
 import Input from "@/components/ui/input";
+import RowList from "@/components/ui/row-list";
 import Select from "@/components/ui/select";
 import { useAdminProducts } from "@/features/admin-products/use-admin-products";
 import { useAllCategories } from "@/features/categories/use-categories";
+import ProductPhoto from "@/features/products/product-photo";
 import { PRODUCT_PAGE_SIZE } from "@/features/products/product-service";
 import { formatCurrency } from "@/utils/currency";
 import { buildListHref } from "@/utils/list-href";
@@ -60,32 +62,37 @@ export default function AdminProductList({ accountId, page, ...filters }) {
         {({ items, totalCount }) =>
           items.length ? (
             <>
-              <ul className="grid gap-4">
+              <RowList>
                 {items.map((product) => (
                   <li
                     key={product.id}
-                    className="relative grid gap-2 rounded-panel border border-border bg-surface p-4 hover:border-primary"
+                    className="group relative flex items-center gap-4 hover:bg-background"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="min-w-0 font-semibold wrap-break-word text-foreground">
-                        <Link
-                          href={`${PATH}/${product.id}`}
-                          prefetch={false}
-                          className="after:absolute after:inset-0 hover:underline"
-                        >
-                          {product.name}
-                        </Link>
-                      </h2>
-                      <Badge variant={product.isActive ? "success" : "neutral"}>
-                        {product.isActive ? "Đang bán" : "Ngừng bán"}
-                      </Badge>
+                    <div className="w-14 shrink-0">
+                      <ProductPhoto productId={product.id} />
                     </div>
-                    <p className="text-sm text-muted">
-                      {formatCurrency(product.price)} · Tồn kho: {product.stockQuantity}
-                    </p>
+                    <div className="grid min-w-0 flex-1 gap-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="min-w-0 font-semibold wrap-break-word text-foreground">
+                          <Link
+                            href={`${PATH}/${product.id}`}
+                            prefetch={false}
+                            className="after:absolute after:inset-0 hover:underline"
+                          >
+                            {product.name}
+                          </Link>
+                        </h2>
+                        <Badge variant={product.isActive ? "success" : "neutral"}>
+                          {product.isActive ? "Đang bán" : "Ngừng bán"}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted">
+                        {formatCurrency(product.price)} · Tồn kho: {product.stockQuantity}
+                      </p>
+                    </div>
                   </li>
                 ))}
-              </ul>
+              </RowList>
               <Pager
                 label="Phân trang sản phẩm"
                 page={page}

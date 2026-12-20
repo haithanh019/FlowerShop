@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import FormError from "@/components/forms/form-error";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
+import { CHOICE_CLASSES } from "@/components/ui/control-styles";
 import Textarea from "@/components/ui/textarea";
 import { reviewSchema } from "@/features/reviews/review.schema";
 import { useSaveReview } from "@/features/reviews/use-my-reviews";
@@ -55,10 +56,7 @@ export default function ReviewForm({ accountId, item, review, onSaved, onCancel 
           className="flex flex-wrap gap-2"
         >
           {STARS.map((star) => (
-            <label
-              key={star}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-border px-3 text-sm has-checked:border-primary has-checked:bg-background"
-            >
+            <label key={star} className={`${CHOICE_CLASSES} items-center`}>
               <input
                 {...register("rating")}
                 type="radio"

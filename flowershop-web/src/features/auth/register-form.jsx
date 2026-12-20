@@ -110,7 +110,7 @@ export default function RegisterForm() {
             {errors.root.server.message}
           </p>
         )}
-        <Button type="submit" loading={busy} className="w-full">
+        <Button type="submit" size="lg" loading={busy} className="w-full">
           Đăng ký
         </Button>
       </fieldset>

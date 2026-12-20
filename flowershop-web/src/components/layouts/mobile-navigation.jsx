@@ -2,56 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Icon from "@/components/ui/icon";
 import { MOBILE_NAV_LINKS } from "@/constants/navigation";
 import { cn } from "@/utils/cn";
 import { isActivePath } from "@/utils/navigation";
 
-const icons = {
-  "/": (
-    <>
-      <path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7" />
-    </>
-  ),
-  "/products": (
-    <>
-      <path d="M12 8C5 1 1 11 8 12c-7 5 2 11 4 4 2 7 11 1 4-4 7-1 3-11-4-4Z" />
-      <circle cx="12" cy="12" r="2" />
-    </>
-  ),
-  "/categories": (
-    <>
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <rect x="14" y="14" width="7" height="7" rx="1" />
-    </>
-  ),
-  "/cart": (
-    <>
-      <path d="M3 4h2l2.5 12h11l3-9H6" />
-      <circle cx="9" cy="20" r="1" />
-      <circle cx="18" cy="20" r="1" />
-    </>
-  ),
-};
-
-function NavigationIcon({ href }) {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5 shrink-0"
-    >
-      {icons[href]}
-    </svg>
-  );
-}
+const ICONS = { "/": "home", "/products": "flower", "/categories": "grid", "/cart": "cart" };
 
 export default function MobileNavigation() {
   const pathname = usePathname();
@@ -74,7 +30,7 @@ export default function MobileNavigation() {
                   : "font-medium text-muted hover:bg-background hover:text-primary",
               )}
             >
-              <NavigationIcon href={href} />
+              <Icon name={ICONS[href]} />
               <span>{label}</span>
             </Link>
           </li>

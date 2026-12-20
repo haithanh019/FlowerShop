@@ -16,17 +16,18 @@ export default function PasswordField({
   return (
     <FormField label={label} required error={error} description={description}>
       {(field) => (
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="relative min-w-0">
           <Input
             {...registration}
             {...field}
             type={visible ? "text" : "password"}
             autoComplete={autoComplete}
-            className="min-w-0 flex-1 basis-36"
+            className="pr-20!"
           />
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
+            className="absolute inset-y-0.5 right-0.5"
             aria-label={`${visible ? "Ẩn" : "Hiện"} ${label.toLowerCase()}`}
             onClick={() => setVisible((value) => !value)}
           >

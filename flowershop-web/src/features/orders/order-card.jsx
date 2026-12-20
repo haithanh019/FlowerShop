@@ -5,7 +5,7 @@ import { formatDateTime } from "@/utils/date-time";
 
 export default function OrderCard({ order, href, children }) {
   return (
-    <li className="relative grid gap-2 rounded-panel border border-border bg-surface p-4 hover:border-primary">
+    <li className="relative grid gap-2 hover:bg-background">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">
           <Link

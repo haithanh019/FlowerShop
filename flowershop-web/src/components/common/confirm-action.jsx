@@ -42,7 +42,7 @@ export default function ConfirmAction({
   return (
     <>
       <Button
-        variant={variant}
+        variant={variant === "danger" ? "danger-quiet" : variant}
         size={size}
         aria-label={ariaLabel}
         disabled={disabled || busy}

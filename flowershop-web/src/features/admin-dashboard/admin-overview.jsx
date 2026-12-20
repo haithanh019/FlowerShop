@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import QueryState from "@/components/common/query-state";
+import Badge from "@/components/ui/badge";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
 import { useOrderCount } from "@/features/admin-orders/use-admin-orders";
 import { LOW_STOCK } from "@/features/admin-products/admin-product-service";
 import { useLowStock } from "@/features/admin-products/use-admin-products";
+import { cn } from "@/utils/cn";
 import { buildListHref } from "@/utils/list-href";
 
 // Orders that wait for the shop, in the order of the work: [filter, address of the list, label].
@@ -26,7 +28,7 @@ const OPEN_ORDERS = [
 function OrderTile({ accountId, filter, search, label }) {
   const { data, isPending } = useOrderCount(accountId, filter);
   return (
-    <li className="relative rounded-panel border border-border bg-surface p-4 hover:border-primary">
+    <li className="relative rounded-panel border border-border bg-surface p-5 transition-colors hover:border-primary">
       <Link
         href={buildListHref("/admin/orders", search)}
         prefetch={false}
@@ -34,7 +36,10 @@ function OrderTile({ accountId, filter, search, label }) {
       >
         {label}
       </Link>
-      <p aria-busy={isPending} className="mt-1 text-3xl font-semibold text-primary">
+      <p
+        aria-busy={isPending}
+        className={cn("mt-2 text-4xl font-semibold", data ? "text-primary" : "text-muted")}
+      >
         {data ?? (isPending ? "…" : "–")}
       </p>
     </li>
@@ -79,7 +84,9 @@ export default function AdminOverview({ accountId }) {
                       >
                         {name}
                       </Link>
-                      <span className="shrink-0 text-muted">Còn {stockQuantity}</span>
+                      <Badge variant={stockQuantity ? "warning" : "danger"}>
+                        Còn {stockQuantity}
+                      </Badge>
                     </li>
                   ))}
                 </ul>

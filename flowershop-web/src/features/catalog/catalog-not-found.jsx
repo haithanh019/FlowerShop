@@ -1,19 +1,12 @@
-import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
+import ButtonLink from "@/components/ui/button-link";
 
 function CatalogNotFound({ title, description, href, label }) {
   return (
     <EmptyState
       title={title}
       description={description}
-      action={
-        <Link
-          href={href}
-          className="inline-flex min-h-11 items-center rounded-control px-4 font-semibold text-primary underline underline-offset-4"
-        >
-          {label}
-        </Link>
-      }
+      action={<ButtonLink href={href}>{label}</ButtonLink>}
     />
   );
 }

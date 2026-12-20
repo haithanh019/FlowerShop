@@ -122,6 +122,7 @@ export default function AddressBook({ accountId }) {
     if (!query.data.length) {
       return editing === "new" ? null : (
         <EmptyState
+          icon="truck"
           title="Chưa có địa chỉ"
           description="Thêm địa chỉ nhận hoa để đặt hàng nhanh hơn."
         />
@@ -145,7 +146,7 @@ export default function AddressBook({ accountId }) {
           id="addresses-title"
           ref={titleRef}
           tabIndex={-1}
-          className="text-lg font-semibold text-foreground"
+          className="font-display text-2xl font-semibold text-foreground"
         >
           Địa chỉ nhận hoa
         </h2>

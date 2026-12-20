@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import ProductCardSkeleton from "@/components/common/product-card-skeleton";
+import Pager from "@/components/common/pager";
+import ButtonLink from "@/components/ui/button-link";
 import ProductCard from "@/features/products/product-card";
 import { buildProductsHref } from "@/features/products/product-params";
 import { PRODUCT_MAX_PAGE, PRODUCT_PAGE_SIZE } from "@/features/products/product-service";
@@ -11,10 +12,8 @@ import { useProducts } from "@/features/products/use-products";
 import { getPagination } from "@/utils/pagination";
 
 const SKELETON_COUNT = 8;
-const GRID_CLASSES = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4";
-const PAGE_LINK_CLASSES =
-  "inline-flex min-h-11 items-center rounded-control border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-background";
-
+const GRID_CLASSES =
+  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4";
 // criteria mirrors the URL of basePath; categoryId is a fixed scope that is not part of the query string.
 export default function ProductGrid({ basePath, criteria = {}, categoryId, headingLevel }) {
   const query = useProducts(categoryId ? { ...criteria, categoryId } : criteria);
@@ -51,9 +50,9 @@ export default function ProductGrid({ basePath, criteria = {}, categoryId, headi
         title="Trang này không có sản phẩm"
         description="Danh sách sản phẩm có thể đã thay đổi."
         action={
-          <Link href={pageHref(1)} className={PAGE_LINK_CLASSES}>
+          <ButtonLink href={pageHref(1)} variant="secondary">
             Về trang đầu
-          </Link>
+          </ButtonLink>
         }
       />
     );
@@ -73,7 +72,7 @@ export default function ProductGrid({ basePath, criteria = {}, categoryId, headi
   }
 
   const first = (page - 1) * PRODUCT_PAGE_SIZE + 1;
-  const { totalPages, hasPrevious, hasNext } = getPagination({
+  const { totalPages } = getPagination({
     page,
     pageSize: PRODUCT_PAGE_SIZE,
     totalCount,
@@ -91,26 +90,12 @@ export default function ProductGrid({ basePath, criteria = {}, categoryId, headi
           </li>
         ))}
       </ul>
-      {totalPages > 1 && (
-        <nav
-          aria-label="Phân trang sản phẩm"
-          className="mt-8 flex flex-wrap items-center justify-center gap-3"
-        >
-          {hasPrevious && (
-            <Link href={pageHref(page - 1)} className={PAGE_LINK_CLASSES}>
-              Trang trước
-            </Link>
-          )}
-          <span className="text-sm text-muted">
-            Trang {page} / {totalPages}
-          </span>
-          {hasNext && page < PRODUCT_MAX_PAGE && (
-            <Link href={pageHref(page + 1)} className={PAGE_LINK_CLASSES}>
-              Trang tiếp theo
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pager
+        label="Phân trang sản phẩm"
+        page={page}
+        totalPages={Math.min(totalPages, PRODUCT_MAX_PAGE)}
+        hrefFor={pageHref}
+      />
     </>
   );
 }

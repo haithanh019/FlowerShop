@@ -30,7 +30,7 @@ test("renders Backend category DTO fields and opens the category slug page", asy
   await expect(page.getByRole("heading", { level: 1, name: "Danh mục hoa" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Hoa hồng" })).toBeVisible();
   await expect(page.getByText("Mô tả cho Hoa hồng.")).toBeVisible();
-  await page.getByRole("link", { name: "Khám phá danh mục Hoa hồng" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Hoa hồng" }).click();
   await expect(page).toHaveURL("/categories/hoa-hong");
 });
 
@@ -63,7 +63,7 @@ test("shows a meaningful empty state when the backend returns no categories", as
   );
   await page.goto("/categories");
   await expect(page.getByText("Chưa có danh mục")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Khám phá danh mục/ })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("article").getByRole("link")).toHaveCount(0);
 });
 
 test("keeps backend errors safe and retries only after an explicit action", async ({ page }) => {
@@ -158,7 +158,7 @@ test("category cards and detail remain usable at a narrow mobile viewport", asyn
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true);
-  await page.getByRole("link", { name: /Khám phá danh mục/ }).click();
+  await page.getByRole("main").getByRole("article").getByRole("link").click();
   await expect(page).toHaveURL("/categories/hoa-ky-niem");
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

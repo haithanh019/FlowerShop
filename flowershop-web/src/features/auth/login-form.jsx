@@ -122,7 +122,7 @@ export default function LoginForm({ returnTo = null }) {
             {errors.root.server.message}
           </p>
         )}
-        <Button type="submit" loading={busy} className="w-full">
+        <Button type="submit" size="lg" loading={busy} className="w-full">
           Đăng nhập
         </Button>
       </fieldset>

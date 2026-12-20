@@ -1,34 +1,23 @@
+import Icon from "@/components/ui/icon";
 import { cn } from "@/utils/cn";
 
 export default function EmptyState({
   title = "Chưa có dữ liệu",
   description = "Không có nội dung để hiển thị.",
+  icon = "flower",
   action,
   className,
 }) {
   return (
     <div
-      className={cn(
-        "grid min-w-0 justify-items-center gap-3 rounded-panel border border-border bg-surface p-6 text-center",
-        className,
-      )}
+      className={cn("grid min-w-0 justify-items-center gap-3 px-4 py-10 text-center", className)}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-10 text-muted"
-      >
-        <path d="M4 7h16l2 10H2L4 7Z" />
-        <path d="M2 17h6l2 2h4l2-2h6M8 4h8" />
-      </svg>
-      <p className="font-semibold text-foreground wrap-break-word">{title}</p>
+      <span className="mb-2 grid size-20 place-items-center rounded-full bg-blush text-primary">
+        <Icon name={icon} className="size-9" />
+      </span>
+      <p className="font-display text-2xl font-semibold text-foreground wrap-break-word">{title}</p>
       {description && <p className="max-w-sm text-sm text-muted wrap-break-word">{description}</p>}
-      {action}
+      {action && <div className="mt-2">{action}</div>}
     </div>
   );
 }

@@ -6,6 +6,9 @@ import EmptyState from "@/components/common/empty-state";
 import Pager from "@/components/common/pager";
 import QueryState from "@/components/common/query-state";
 import Button from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
+import PageTitle from "@/components/ui/page-title";
+import RowList from "@/components/ui/row-list";
 import { useMarkRead, useNotifications } from "@/features/notifications/use-notifications";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
@@ -35,6 +38,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
     if (!items.length) {
       return (
         <EmptyState
+          icon="bell"
           title={unreadOnly ? "Không có thông báo chưa đọc" : "Chưa có thông báo"}
           description={null}
           action={
@@ -53,50 +57,55 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
     }
     return (
       <>
-        <ul className="grid gap-3">
+        <RowList>
           {items.map((item) => (
-            <li
-              key={item.id}
-              className={cn(
-                "rounded-panel border bg-surface p-4",
-                item.isRead ? "border-border" : "border-primary",
-              )}
-            >
-              <h2 className="font-semibold wrap-break-word text-foreground">
-                {!item.isRead && <span className="sr-only">Chưa đọc: </span>}
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="hover:underline"
-                    onClick={() => {
-                      if (!item.isRead) markRead.mutate(item.id);
-                    }}
-                  >
-                    {item.title}
-                  </Link>
-                ) : (
-                  item.title
+            <li key={item.id} className={cn("flex gap-4", !item.isRead && "bg-blush/50")}>
+              <span
+                className={cn(
+                  "grid size-10 shrink-0 place-items-center rounded-full",
+                  item.isRead ? "bg-background text-muted" : "bg-primary text-on-primary",
                 )}
-              </h2>
-              <p className="mt-1 text-sm wrap-anywhere text-muted">{item.content}</p>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-                <time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
-                {!item.isRead && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Đánh dấu đã đọc: ${item.title}`}
-                    disabled={markRead.isPending}
-                    onClick={() => void handleRead(item.id)}
-                  >
-                    Đánh dấu đã đọc
-                  </Button>
-                )}
+              >
+                <Icon name="bell" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-semibold wrap-break-word text-foreground">
+                  {!item.isRead && <span className="sr-only">Chưa đọc: </span>}
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      className="hover:underline"
+                      onClick={() => {
+                        if (!item.isRead) markRead.mutate(item.id);
+                      }}
+                    >
+                      {item.title}
+                    </Link>
+                  ) : (
+                    item.title
+                  )}
+                </h2>
+                <p className="mt-1 text-sm wrap-anywhere text-muted">{item.content}</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+                  <time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
+                  {!item.isRead && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="max-sm:-ml-4 sm:-mr-4"
+                      aria-label={`Đánh dấu đã đọc: ${item.title}`}
+                      disabled={markRead.isPending}
+                      onClick={() => void handleRead(item.id)}
+                    >
+                      Đánh dấu đã đọc
+                    </Button>
+                  )}
+                </div>
               </div>
             </li>
           ))}
-        </ul>
+        </RowList>
         <Pager
           label="Phân trang thông báo"
           page={page}
@@ -109,13 +118,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
 
   return (
     <>
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        className="font-display text-3xl font-semibold text-primary sm:text-4xl"
-      >
-        Thông báo
-      </h1>
+      <PageTitle ref={titleRef}>Thông báo</PageTitle>
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Lọc thông báo" className="flex gap-4 text-sm font-semibold">
           {[

@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
 import ConfirmAction from "@/components/common/confirm-action";
 import QueryState from "@/components/common/query-state";
+import ButtonLink from "@/components/ui/button-link";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
 import OrderContent from "@/features/orders/order-content";
 import { canCancelOrder, isAwaitingPayment } from "@/features/orders/order-service";
@@ -32,13 +32,9 @@ export default function OrderDetail({ accountId, orderId }) {
           }
         >
           {order.status === ORDER_STATUS.Delivered && (
-            <Link
-              href="/reviews"
-              prefetch={false}
-              className="inline-flex min-h-11 items-center justify-self-start rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-            >
+            <ButtonLink href="/reviews" prefetch={false} className="justify-self-start">
               Đánh giá sản phẩm
-            </Link>
+            </ButtonLink>
           )}
           {canCancelOrder(order) && (
             <div className="grid justify-items-start gap-2">

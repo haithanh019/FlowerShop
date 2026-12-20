@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import ConfirmAction from "@/components/common/confirm-action";
 import QueryState from "@/components/common/query-state";
+import Icon from "@/components/ui/icon";
 import { PAYMENT_STATUS } from "@/constants/enums";
 import {
   canAdminCancel,
@@ -98,8 +99,9 @@ export default function AdminOrderDetail({ accountId, orderId }) {
       <Link
         href="/admin/orders"
         prefetch={false}
-        className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+        className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
       >
+        <Icon name="chevron" className="size-4 rotate-180" />
         Tất cả đơn hàng
       </Link>
       <QueryState query={query} label="Đang tải đơn hàng...">

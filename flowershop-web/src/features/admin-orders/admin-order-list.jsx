@@ -8,6 +8,7 @@ import FormField from "@/components/forms/form-field";
 import Input from "@/components/ui/input";
 import Select from "@/components/ui/select";
 import { useAdminOrders } from "@/features/admin-orders/use-admin-orders";
+import RowList from "@/components/ui/row-list";
 import OrderCard from "@/features/orders/order-card";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/features/orders/order-labels";
 import { buildListHref } from "@/utils/list-href";
@@ -52,7 +53,7 @@ export default function AdminOrderList({ accountId, status, payment, code, page 
         {({ items, totalPages }) =>
           items.length ? (
             <>
-              <ul className="grid gap-4">
+              <RowList>
                 {items.map((order) => (
                   <OrderCard key={order.id} order={order} href={`${PATH}/${order.id}`}>
                     <p className="text-sm wrap-anywhere text-muted">
@@ -60,7 +61,7 @@ export default function AdminOrderList({ accountId, status, payment, code, page 
                     </p>
                   </OrderCard>
                 ))}
-              </ul>
+              </RowList>
               <Pager
                 label="Phân trang đơn hàng"
                 page={page}

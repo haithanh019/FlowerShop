@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import ButtonLink from "@/components/ui/button-link";
+import Icon from "@/components/ui/icon";
+import PageTitle from "@/components/ui/page-title";
 import { PAYMENT_METHOD } from "@/constants/enums";
 import PriceSummary from "@/features/checkout/price-summary";
 import OrderItems from "@/features/orders/order-items";
@@ -15,48 +17,42 @@ export default function OrderSuccess({ accountId, order }) {
   }, []);
 
   return (
-    <section
-      aria-labelledby="order-success-title"
-      className="mx-auto grid max-w-2xl gap-5 rounded-panel border border-border bg-surface p-6 shadow-panel"
-    >
-      <h1
-        id="order-success-title"
-        ref={titleRef}
-        tabIndex={-1}
-        className="font-display text-3xl font-semibold text-primary"
-      >
-        {isOnline ? "Đơn hàng đang chờ thanh toán" : "Đặt hàng thành công"}
-      </h1>
-      <p className="wrap-anywhere text-foreground">
-        Mã đơn hàng: <strong>{order.orderCode}</strong>
-      </p>
-      <OrderItems items={order.items} />
-      <PriceSummary price={order} />
-      {isOnline ? (
-        <>
-          <p className="text-sm text-muted">
-            Cửa hàng chuẩn bị hoa sau khi nhận được tiền. Bạn cũng có thể thanh toán sau trong trang
-            đơn hàng, khi đơn còn hạn.
-          </p>
-          <PayButton accountId={accountId} orderId={order.orderId} />
-        </>
-      ) : (
-        <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hoa.</p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={`/orders/${order.orderId}`}
-          prefetch={false}
-          className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-        >
-          Xem đơn hàng
-        </Link>
-        <Link
-          href="/products"
-          className="inline-flex min-h-11 items-center rounded-control border border-primary bg-surface px-4 text-sm font-semibold text-primary hover:bg-background"
-        >
-          Tiếp tục mua hoa
-        </Link>
+    <section aria-labelledby="order-success-title" className="mx-auto grid max-w-2xl gap-6">
+      <div className="grid justify-items-center gap-4 text-center">
+        <span className="grid size-20 place-items-center rounded-full bg-success-soft text-success">
+          <Icon name={isOnline ? "card" : "check"} className="size-10" />
+        </span>
+        <PageTitle id="order-success-title" ref={titleRef}>
+          {isOnline ? "Đơn hàng đang chờ thanh toán" : "Đặt hàng thành công"}
+        </PageTitle>
+        <p className="wrap-anywhere text-foreground">
+          Mã đơn hàng: <strong>{order.orderCode}</strong>
+        </p>
+      </div>
+      <div className="grid gap-5 rounded-panel border border-border bg-surface p-5 sm:p-7">
+        <OrderItems items={order.items} />
+        <PriceSummary price={order} />
+      </div>
+      <div className="grid justify-items-center gap-5 text-center">
+        {isOnline ? (
+          <>
+            <p className="text-sm text-muted">
+              Cửa hàng chuẩn bị hoa sau khi nhận được tiền. Bạn cũng có thể thanh toán sau trong
+              trang đơn hàng, khi đơn còn hạn.
+            </p>
+            <PayButton accountId={accountId} orderId={order.orderId} />
+          </>
+        ) : (
+          <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hoa.</p>
+        )}
+        <div className="flex flex-wrap justify-center gap-3">
+          <ButtonLink href={`/orders/${order.orderId}`} prefetch={false}>
+            Xem đơn hàng
+          </ButtonLink>
+          <ButtonLink href="/products" variant="secondary">
+            Tiếp tục mua hoa
+          </ButtonLink>
+        </div>
       </div>
     </section>
   );

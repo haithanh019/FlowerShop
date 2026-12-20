@@ -3,7 +3,7 @@ import { CONTROL_CLASSES } from "./control-styles";
 
 export default function Select({ children, className, ...props }) {
   return (
-    <select {...props} className={cn(CONTROL_CLASSES, "min-h-11", className)}>
+    <select {...props} className={cn(CONTROL_CLASSES, "select-arrow min-h-11", className)}>
       {children}
     </select>
   );

@@ -1,4 +1,5 @@
-import AdminPage, { AdminLinkButton } from "@/components/layouts/admin-page";
+import AdminPage from "@/components/layouts/admin-page";
+import ButtonLink from "@/components/ui/button-link";
 import { DISCOUNT_TYPE, VOUCHER_AVAILABILITY_STATUS } from "@/constants/enums";
 import VoucherList from "@/features/admin-vouchers/voucher-list";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
@@ -13,7 +14,11 @@ export default async function AdminVouchersPage({ searchParams }) {
   return (
     <AdminPage
       title="Quản lý voucher"
-      action={<AdminLinkButton href="/admin/vouchers/new">Tạo mã giảm giá</AdminLinkButton>}
+      action={
+        <ButtonLink prefetch={false} href="/admin/vouchers/new">
+          Tạo mã giảm giá
+        </ButtonLink>
+      }
     >
       <VoucherList
         accountId={accountId}

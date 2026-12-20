@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import OrderDetail from "@/features/orders/order-detail";
 import OrderList from "@/features/orders/order-list";
@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 function show(ui) {
-  render(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>);
+  return render(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>);
 }
 const cancelCalls = () => fetch.mock.calls.filter(([path]) => path.includes("orders.cancel"));
 async function confirmCancel() {
@@ -130,6 +130,19 @@ it("cancels a pending order once and shows the new status", async () => {
   expect(cancelCalls()).toHaveLength(1);
   expect(screen.queryByRole("button", { name: "Hủy đơn hàng" })).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+});
+
+it("marks the current step of an order and drops the steps once it is cancelled", async () => {
+  responses["orders.detail"] = () => Response.json({ ...detail, status: 2 });
+  const { unmount } = show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  const steps = within(await screen.findByRole("list", { name: "Tiến trình đơn hàng" }));
+  expect(steps.getAllByRole("listitem")).toHaveLength(5);
+  expect(steps.getByText("Chuẩn bị")).toHaveAttribute("aria-current", "step");
+  unmount();
+  responses["orders.detail"] = () => Response.json({ ...detail, status: 5 });
+  show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText("Đã hủy")).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Tiến trình đơn hàng" })).not.toBeInTheDocument();
 });
 
 it("asks the Backend about the money and shows the order as paid", async () => {

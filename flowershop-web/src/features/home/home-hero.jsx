@@ -1,9 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { SITE } from "@/constants/site";
-
-const linkClasses =
-  "inline-flex min-h-12 items-center justify-center rounded-full px-7 py-3 text-center text-sm font-semibold transition-colors duration-(--motion-duration-fast)";
+import ButtonLink from "@/components/ui/button-link";
 
 export default function HomeHero() {
   return (
@@ -21,7 +17,7 @@ export default function HomeHero() {
       <div className="relative mx-auto flex max-w-content flex-col justify-center px-4 py-10 sm:px-6 lg:min-h-[38rem] lg:py-20">
         <div className="max-w-xl">
           <p className="text-sm font-medium tracking-widest text-primary uppercase">
-            {SITE.description}
+            Cửa hàng hoa trực tuyến
           </p>
           <h1
             id="home-title"
@@ -33,18 +29,17 @@ export default function HomeHero() {
             Những bó hoa dành cho người bạn trân quý, dịp đặc biệt và cả những ngày bình thường.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/products"
-              className={`${linkClasses} bg-primary text-on-primary hover:bg-primary-hover`}
-            >
+            <ButtonLink href="/products" size="lg" className="max-sm:px-5! max-sm:text-sm!">
               Chọn hoa ngay
-            </Link>
-            <Link
+            </ButtonLink>
+            <ButtonLink
               href="/categories"
-              className={`${linkClasses} border border-primary/40 bg-surface/70 text-primary hover:bg-surface`}
+              size="lg"
+              className="max-sm:px-5! max-sm:text-sm!"
+              variant="secondary"
             >
               Xem danh mục
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </div>

@@ -9,7 +9,9 @@ import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
+import ButtonLink from "@/components/ui/button-link";
 import Input from "@/components/ui/input";
+import PageTitle from "@/components/ui/page-title";
 import Textarea from "@/components/ui/textarea";
 import { PAYMENT_METHOD } from "@/constants/enums";
 import { useAddresses } from "@/features/addresses/use-addresses";
@@ -22,18 +24,28 @@ import PriceSummary from "@/features/checkout/price-summary";
 import ShippingAddress from "@/features/checkout/shipping-address";
 import { usePlaceOrder, usePreviewVoucher, useQuote } from "@/features/checkout/use-checkout";
 import VoucherList from "@/features/checkout/voucher-list";
+import ProductThumbnail from "@/features/products/product-thumbnail";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { formatCurrency } from "@/utils/currency";
 
 const FORM_ID = "checkout-form";
-const LINK_CLASSES =
-  "inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover";
-const PANEL_CLASSES = "rounded-panel border border-border bg-surface p-5";
+const PANEL_CLASSES = "rounded-panel border border-border bg-surface p-5 sm:p-7";
 
-function Panel({ id, title, children }) {
+function Panel({ id, title, step, className = PANEL_CLASSES, children }) {
   return (
-    <section aria-labelledby={id} className={PANEL_CLASSES}>
-      <h2 id={id} className="mb-4 text-lg font-semibold text-foreground">
+    <section aria-labelledby={id} className={className}>
+      <h2
+        id={id}
+        className="mb-5 flex items-center gap-3 font-display text-2xl font-semibold text-foreground"
+      >
+        {step && (
+          <span
+            aria-hidden="true"
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-primary font-sans text-sm text-on-primary"
+          >
+            {step}
+          </span>
+        )}
         {title}
       </h2>
       {children}
@@ -122,9 +134,9 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-10">
       <div className="grid min-w-0 gap-6">
-        <Panel id="checkout-address" title="Địa chỉ nhận hoa">
+        <Panel id="checkout-address" step={1} title="Địa chỉ nhận hoa">
           <ShippingAddress
             accountId={accountId}
             query={addresses}
@@ -139,7 +151,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           onSubmit={(event) => handleSubmit(submit)(event)}
           className="grid min-w-0 gap-6"
         >
-          <Panel id="checkout-voucher" title="Mã giảm giá">
+          <Panel id="checkout-voucher" step={2} title="Mã giảm giá">
             <div className="grid gap-4">
               <FormField
                 label="Nhập mã"
@@ -198,7 +210,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
               />
             </div>
           </Panel>
-          <Panel id="checkout-payment" title="Thanh toán và ghi chú">
+          <Panel id="checkout-payment" step={3} title="Thanh toán và ghi chú">
             <PaymentMethods
               methods={methods}
               selected={paymentMethod}
@@ -215,14 +227,21 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           </Panel>
         </form>
       </div>
-      <Panel id="checkout-summary" title="Đơn hàng của bạn">
-        <ul className="mb-4 grid gap-2 border-b border-border pb-4 text-sm">
+      <Panel
+        id="checkout-summary"
+        title="Đơn hàng của bạn"
+        className="rounded-panel bg-blush p-5 sm:p-7 lg:sticky lg:top-24"
+      >
+        <ul className="mb-5 grid gap-4 border-b border-primary/15 pb-5 text-sm">
           {cart.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-4">
-              <span className="min-w-0 wrap-break-word">
+            <li key={item.id} className="flex items-center gap-4">
+              <div className="w-14 shrink-0">
+                <ProductThumbnail url={item.imageUrl} />
+              </div>
+              <span className="min-w-0 flex-1 wrap-break-word">
                 {item.productName} × {item.quantity}
               </span>
-              <span className="shrink-0">{formatCurrency(item.lineTotal)}</span>
+              <span className="shrink-0 font-medium">{formatCurrency(item.lineTotal)}</span>
             </li>
           ))}
         </ul>
@@ -337,13 +356,10 @@ export default function CheckoutView({ accountId }) {
     if (!query.data.items.length && !busy) {
       return (
         <EmptyState
+          icon="cart"
           title="Giỏ hàng trống"
           description="Hãy thêm hoa vào giỏ trước khi đặt hàng."
-          action={
-            <Link href="/products" className={LINK_CLASSES}>
-              Xem sản phẩm
-            </Link>
-          }
+          action={<ButtonLink href="/products">Xem sản phẩm</ButtonLink>}
         />
       );
     }
@@ -361,9 +377,7 @@ export default function CheckoutView({ accountId }) {
   if (order) return <OrderSuccess accountId={accountId} order={order} />;
   return (
     <>
-      <h1 className="mb-8 font-display text-3xl font-semibold text-primary sm:text-4xl">
-        Thanh toán
-      </h1>
+      <PageTitle className="mb-8">Thanh toán</PageTitle>
       {renderContent()}
     </>
   );

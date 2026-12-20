@@ -11,6 +11,7 @@ import FilterForm from "@/components/forms/filter-form";
 import FormField from "@/components/forms/form-field";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
+import RowList from "@/components/ui/row-list";
 import Select from "@/components/ui/select";
 import { getEnumLabel } from "@/constants/enum-labels";
 import { REVIEW_STATUS } from "@/constants/enums";
@@ -100,12 +101,9 @@ export default function AdminReviewList({ accountId, page, ...filters }) {
         {({ items, totalPages }) =>
           items.length ? (
             <>
-              <ul className="grid gap-4">
+              <RowList>
                 {items.map((review) => (
-                  <li
-                    key={review.id}
-                    className="grid gap-2 rounded-panel border border-border bg-surface p-4"
-                  >
+                  <li key={review.id} className="grid gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="min-w-0 font-semibold wrap-break-word text-foreground">
                         {review.productName}
@@ -136,7 +134,7 @@ export default function AdminReviewList({ accountId, page, ...filters }) {
                     <div>{renderActions(review)}</div>
                   </li>
                 ))}
-              </ul>
+              </RowList>
               <Pager
                 label="Phân trang đánh giá"
                 page={page}

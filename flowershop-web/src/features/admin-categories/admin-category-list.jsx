@@ -7,6 +7,7 @@ import EmptyState from "@/components/common/empty-state";
 import Pager from "@/components/common/pager";
 import QueryState from "@/components/common/query-state";
 import Button from "@/components/ui/button";
+import RowList from "@/components/ui/row-list";
 import CategoryForm from "@/features/admin-categories/category-form";
 import {
   useRemoveCategory,
@@ -36,7 +37,7 @@ export default function AdminCategoryList({ accountId, page }) {
   function renderCategory(category) {
     const { id, name, slug, description } = category;
     return (
-      <li key={id} className="rounded-panel border border-border bg-surface p-4">
+      <li key={id}>
         {editing === id ? (
           <CategoryForm
             category={category}
@@ -89,7 +90,7 @@ export default function AdminCategoryList({ accountId, page }) {
     <>
       <div className="mb-6">
         {editing === "new" ? (
-          <div className="rounded-panel border border-border bg-surface p-4">
+          <div className="rounded-panel border border-border bg-surface p-5 sm:p-6">
             <CategoryForm
               onSubmit={(values) => handleSave(undefined, values)}
               onCancel={() => setEditing(null)}
@@ -105,7 +106,7 @@ export default function AdminCategoryList({ accountId, page }) {
         {({ items, totalCount }) =>
           items.length ? (
             <>
-              <ul className="grid gap-4">{items.map(renderCategory)}</ul>
+              <RowList>{items.map(renderCategory)}</RowList>
               <Pager
                 label="Phân trang danh mục"
                 page={page}

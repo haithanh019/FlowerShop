@@ -33,7 +33,7 @@ describe("HomePage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" }),
     ).toBeVisible();
-    expect(screen.getByText("Cửa hàng hoa trực tuyến.")).toBeVisible();
+    expect(screen.getByText("Cửa hàng hoa trực tuyến", { exact: true })).toBeVisible();
   });
 });
 

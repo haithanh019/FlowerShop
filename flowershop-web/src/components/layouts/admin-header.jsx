@@ -1,32 +1,35 @@
 import Link from "next/link";
+import ButtonLink from "@/components/ui/button-link";
+import Icon from "@/components/ui/icon";
 import LogoutButton from "@/features/auth/logout-button";
 import { SITE } from "@/constants/site";
 
 export default function AdminHeader() {
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="z-20 border-b border-border bg-surface/95 backdrop-blur lg:sticky lg:top-0">
       <a
         href="#admin-main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-control focus:bg-surface focus:p-3 focus:text-primary"
       >
         Đến nội dung quản trị
       </a>
-      <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           href="/admin"
           prefetch={false}
-          className="inline-flex min-h-11 items-center gap-2 font-display text-xl font-semibold text-primary"
+          className="inline-flex min-h-11 items-center gap-2 font-display text-xl sm:text-2xl font-semibold text-primary"
         >
-          {SITE.name} <span className="font-sans text-xs font-medium text-muted">Admin</span>
+          <Icon name="flower" />
+          {SITE.name}{" "}
+          <span className="rounded-full bg-blush px-3 py-1 max-sm:hidden font-sans text-xs font-semibold">
+            Admin
+          </span>
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-primary hover:bg-background"
-          >
+        <div className="flex flex-wrap items-center sm:gap-2">
+          <ButtonLink href="/" variant="ghost" className="max-sm:px-2!">
             Về cửa hàng
-          </Link>
-          <LogoutButton />
+          </ButtonLink>
+          <LogoutButton className="max-sm:px-2!" />
         </div>
       </div>
     </header>

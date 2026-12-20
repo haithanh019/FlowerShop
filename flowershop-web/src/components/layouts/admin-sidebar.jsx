@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Icon from "@/components/ui/icon";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
 import { isActiveAdminPath } from "@/utils/admin-navigation";
 import { cn } from "@/utils/cn";
@@ -10,7 +11,7 @@ function AdminNavigation({ label, pathname, onNavigate }) {
   return (
     <nav aria-label={label}>
       <ul className="grid gap-1">
-        {ADMIN_LINKS.map(({ href, label }) => (
+        {ADMIN_LINKS.map(({ href, label, icon }) => (
           <li key={href}>
             <Link
               href={href}
@@ -18,12 +19,13 @@ function AdminNavigation({ label, pathname, onNavigate }) {
               aria-current={pathname === href ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
-                "flex min-h-11 items-center rounded-control px-3 py-2 text-sm wrap-break-word",
+                "flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm wrap-break-word",
                 isActiveAdminPath(pathname, href)
                   ? "bg-primary font-semibold text-on-primary"
-                  : "font-medium text-muted hover:bg-background hover:text-primary",
+                  : "font-medium text-muted hover:bg-blush hover:text-primary",
               )}
             >
+              <Icon name={icon} />
               {label}
             </Link>
           </li>
@@ -52,20 +54,20 @@ export default function AdminSidebar() {
 
   return (
     <>
-      <aside className="hidden rounded-panel border border-border bg-surface p-4 lg:block">
-        <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted">
+      <aside className="sticky top-24 hidden lg:block">
+        <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-wide text-muted">
           Quản lý cửa hàng
         </p>
         <AdminNavigation label="Điều hướng quản trị" pathname={pathname} />
       </aside>
       <details
-        className="rounded-panel border border-border bg-surface p-3 lg:hidden"
+        className="rounded-panel border border-border bg-surface p-1 lg:hidden"
         onKeyDown={closeOnEscape}
       >
         <summary className="min-h-11 cursor-pointer rounded-control px-3 py-3 text-sm font-semibold text-primary">
           Menu quản trị
         </summary>
-        <div className="mt-2 border-t border-border pt-3">
+        <div className="border-t border-border p-2">
           <AdminNavigation
             label="Điều hướng quản trị di động"
             pathname={pathname}

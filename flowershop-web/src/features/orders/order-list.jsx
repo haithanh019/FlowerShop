@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import Pager from "@/components/common/pager";
 import QueryState from "@/components/common/query-state";
+import ButtonLink from "@/components/ui/button-link";
+import RowList from "@/components/ui/row-list";
 import OrderCard from "@/features/orders/order-card";
 import { useOrders } from "@/features/orders/use-orders";
 import { buildListHref } from "@/utils/list-href";
-
-const LINK_CLASSES =
-  "inline-flex min-h-11 items-center rounded-control border border-primary bg-surface px-4 text-sm font-semibold text-primary hover:bg-background";
 
 export default function OrderList({ accountId, page }) {
   const query = useOrders(accountId, page);
@@ -19,11 +17,11 @@ export default function OrderList({ accountId, page }) {
       {({ items, totalPages }) =>
         items.length ? (
           <>
-            <ul className="grid gap-4">
+            <RowList>
               {items.map((order) => (
                 <OrderCard key={order.id} order={order} href={`/orders/${order.id}`} />
               ))}
-            </ul>
+            </RowList>
             <Pager
               label="Phân trang đơn hàng"
               page={page}
@@ -33,16 +31,17 @@ export default function OrderList({ accountId, page }) {
           </>
         ) : (
           <EmptyState
+            icon="box"
             title={page > 1 ? "Trang này không có đơn hàng" : "Chưa có đơn hàng"}
             description={page > 1 ? undefined : "Các đơn bạn đặt sẽ hiển thị tại đây."}
             action={
-              <Link
+              <ButtonLink
                 href={page > 1 ? "/orders" : "/products"}
                 prefetch={false}
-                className={LINK_CLASSES}
+                variant="secondary"
               >
                 {page > 1 ? "Về trang đầu" : "Xem sản phẩm"}
-              </Link>
+              </ButtonLink>
             }
           />
         )

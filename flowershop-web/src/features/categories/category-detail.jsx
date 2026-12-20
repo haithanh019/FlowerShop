@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import PageTitle from "@/components/ui/page-title";
 import { CategoryNotFound } from "@/features/catalog/catalog-not-found";
 import ProductGrid from "@/features/products/product-grid";
 import { useCategoryBySlug } from "@/features/categories/use-categories";
@@ -52,13 +53,8 @@ export default function CategoryDetail({ slug, page, initialCategory }) {
           {query.data.name}
         </span>
       </nav>
-      <header className="mt-8 max-w-3xl rounded-panel border border-border bg-surface p-6 shadow-panel sm:p-10">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
-          Danh mục FlowerShop
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-semibold text-primary sm:text-4xl wrap-break-word">
-          {query.data.name}
-        </h1>
+      <header className="mt-6 max-w-3xl">
+        <PageTitle>{query.data.name}</PageTitle>
         {query.data.description && (
           <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
             {query.data.description}
@@ -66,13 +62,10 @@ export default function CategoryDetail({ slug, page, initialCategory }) {
         )}
       </header>
       <section aria-labelledby="category-products-title" className="mt-10">
-        <h2
-          id="category-products-title"
-          className="font-display text-2xl font-semibold text-primary"
-        >
+        <h2 id="category-products-title" className="sr-only">
           Sản phẩm thuộc danh mục
         </h2>
-        <div className="mt-4">
+        <div>
           <ProductGrid
             basePath={`/categories/${encodeURIComponent(query.data.slug)}`}
             criteria={page ? { page } : {}}

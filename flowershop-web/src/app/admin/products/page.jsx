@@ -1,4 +1,5 @@
-import AdminPage, { AdminLinkButton } from "@/components/layouts/admin-page";
+import AdminPage from "@/components/layouts/admin-page";
+import ButtonLink from "@/components/ui/button-link";
 import AdminProductList from "@/features/admin-products/admin-product-list";
 import { PRODUCT_MAX_PAGE } from "@/features/products/product-service";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
@@ -14,7 +15,11 @@ export default async function AdminProductsPage({ searchParams }) {
   return (
     <AdminPage
       title="Quản lý sản phẩm"
-      action={<AdminLinkButton href="/admin/products/new">Thêm sản phẩm</AdminLinkButton>}
+      action={
+        <ButtonLink prefetch={false} href="/admin/products/new">
+          Thêm sản phẩm
+        </ButtonLink>
+      }
     >
       <AdminProductList
         accountId={accountId}

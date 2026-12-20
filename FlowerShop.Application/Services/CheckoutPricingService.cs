@@ -15,7 +15,8 @@ public sealed class CheckoutPricingService(
     IUnitOfWork unitOfWork,
     IVoucherUsageReadRepository usage,
     IUserAccessService userAccessService,
-    TimeProvider timeProvider) : ICheckoutPricingService
+    TimeProvider timeProvider,
+    ShippingPolicy shippingPolicy) : ICheckoutPricingService
 {
     public async Task<CheckoutPrice> PrepareAsync(
         Guid userId, string? voucherCode, decimal subtotal,
@@ -31,7 +32,7 @@ public sealed class CheckoutPricingService(
 
         cancellationToken.ThrowIfCancellationRequested();
         var code = VoucherInputPolicy.NormalizeCode(voucherCode);
-        const decimal shipping = CheckoutPricingPolicy.CodShippingFee;
+        var shipping = shippingPolicy.FeeFor(subtotal);
 
         if (code is null)
         {

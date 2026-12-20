@@ -1,6 +1,6 @@
 # FlowerShop API inventory — 5.13.5
 
-Reviewed action inventory: 57 REST + 6 OData = 63. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
+Reviewed action inventory: 58 REST + 6 OData = 64. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
 
 | Method | Path | Role | Body | Success | Response | Query |
 |---|---|---|---|---|---|---|
@@ -11,6 +11,7 @@ Reviewed action inventory: 57 REST + 6 OData = 63. Framework discovery endpoints
 | PUT | `/api/cart/items/{cartItemId}` | Customer | UpdateCartItemDto | 204 | — | — |
 | DELETE | `/api/cart/items/{cartItemId}` | Customer | — | 204 | — | — |
 | POST | `/api/orders/checkout` | Customer | CheckoutRequestDto | 200, 201 | CheckoutResultDto | — |
+| POST | `/api/orders/checkout/quote` | Customer | CheckoutQuoteRequestDto | 200 | CheckoutQuoteDto | — |
 | GET | `/api/vouchers/available` | Customer | — | 200 | CustomerVoucherPageDto | page, pageSize |
 | POST | `/api/vouchers/preview` | Customer | VoucherPreviewRequestDto | 200 | VoucherPreviewResultDto | — |
 | GET | `/api/orders` | Customer | — | 200 | OrderHistoryDto | page, pageSize |

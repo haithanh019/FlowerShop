@@ -143,10 +143,13 @@ public sealed class CheckoutService(
 
                 // Fail closed if the internal pricing result does not match the request.
                 if (price.Subtotal != subtotal ||
-                    price.ShippingFee != CheckoutPricingPolicy.CodShippingFee ||
                     CheckoutPricingPolicy.CalculateTotal(subtotal, price.ShippingFee,
                         price.DiscountAmount) != price.TotalAmount)
                     throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_PRICING_INCONSISTENT");
+
+                // The customer must confirm again when the amount differs from the one shown.
+                if (dto.ExpectedTotalAmount is { } shownTotal && shownTotal != price.TotalAmount)
+                    throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_TOTAL_CHANGED");
 
                 if (voucherCode is null)
                 {

@@ -1,5 +1,6 @@
 using System.Net;
 using FlowerShop.API.Deployment;
+using FlowerShop.Application.Common.Pricing;
 using FlowerShop.IntegrationTests.Helpers;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -22,6 +23,7 @@ public sealed class BackendDeploymentTests
         }).Build();
         var settings = DeploymentSettings.Load(config, deployed: false);
         Assert.Null(settings.VoucherRedemptionEnabled);
+        Assert.Null(settings.Shipping);
         var policy = settings.CreateCorsPolicy();
         Assert.False(policy.AllowAnyOrigin);
         Assert.False(policy.IsOriginAllowed("https://untrusted.example.invalid"));
@@ -33,6 +35,7 @@ public sealed class BackendDeploymentTests
     {
         var settings = DeploymentSettings.Load(Config(), deployed: true);
         Assert.False(settings.VoucherRedemptionEnabled);
+        Assert.Equal(new ShippingPolicy(30000m, 500000m), settings.Shipping);
         var policy = settings.CreateCorsPolicy();
         Assert.True(policy.IsOriginAllowed("https://shop.example.invalid"));
         Assert.False(policy.IsOriginAllowed("https://shop.example.invalid.evil.invalid"));
@@ -55,6 +58,10 @@ public sealed class BackendDeploymentTests
     [InlineData("Cors:AllowedOrigins:0", "https://shop.example.invalid/path")]
     [InlineData("Checkout:VoucherRedemptionEnabled", null)]
     [InlineData("Checkout:VoucherRedemptionEnabled", "maybe")]
+    [InlineData("Shipping:Fee", null)]
+    [InlineData("Shipping:Fee", "30.000")]
+    [InlineData("Shipping:Fee", "-1")]
+    [InlineData("Shipping:FreeFrom", "0")]
     [InlineData("Cloudinary:ApiSecret", "")]
     [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop_Test;Integrated Security=True;Encrypt=True")]
     [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop;Integrated Security=True;Encrypt=False")]
@@ -131,6 +138,8 @@ public sealed class BackendDeploymentTests
             ["AllowedHosts"] = "api.example.invalid",
             ["Cors:AllowedOrigins:0"] = "https://shop.example.invalid",
             ["Checkout:VoucherRedemptionEnabled"] = "false",
+            ["Shipping:Fee"] = "30000",
+            ["Shipping:FreeFrom"] = "500000",
             ["Cloudinary:CloudName"] = "test-only",
             ["Cloudinary:ApiKey"] = "test-only",
             ["Cloudinary:ApiSecret"] = "test-only"

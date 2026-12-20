@@ -40,6 +40,8 @@ public static class DependencyInjection
         // Release candidate: enable new voucher redemption after acceptance.
         // Set false to stop new redemption without disabling replay or cancellation.
         services.AddSingleton(new CheckoutVoucherRollout(true));
+        // Free delivery unless the host configures a fee.
+        services.AddSingleton(new ShippingPolicy(0m, null));
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IAdminOrderStatusService, AdminOrderStatusService>();
         services.AddScoped<IOrderCancellationService, OrderCancellationService>();

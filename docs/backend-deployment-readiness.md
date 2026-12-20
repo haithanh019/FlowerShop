@@ -26,6 +26,8 @@ Reviewed baseline: develop, 2026-12-01. Scope: application startup, browser inte
 | Cloudinary__ApiKey | secret store value |
 | Cloudinary__ApiSecret | secret store value |
 | Checkout__VoucherRedemptionEnabled | true or false (explicit); choose false for conservative initial deployment if not yet approved |
+| Shipping__Fee | delivery fee for every order, whole VND, e.g. 30000; 0 for free delivery. Required for deployment; Development defaults to 0 |
+| Shipping__FreeFrom | optional: free delivery from this subtotal before the discount, whole VND, e.g. 500000 |
 | Cors__AllowedOrigins__0 | https://shop.example.invalid (optional for same-origin) |
 | Cors__AllowedOrigins__1 | https://admin.example.invalid (only if a distinct origin actually exists) |
 

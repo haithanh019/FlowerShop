@@ -39,7 +39,7 @@ public sealed class BackendSecurityTests
         var reviewed = new Dictionary<string, (string Role, int Count)>(StringComparer.Ordinal)
         {
             ["AuthController"] = (Public, 2), ["CartController"] = (Customer, 4),
-            ["CheckoutController"] = (Customer, 1), ["VouchersController"] = (Customer, 2),
+            ["CheckoutController"] = (Customer, 2), ["VouchersController"] = (Customer, 2),
             ["OrdersController"] = (Customer, 2), ["UserProfileController"] = (Customer, 2),
             ["ProductStockController"] = (Admin, 2), ["AdminReviewsController"] = (Admin, 2),
             ["ProductReviewsController"] = (Public, 2), ["ProductCommandsController"] = (Admin, 3),
@@ -84,7 +84,7 @@ public sealed class BackendSecurityTests
                 }
             }
         }
-        Assert.Equal(63, total);
+        Assert.Equal(64, total);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class BackendSecurityTests
         Add(Customer, HttpMethod.Get, "/api/cart", "/api/vouchers/available", "/api/orders", $"/api/orders/{id}",
             "/api/me/profile", "/api/reviews/me", "/api/reviews/eligible-items", "/api/me/addresses", $"/api/me/addresses/{id}",
             "/api/notifications", Unread);
-        Add(Customer, HttpMethod.Post, "/api/cart/items", "/api/orders/checkout", "/api/vouchers/preview",
+        Add(Customer, HttpMethod.Post, "/api/cart/items", "/api/orders/checkout", "/api/orders/checkout/quote", "/api/vouchers/preview",
             $"/api/orders/{id}/cancel", "/api/reviews", "/api/me/addresses");
         Add(Customer, HttpMethod.Put, $"/api/cart/items/{id}", "/api/me/profile", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
         Add(Customer, HttpMethod.Delete, $"/api/cart/items/{id}", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
@@ -114,7 +114,7 @@ public sealed class BackendSecurityTests
             $"/api/products/{id}/images/order", $"/api/admin/vouchers/{id}");
         Add(Admin, HttpMethod.Delete, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}");
         Add(Admin, HttpMethod.Patch, $"/api/admin/reviews/{id}/status", $"/api/admin/vouchers/{id}/status", $"/api/admin/orders/{id}/status");
-        Assert.Equal(54, routes.Count);
+        Assert.Equal(55, routes.Count);
         var aliceToken = Token(f, ClaimsFor(f.Alice));
         var adminToken = Token(f, ClaimsFor(f.Administrator));
         foreach (var (role, method, path) in routes)

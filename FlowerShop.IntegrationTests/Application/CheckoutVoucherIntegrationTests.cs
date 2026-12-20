@@ -254,7 +254,8 @@ public sealed class CheckoutVoucherIntegrationTests
         var uow = sp.GetRequiredService<IUnitOfWork>();
         ICheckoutPricingService pricing = new CheckoutPricingService(uow,
             sp.GetRequiredService<IVoucherUsageReadRepository>(),
-            sp.GetRequiredService<IUserAccessService>(), new FixedClock(now));
+            sp.GetRequiredService<IUserAccessService>(), new FixedClock(now),
+            sp.GetRequiredService<ShippingPolicy>());
         if (pricingGate is not null)
             pricing = new GatedPricing(pricing, pricingGate);
         return new CheckoutService(uow, stock ?? sp.GetRequiredService<IProductStockRepository>(),
@@ -275,7 +276,7 @@ public sealed class CheckoutVoucherIntegrationTests
         var sp = scope.ServiceProvider;
         var service = new VoucherPreviewService(sp.GetRequiredService<IUnitOfWork>(),
             sp.GetRequiredService<IVoucherUsageReadRepository>(), sp.GetRequiredService<IUserAccessService>(),
-            new FixedClock(now));
+            new FixedClock(now), sp.GetRequiredService<ShippingPolicy>());
         return await service.PreviewAsync(shopper.User.Id, new VoucherPreviewRequestDto { VoucherCode = s.Voucher.Code });
     }
 

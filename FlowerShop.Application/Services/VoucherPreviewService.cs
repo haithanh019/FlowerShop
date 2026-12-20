@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.Common.Validation;
+using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.DTOs.Vouchers;
 using FlowerShop.Application.Interfaces.Services;
 using FlowerShop.Domain.Entities;
@@ -15,22 +16,46 @@ public sealed class VoucherPreviewService(
     IUnitOfWork unitOfWork,
     IVoucherUsageReadRepository usage,
     IUserAccessService userAccessService,
-    TimeProvider timeProvider) : IVoucherPreviewService
+    TimeProvider timeProvider,
+    ShippingPolicy shippingPolicy) : IVoucherPreviewService
 {
     public async Task<VoucherPreviewResultDto> PreviewAsync(
         Guid userId,
         VoucherPreviewRequestDto dto,
         CancellationToken cancellationToken = default)
     {
+        var quote = await CalculateAsync(userId, dto, dto?.VoucherCode, cancellationToken);
+        return new VoucherPreviewResultDto(quote.VoucherCode!, quote.Subtotal,
+            quote.ShippingFee, quote.DiscountAmount, quote.TotalAmount, quote.QuotedAtUtc);
+    }
+
+    public Task<CheckoutQuoteDto> QuoteAsync(
+        Guid userId,
+        CheckoutQuoteRequestDto dto,
+        CancellationToken cancellationToken = default)
+        => CalculateAsync(userId, dto, dto?.VoucherCode, cancellationToken);
+
+    private async Task<CheckoutQuoteDto> CalculateAsync(
+        Guid userId, object? dto, string? voucherCode, CancellationToken cancellationToken)
+    {
         if (userId == Guid.Empty)
             throw new ValidationException("INVALID_USER_ID");
         ArgumentNullException.ThrowIfNull(dto);
         Validator.ValidateObject(dto, new ValidationContext(dto), validateAllProperties: true);
-        var code = VoucherInputPolicy.NormalizeCode(dto.VoucherCode)!;
+        var code = VoucherInputPolicy.NormalizeCode(voucherCode);
 
         if (!await userAccessService.IsActiveWithRoleAsync(
                 userId, nameof(UserRole.Customer), cancellationToken))
             throw new BusinessException(BusinessErrorType.Unauthorized, "CUSTOMER_ACCESS_REQUIRED");
+
+        var now = VoucherInputPolicy.ToUtcMilliseconds(timeProvider.GetUtcNow());
+        if (code is null)
+        {
+            var cartSubtotal = await GetCartSubtotalAsync(userId, cancellationToken);
+            var fee = shippingPolicy.FeeFor(cartSubtotal);
+            return new CheckoutQuoteDto(null, cartSubtotal, fee, 0m,
+                CheckoutPricingPolicy.CalculateTotal(cartSubtotal, fee, 0m), now);
+        }
 
         // All repository reads are no-tracking. Do not open a write transaction.
         var voucher = await unitOfWork.GetRepository<Voucher>().GetByAsync(
@@ -47,12 +72,11 @@ public sealed class VoucherPreviewService(
         var customerUsedCount = await usage.CountNonCancelledOrdersAsync(
             voucher.Id, userId, cancellationToken);
 
-        var now = VoucherInputPolicy.ToUtcMilliseconds(timeProvider.GetUtcNow());
         var price = VoucherPricingPolicy.Evaluate(voucher, subtotal,
-            CheckoutPricingPolicy.CodShippingFee, actualUsedCount, customerUsedCount, now);
+            shippingPolicy.FeeFor(subtotal), actualUsedCount, customerUsedCount, now);
 
         // Nonbinding quote only: no usage reservation. Reads may observe concurrent changes.
-        return new VoucherPreviewResultDto(voucher.Code, price.Subtotal,
+        return new CheckoutQuoteDto(voucher.Code, price.Subtotal,
             price.ShippingFee, price.DiscountAmount, price.TotalAmount, now);
     }
 

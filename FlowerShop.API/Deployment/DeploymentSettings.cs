@@ -1,3 +1,5 @@
+using System.Globalization;
+using FlowerShop.Application.Common.Pricing;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Data.SqlClient;
 
@@ -10,12 +12,15 @@ public sealed class DeploymentSettings
     public string ConnectionString { get; }
     public string[] AllowedOrigins { get; }
     public bool? VoucherRedemptionEnabled { get; }
+    public ShippingPolicy? Shipping { get; }
 
-    private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled)
+    private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled,
+        ShippingPolicy? shipping)
     {
         ConnectionString = connectionString;
         AllowedOrigins = origins;
         VoucherRedemptionEnabled = voucherEnabled;
+        Shipping = shipping;
     }
 
     public static DeploymentSettings Load(IConfiguration configuration, bool deployed)
@@ -48,10 +53,19 @@ public sealed class DeploymentSettings
             voucherEnabled = enabled;
         }
 
+        // Amounts in VND. Without a fee the Application default (free delivery) applies.
+        var shippingFee = ReadMoney(configuration, "Shipping:Fee");
+        var freeFrom = ReadMoney(configuration, "Shipping:FreeFrom");
+        if (freeFrom is not null && (shippingFee is null || freeFrom == 0m))
+            throw new InvalidOperationException("Shipping:FreeFrom requires Shipping:Fee and must be above 0.");
+        var shipping = shippingFee is { } fee ? new ShippingPolicy(fee, freeFrom) : null;
+
         if (deployed)
         {
             if (voucherEnabled is null)
                 throw new InvalidOperationException("Checkout:VoucherRedemptionEnabled must be explicitly configured for deployment.");
+            if (shipping is null)
+                throw new InvalidOperationException("Shipping:Fee must be explicitly configured for deployment.");
             var hosts = (configuration["AllowedHosts"] ?? string.Empty)
                 .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             if (hosts.Length == 0 || hosts.Any(x => x.Contains('*') || x.Contains('/') || x.Contains(':') || x.Any(char.IsWhiteSpace)))
@@ -69,7 +83,18 @@ public sealed class DeploymentSettings
                 if (string.IsNullOrWhiteSpace(configuration[$"Cloudinary:{field}"]))
                     throw new InvalidOperationException($"Cloudinary:{field} is required for deployment.");
         }
-        return new DeploymentSettings(connection, origins, voucherEnabled);
+        return new DeploymentSettings(connection, origins, voucherEnabled, shipping);
+    }
+
+    private static decimal? ReadMoney(IConfiguration configuration, string key)
+    {
+        var text = configuration[key];
+        if (string.IsNullOrEmpty(text)) return null;
+        // Whole VND only, so "30.000" is refused instead of being read as 30.
+        if (!decimal.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value) ||
+            !CheckoutPricingPolicy.IsStoredMoney(value))
+            throw new InvalidOperationException($"{key} must be a whole amount in VND, e.g. 30000.");
+        return value;
     }
 
     public CorsPolicy CreateCorsPolicy() => new CorsPolicyBuilder()

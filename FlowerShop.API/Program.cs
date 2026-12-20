@@ -38,6 +38,8 @@ public class Program
         // configuration replaces it without changing the Application dependency graph.
         if (deployment.VoucherRedemptionEnabled is bool enabled)
             builder.Services.Replace(ServiceDescriptor.Singleton(new CheckoutVoucherRollout(enabled)));
+        if (deployment.Shipping is { } shipping)
+            builder.Services.Replace(ServiceDescriptor.Singleton(shipping));
         builder.Services.AddInfrastructure(deployment.ConnectionString);
         builder.Services.AddCors(options => options.AddPolicy(DeploymentSettings.CorsPolicyName, deployment.CreateCorsPolicy()));
         builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"], timeout: TimeSpan.FromSeconds(10));

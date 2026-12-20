@@ -5,9 +5,6 @@ namespace FlowerShop.Application.Common.Pricing;
 
 public static class CheckoutPricingPolicy
 {
-    // Match the existing COD checkout policy. Future shipping policies may replace this.
-    public const decimal CodShippingFee = 0m;
-
     public static decimal CalculateSubtotal(
         IEnumerable<(decimal UnitPrice, int Quantity)> lines)
     {

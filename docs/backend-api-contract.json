@@ -92,6 +92,19 @@
     "protocol": "REST"
   },
   {
+    "controller": "CheckoutController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/orders/checkout/quote",
+    "request": "CheckoutQuoteRequestDto",
+    "response": "CheckoutQuoteDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
     "controller": "VouchersController",
     "role": "Customer",
     "method": "GET",

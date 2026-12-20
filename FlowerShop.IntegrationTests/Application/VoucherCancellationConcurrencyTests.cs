@@ -311,7 +311,8 @@ public sealed class VoucherCancellationConcurrencyTests
         Assert.True(sp.GetRequiredService<CheckoutVoucherRollout>().Enabled);
         var uow = Uow(s, sp, gate);
         var pricing = new CheckoutPricingService(uow, sp.GetRequiredService<IVoucherUsageReadRepository>(),
-            sp.GetRequiredService<IUserAccessService>(), sp.GetRequiredService<TimeProvider>());
+            sp.GetRequiredService<IUserAccessService>(), sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ShippingPolicy>());
         var service = new CheckoutService(uow, sp.GetRequiredService<IProductStockRepository>(), pricing,
             sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true));
         return await service.CheckoutAsync(shopper.User.Id, request);

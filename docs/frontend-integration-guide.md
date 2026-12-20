@@ -32,7 +32,8 @@ Use JSON property names below, not C# property casing. A dash means no request b
 | UserAddressUpsertDto | recipientName, recipientPhone, addressLine, ward, district, province, countryCode (2 ASCII letters), postalCode (optional) |
 | AddCartItemDto | productId, quantity (positive integer) |
 | UpdateCartItemDto | quantity (positive integer) |
-| CheckoutRequestDto | checkoutRequestId, shippingAddressId, paymentMethod (1), note (optional, ≤1000), voucherCode (optional) |
+| CheckoutRequestDto | checkoutRequestId, shippingAddressId, paymentMethod (1), note (optional, ≤1000), voucherCode (optional), expectedTotalAmount (optional: the total shown to the customer; another total is refused with 409 `CHECKOUT_TOTAL_CHANGED`) |
+| CheckoutQuoteRequestDto | voucherCode (optional). Returns subtotal, shippingFee, discountAmount and totalAmount of the current cart; reserves nothing |
 | VoucherPreviewRequestDto | voucherCode |
 | CreateCategoryDto / UpdateCategoryDto | name (≤150), slug (≤180, lowercase hyphenated ASCII), description (nullable, ≤1000) |
 | CreateProductDto | name (≤200), slug (≤250), description (nullable, ≤4000), price (>0), categoryId, stockQuantity (≥0), isActive (default false) |

@@ -16,6 +16,10 @@ public sealed class CheckoutRequestDto : IValidatableObject
     // Optional. Blank means no voucher; validate ASCII before normalization.
     public string? VoucherCode { get; set; }
 
+    // Optional. The total shown to the customer; a new order with another total is refused.
+    // Not part of the fingerprint: a replay returns the order that already exists.
+    public decimal? ExpectedTotalAmount { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (CheckoutRequestId == Guid.Empty)

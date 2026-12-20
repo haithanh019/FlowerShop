@@ -144,6 +144,10 @@ public sealed class VoucherPricingPolicyTests
     public void Subtotal_ShouldValidateEveryLineAndRejectOverflow()
     {
         Assert.Equal(500000m, CheckoutPricingPolicy.CalculateSubtotal([(150000m, 2), (200000m, 1)]));
+        var shipping = new ShippingPolicy(30000m, 500000m);
+        Assert.Equal(30000m, shipping.FeeFor(499999m));
+        Assert.Equal(0m, shipping.FeeFor(500000m));
+        Assert.Equal(30000m, new ShippingPolicy(30000m, null).FeeFor(500000m));
         var max = VoucherInputPolicy.MaxStoredAmount;
         Assert.Equal(max, CheckoutPricingPolicy.CalculateSubtotal([(max, 1)]));
         Expect("CART_EMPTY", () => CheckoutPricingPolicy.CalculateSubtotal([]));

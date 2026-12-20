@@ -10,8 +10,27 @@ namespace FlowerShop.API.Controllers;
 [Route("api/orders/checkout")]
 [Authorize(Roles = "Customer")]
 public sealed class CheckoutController(
-    ICheckoutService checkoutService) : ControllerBase
+    ICheckoutService checkoutService,
+    IVoucherPreviewService previewService) : ControllerBase
 {
+    // Amounts of the current cart before ordering. Reserves nothing.
+    [HttpPost("quote")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(typeof(CheckoutQuoteDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Quote(
+        [FromBody] CheckoutQuoteRequestDto dto,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId) || userId == Guid.Empty)
+            return Unauthorized();
+        return Ok(await previewService.QuoteAsync(userId, dto, cancellationToken));
+    }
+
     [HttpPost]
     [ProducesResponseType(
         typeof(CheckoutResultDto),

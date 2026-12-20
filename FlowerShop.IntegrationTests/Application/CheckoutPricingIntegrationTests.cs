@@ -273,6 +273,70 @@ public sealed class CheckoutPricingIntegrationTests
         });
     }
 
+    [Fact]
+    public async Task QuoteHttp_ShouldMatchCheckoutAndRefuseAnotherTotal()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            // The cart holds 500,000 VND, so the fee applies.
+            using var host = s.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+                services.Replace(ServiceDescriptor.Singleton(new ShippingPolicy(30000m, 600000m)))));
+            using var client = host.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost")
+            });
+            using var login = await client.PostAsJsonAsync("/api/auth/login",
+                new LoginDto { Email = s.Customer.Email, Password = Password });
+            var token = Assert.IsType<LoginResponseDto>(await login.Content.ReadFromJsonAsync<LoginResponseDto>());
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+            const string route = "/api/orders/checkout";
+
+            async Task<CheckoutQuoteDto> QuoteAsync(string? code)
+            {
+                using var response = await client.PostAsJsonAsync(route + "/quote",
+                    new CheckoutQuoteRequestDto { VoucherCode = code });
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                Assert.True(response.Headers.CacheControl?.NoStore);
+                return Assert.IsType<CheckoutQuoteDto>(await response.Content.ReadFromJsonAsync<CheckoutQuoteDto>());
+            }
+
+            var plain = await QuoteAsync(null);
+            Assert.Null(plain.VoucherCode);
+            Assert.Equal((500000m, 30000m, 0m, 530000m),
+                (plain.Subtotal, plain.ShippingFee, plain.DiscountAmount, plain.TotalAmount));
+            var quote = await QuoteAsync(s.Voucher.Code);
+            Assert.Equal(s.Voucher.Code, quote.VoucherCode);
+            Assert.Equal((500000m, 30000m, 100000m, 430000m),
+                (quote.Subtotal, quote.ShippingFee, quote.DiscountAmount, quote.TotalAmount));
+            await AssertUnredeemedAsync(s);
+
+            var request = VoucherRequest(s);
+            request.ExpectedTotalAmount = 400000m;
+            using (var refused = await client.PostAsJsonAsync(route, request))
+            {
+                Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+                var problem = Assert.IsType<ProblemDetails>(await refused.Content.ReadFromJsonAsync<ProblemDetails>());
+                Assert.Equal("CHECKOUT_TOTAL_CHANGED", problem.Detail);
+            }
+            await AssertUnredeemedAsync(s);
+
+            request.ExpectedTotalAmount = quote.TotalAmount;
+            using (var created = await client.PostAsJsonAsync(route, request))
+                Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            var order = await s.Db.Orders.AsNoTracking().SingleAsync(x => x.UserId == s.Customer.Id);
+            Assert.Equal((30000m, 430000m), (order.ShippingFee, order.TotalAmount));
+            Assert.Equal(430000m, await s.Db.Payments.Where(x => x.OrderId == order.Id).Select(x => x.Amount).SingleAsync());
+
+            // A replay returns the existing order, whatever total the client sends with it.
+            request.ExpectedTotalAmount = 1m;
+            using var replay = await client.PostAsJsonAsync(route, request);
+            Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
+
+            using var empty = await client.PostAsJsonAsync(route + "/quote", new CheckoutQuoteRequestDto());
+            Assert.Equal(HttpStatusCode.Conflict, empty.StatusCode);
+        });
+    }
+
     private static WebApplicationFactory<FlowerShop.API.Program> DisabledHost(TestState s)
     {
         var host = s.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>

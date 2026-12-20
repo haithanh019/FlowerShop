@@ -12,6 +12,7 @@ import {
 import { useAdminOrder, useChangeOrder } from "@/features/admin-orders/use-admin-orders";
 import OrderContent from "@/features/orders/order-content";
 import { ORDER_STATUS_LABELS } from "@/features/orders/order-labels";
+import { isAwaitingPayment } from "@/features/orders/order-service";
 import { formatCurrency } from "@/utils/currency";
 
 export default function AdminOrderDetail({ accountId, orderId }) {
@@ -24,6 +25,11 @@ export default function AdminOrderDetail({ accountId, orderId }) {
     const next = getNextStep(order);
     return (
       <div className="flex flex-wrap gap-3">
+        {isAwaitingPayment(order) && (
+          <p className="basis-full text-sm text-muted">
+            Khách hàng chưa chuyển khoản. Đơn chỉ được xác nhận sau khi nhận đủ tiền.
+          </p>
+        )}
         {needsCodCollection(order) && (
           <ConfirmAction
             key="cod"

@@ -75,4 +75,7 @@ export const DOMAIN_ENUMS = Object.freeze({
 
 // JWT claims are strings, not Domain enum numbers. UI hints only.
 export const JWT_ROLES = Object.freeze({ Customer: "Customer", Admin: "Admin" });
-export const CHECKOUT_PAYMENT_METHODS = Object.freeze([PAYMENT_METHOD.CashOnDelivery]);
+export const CHECKOUT_PAYMENT_METHODS = Object.freeze([
+  PAYMENT_METHOD.CashOnDelivery,
+  PAYMENT_METHOD.BankTransfer,
+]);

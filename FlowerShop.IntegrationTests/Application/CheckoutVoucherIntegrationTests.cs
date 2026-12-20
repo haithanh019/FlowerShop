@@ -278,7 +278,8 @@ public sealed class CheckoutVoucherIntegrationTests
         var sp = scope.ServiceProvider;
         var service = new VoucherPreviewService(sp.GetRequiredService<IUnitOfWork>(),
             sp.GetRequiredService<IVoucherUsageReadRepository>(), sp.GetRequiredService<IUserAccessService>(),
-            new FixedClock(now), sp.GetRequiredService<ShippingPolicy>());
+            new FixedClock(now), sp.GetRequiredService<ShippingPolicy>(),
+            sp.GetRequiredService<OnlinePaymentSettings>());
         return await service.PreviewAsync(shopper.User.Id, new VoucherPreviewRequestDto { VoucherCode = s.Voucher.Code });
     }
 

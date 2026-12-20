@@ -87,6 +87,39 @@
     "query": [],
     "protocol": "REST"
   },
+  "orders.openPayment": {
+    "controller": "OnlinePaymentsController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/orders/{orderId}/payment/link",
+    "request": null,
+    "response": "PaymentLinkDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "orders.refreshPayment": {
+    "controller": "OnlinePaymentsController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/orders/{orderId}/payment/refresh",
+    "request": null,
+    "response": "PaymentStateDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "payments.webhook": {
+    "controller": "PayOSWebhookController",
+    "role": "Public",
+    "method": "POST",
+    "path": "/api/payments/payos/webhook",
+    "request": null,
+    "response": null,
+    "success": [204],
+    "query": [],
+    "protocol": "REST"
+  },
   "vouchers.available": {
     "controller": "VouchersController",
     "role": "Customer",

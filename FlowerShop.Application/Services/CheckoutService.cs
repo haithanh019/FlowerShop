@@ -158,8 +158,7 @@ public sealed class CheckoutService(
                 if (dto.ExpectedTotalAmount is { } shownTotal && shownTotal != price.TotalAmount)
                     throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_TOTAL_CHANGED");
 
-                // Bank transfers have no amounts below 1 VND.
-                if (isOnline && !decimal.IsInteger(price.TotalAmount))
+                if (!onlinePayments.MethodsFor(price.TotalAmount).Contains(dto.PaymentMethod))
                     throw new BusinessException(BusinessErrorType.Conflict, "ONLINE_PAYMENT_AMOUNT_NOT_SUPPORTED");
 
                 if (voucherCode is null)

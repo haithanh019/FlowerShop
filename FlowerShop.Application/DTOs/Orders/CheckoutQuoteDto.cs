@@ -1,3 +1,5 @@
+using FlowerShop.Domain.Enums;
+
 namespace FlowerShop.Application.DTOs.Orders;
 
 // Nonbinding amounts of the current cart. Checkout calculates them again.
@@ -7,4 +9,5 @@ public sealed record CheckoutQuoteDto(
     decimal ShippingFee,
     decimal DiscountAmount,
     decimal TotalAmount,
-    DateTime QuotedAtUtc);
+    DateTime QuotedAtUtc,
+    IReadOnlyList<PaymentMethod> PaymentMethods);

@@ -120,6 +120,14 @@ it("sends the next status once and offers the following step", async () => {
   expect(JSON.parse(writes()[0][1].body)).toEqual({ status: 1 });
 });
 
+it("does not offer to confirm a transfer order before the money arrives", async () => {
+  order = { ...order, payments: [{ method: 2, status: 0, expiresAt: "2026-12-20T10:15:00" }] };
+  show(<AdminOrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText(/Khách hàng chưa chuyển khoản/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Xác nhận đơn" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Hủy đơn hàng" })).toBeInTheDocument();
+});
+
 it("asks for the cash before an order can be delivered", async () => {
   order = { ...order, status: 3 };
   show(<AdminOrderDetail accountId={accountId} orderId={orderId} />);

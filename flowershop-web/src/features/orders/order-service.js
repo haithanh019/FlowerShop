@@ -1,4 +1,4 @@
-import { ORDER_STATUS } from "@/constants/enums";
+import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from "@/constants/enums";
 import { mapOrderItems, mapPrice } from "@/features/orders/order-dto";
 import {
   ORDER_STATUS_LABELS,
@@ -94,13 +94,27 @@ export function mapOrderDetail(value) {
       countryCode: value.shippingCountryCode,
     }),
     note: isNonBlankString(value.note) ? value.note : null,
-    payment: payment && Object.freeze({ method: payment.method, status: payment.status }),
+    payment:
+      payment &&
+      Object.freeze({
+        method: payment.method,
+        status: payment.status,
+        expiresAt: payment.expiresAt ? mapUtc(payment.expiresAt) : null,
+      }),
   });
 }
 
 // Display only: the Backend decides again, because the shop may confirm the order meanwhile.
 export function canCancelOrder(order) {
   return order.status === ORDER_STATUS.Pending;
+}
+
+export function isAwaitingPayment({ status, payment }) {
+  return (
+    status === ORDER_STATUS.Pending &&
+    payment?.method === PAYMENT_METHOD.BankTransfer &&
+    payment.status === PAYMENT_STATUS.Pending
+  );
 }
 
 export function ordersKey(accountId) {
@@ -130,6 +144,28 @@ export function getOrderQueryOptions(accountId, orderId) {
         await requestPrivateApi("orders.detail", { accountId, params: { orderId }, signal }),
       ),
   };
+}
+
+// Asks the Backend to ask the gateway. Arriving here from the payment page proves nothing.
+export async function refreshPayment(accountId, orderId, signal) {
+  const data = await requestPrivateApi("orders.refreshPayment", {
+    accountId,
+    params: { orderId },
+    signal,
+  });
+  if (!isRecord(data) || !Object.hasOwn(PAYMENT_STATUS_LABELS, data.paymentStatus)) {
+    throw new TypeError("Invalid payment state from the API");
+  }
+  return data.paymentStatus;
+}
+
+// The address of the gateway page where the customer pays.
+export async function openPayment(accountId, orderId) {
+  const data = await requestPrivateApi("orders.openPayment", { accountId, params: { orderId } });
+  if (!isRecord(data) || !/^https:\/\//.test(data.checkoutUrl)) {
+    throw new TypeError("Invalid payment link from the API");
+  }
+  return data.checkoutUrl;
 }
 
 export async function cancelOrder(accountId, orderId) {

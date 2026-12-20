@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using FlowerShop.Application.Common.Exceptions;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.Common.Validation;
 using FlowerShop.Application.DTOs.Orders;
@@ -17,7 +18,8 @@ public sealed class VoucherPreviewService(
     IVoucherUsageReadRepository usage,
     IUserAccessService userAccessService,
     TimeProvider timeProvider,
-    ShippingPolicy shippingPolicy) : IVoucherPreviewService
+    ShippingPolicy shippingPolicy,
+    OnlinePaymentSettings onlinePayments) : IVoucherPreviewService
 {
     public async Task<VoucherPreviewResultDto> PreviewAsync(
         Guid userId,
@@ -53,8 +55,8 @@ public sealed class VoucherPreviewService(
         {
             var cartSubtotal = await GetCartSubtotalAsync(userId, cancellationToken);
             var fee = shippingPolicy.FeeFor(cartSubtotal);
-            return new CheckoutQuoteDto(null, cartSubtotal, fee, 0m,
-                CheckoutPricingPolicy.CalculateTotal(cartSubtotal, fee, 0m), now);
+            var total = CheckoutPricingPolicy.CalculateTotal(cartSubtotal, fee, 0m);
+            return new CheckoutQuoteDto(null, cartSubtotal, fee, 0m, total, now, onlinePayments.MethodsFor(total));
         }
 
         // All repository reads are no-tracking. Do not open a write transaction.
@@ -77,7 +79,8 @@ public sealed class VoucherPreviewService(
 
         // Nonbinding quote only: no usage reservation. Reads may observe concurrent changes.
         return new CheckoutQuoteDto(voucher.Code, price.Subtotal,
-            price.ShippingFee, price.DiscountAmount, price.TotalAmount, now);
+            price.ShippingFee, price.DiscountAmount, price.TotalAmount, now,
+            onlinePayments.MethodsFor(price.TotalAmount));
     }
 
     private async Task<decimal> GetCartSubtotalAsync(Guid userId, CancellationToken ct)

@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { PAYMENT_METHOD } from "@/constants/enums";
 import PriceSummary from "@/features/checkout/price-summary";
 import OrderItems from "@/features/orders/order-items";
+import PayButton from "@/features/orders/pay-button";
 
-export default function OrderSuccess({ order }) {
+export default function OrderSuccess({ accountId, order }) {
+  const isOnline = order.paymentMethod === PAYMENT_METHOD.BankTransfer;
   const titleRef = useRef(null);
   useEffect(() => {
     titleRef.current?.focus();
@@ -22,14 +25,24 @@ export default function OrderSuccess({ order }) {
         tabIndex={-1}
         className="font-display text-3xl font-semibold text-primary"
       >
-        Đặt hàng thành công
+        {isOnline ? "Đơn hàng đang chờ thanh toán" : "Đặt hàng thành công"}
       </h1>
       <p className="wrap-anywhere text-foreground">
         Mã đơn hàng: <strong>{order.orderCode}</strong>
       </p>
       <OrderItems items={order.items} />
       <PriceSummary price={order} />
-      <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hoa.</p>
+      {isOnline ? (
+        <>
+          <p className="text-sm text-muted">
+            Cửa hàng chuẩn bị hoa sau khi nhận được tiền. Bạn cũng có thể thanh toán sau trong trang
+            đơn hàng, khi đơn còn hạn.
+          </p>
+          <PayButton accountId={accountId} orderId={order.orderId} />
+        </>
+      ) : (
+        <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hoa.</p>
+      )}
       <div className="flex flex-wrap gap-3">
         <Link
           href={`/orders/${order.orderId}`}

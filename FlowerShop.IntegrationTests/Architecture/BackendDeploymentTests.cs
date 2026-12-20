@@ -24,6 +24,7 @@ public sealed class BackendDeploymentTests
         var settings = DeploymentSettings.Load(config, deployed: false);
         Assert.Null(settings.VoucherRedemptionEnabled);
         Assert.Null(settings.Shipping);
+        Assert.Null(settings.PayOS);
         var policy = settings.CreateCorsPolicy();
         Assert.False(policy.AllowAnyOrigin);
         Assert.False(policy.IsOriginAllowed("https://untrusted.example.invalid"));
@@ -36,6 +37,7 @@ public sealed class BackendDeploymentTests
         var settings = DeploymentSettings.Load(Config(), deployed: true);
         Assert.False(settings.VoucherRedemptionEnabled);
         Assert.Equal(new ShippingPolicy(30000m, 500000m), settings.Shipping);
+        Assert.Equal(new Uri("https://shop.example.invalid"), settings.PayOS?.WebAppUrl);
         var policy = settings.CreateCorsPolicy();
         Assert.True(policy.IsOriginAllowed("https://shop.example.invalid"));
         Assert.False(policy.IsOriginAllowed("https://shop.example.invalid.evil.invalid"));
@@ -58,6 +60,11 @@ public sealed class BackendDeploymentTests
     [InlineData("Cors:AllowedOrigins:0", "https://shop.example.invalid/path")]
     [InlineData("Checkout:VoucherRedemptionEnabled", null)]
     [InlineData("Checkout:VoucherRedemptionEnabled", "maybe")]
+    [InlineData("PayOS:ChecksumKey", "")]
+    [InlineData("PayOS:BaseUrl", "http://api.example.invalid")]
+    [InlineData("WebApp:BaseUrl", null)]
+    [InlineData("WebApp:BaseUrl", "http://shop.example.invalid")]
+    [InlineData("WebApp:BaseUrl", "https://shop.example.invalid/orders")]
     [InlineData("Shipping:Fee", null)]
     [InlineData("Shipping:Fee", "30.000")]
     [InlineData("Shipping:Fee", "-1")]
@@ -138,6 +145,10 @@ public sealed class BackendDeploymentTests
             ["AllowedHosts"] = "api.example.invalid",
             ["Cors:AllowedOrigins:0"] = "https://shop.example.invalid",
             ["Checkout:VoucherRedemptionEnabled"] = "false",
+            ["PayOS:ClientId"] = "test-client",
+            ["PayOS:ApiKey"] = "test-key",
+            ["PayOS:ChecksumKey"] = "test-checksum",
+            ["WebApp:BaseUrl"] = "https://shop.example.invalid",
             ["Shipping:Fee"] = "30000",
             ["Shipping:FreeFrom"] = "500000",
             ["Cloudinary:CloudName"] = "test-only",

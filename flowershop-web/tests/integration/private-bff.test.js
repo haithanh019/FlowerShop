@@ -80,6 +80,8 @@ it("exposes only the enabled private endpoints", async () => {
     "orders.list",
     "orders.detail",
     "orders.cancel",
+    "orders.openPayment",
+    "orders.refreshPayment",
     "reviews.mine",
     "reviews.eligibleItems",
     "reviews.create",

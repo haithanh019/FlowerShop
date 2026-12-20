@@ -4,9 +4,11 @@ using FlowerShop.API.ExceptionHandlers;
 using FlowerShop.API.OData;
 using FlowerShop.API.RateLimiting;
 using FlowerShop.Application;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Infrastructure.Cloudinary;
 using FlowerShop.Infrastructure.DependencyInjection;
+using FlowerShop.Infrastructure.Payments;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -41,6 +43,12 @@ public class Program
         if (deployment.Shipping is { } shipping)
             builder.Services.Replace(ServiceDescriptor.Singleton(shipping));
         builder.Services.AddInfrastructure(deployment.ConnectionString);
+        if (deployment.PayOS is { } payOS)
+        {
+            builder.Services.AddPayOS(payOS);
+            builder.Services.Replace(ServiceDescriptor.Singleton(
+                new OnlinePaymentSettings(true, OnlinePaymentSettings.DefaultHoldTime)));
+        }
         builder.Services.AddCors(options => options.AddPolicy(DeploymentSettings.CorsPolicyName, deployment.CreateCorsPolicy()));
         builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"], timeout: TimeSpan.FromSeconds(10));
         builder.Services.AddOpenApi();

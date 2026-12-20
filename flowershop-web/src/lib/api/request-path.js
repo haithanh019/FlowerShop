@@ -29,6 +29,8 @@ const PRIVATE_KEYS = new Set([
   "orders.list",
   "orders.detail",
   "orders.cancel",
+  "orders.openPayment",
+  "orders.refreshPayment",
   "reviews.mine",
   "reviews.eligibleItems",
   "reviews.create",

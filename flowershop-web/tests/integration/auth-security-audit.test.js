@@ -17,8 +17,13 @@ it("denies every non-public registry action and both auth actions in the public 
   const blocked = Object.entries(API_ENDPOINTS).filter(
     ([, endpoint]) => endpoint.role !== "Public",
   );
-  expect(blocked).toHaveLength(55);
-  for (const key of [...blocked.map(([key]) => key), "auth.login", "auth.register"]) {
+  expect(blocked).toHaveLength(57);
+  for (const key of [
+    ...blocked.map(([key]) => key),
+    "auth.login",
+    "auth.register",
+    "payments.webhook",
+  ]) {
     const req = get(`/api/bff/${key}`, {
       Cookie: cookie("Admin"),
       Authorization: "Bearer ignored",

@@ -38,6 +38,8 @@ public sealed class ApiExceptionHandler(
                 => StatusCodes.Status400BadRequest,
             ResourceLockException
                 => StatusCodes.Status409Conflict,
+            PaymentGatewayException
+                => StatusCodes.Status503ServiceUnavailable,
 
             _ => 0
         };

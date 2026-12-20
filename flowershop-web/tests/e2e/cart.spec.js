@@ -55,6 +55,19 @@ test("guests are sent to login and administrators cannot buy", async ({ page, co
   await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveCount(0);
 });
 
+const address = {
+  addressId: "20000001-0000-4000-8000-000000000001",
+  recipientName: "Người Nhận",
+  recipientPhone: "0912345678",
+  addressLine: "1 Lê Lợi",
+  ward: "Bến Nghé",
+  district: "Quận 1",
+  province: "TP. Hồ Chí Minh",
+  countryCode: "VN",
+  postalCode: null,
+  isDefault: true,
+};
+
 // Stays in this file: Playwright runs one file in order, and the cart fixture is shared.
 test("a customer orders with a voucher and recovers a lost answer without a second order", async ({
   page,
@@ -64,20 +77,7 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   // The address fixture belongs to addresses.spec.js.
   await page.route("**/api/private/addresses.list", (route) =>
     route.fulfill({
-      json: [
-        {
-          addressId: "20000001-0000-4000-8000-000000000001",
-          recipientName: "Người Nhận",
-          recipientPhone: "0912345678",
-          addressLine: "1 Lê Lợi",
-          ward: "Bến Nghé",
-          district: "Quận 1",
-          province: "TP. Hồ Chí Minh",
-          countryCode: "VN",
-          postalCode: null,
-          isDefault: true,
-        },
-      ],
+      json: [address],
     }),
   );
   // The Backend stores the order, but the first answer is lost on the way back.
@@ -124,4 +124,29 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   await page.getByRole("button", { name: "Xác nhận hủy" }).click();
   await expect(page.getByText("Đã hủy", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Hủy đơn hàng" })).toHaveCount(0);
+});
+
+test("a customer pays by bank transfer and returns to a paid order", async ({ page, context }) => {
+  await setTestSession(context, "Customer");
+  await page.route("**/api/private/addresses.list", (route) => route.fulfill({ json: [address] }));
+  await page.route("https://pay.example.test/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Gateway</h1>" }),
+  );
+  await page.goto(productPath);
+  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
+  await expect(page.getByRole("link", { name: "Xem giỏ hàng" })).toBeVisible();
+  await page.goto("/checkout");
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.getByRole("radio", { name: "Chuyển khoản ngân hàng" }).check();
+  await page.getByRole("button", { name: "Đặt hàng" }).click();
+  await expect(page.getByRole("heading", { name: "Đơn hàng đang chờ thanh toán" })).toBeVisible();
+  const orderPath = await page.getByRole("link", { name: "Xem đơn hàng" }).getAttribute("href");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Thanh toán ngay" }).click();
+  await expect(page.getByRole("heading", { name: "Gateway" })).toBeVisible();
+
+  // The gateway adds its own values to the address. They are not proof of anything.
+  await page.goto(`${orderPath}?code=00&cancel=false&status=PAID&orderCode=1`);
+  await expect(page.getByText(/Đã thanh toán/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thanh toán ngay" })).toHaveCount(0);
 });

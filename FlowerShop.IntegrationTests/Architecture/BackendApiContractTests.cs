@@ -20,7 +20,7 @@ public sealed class BackendApiContractTests
     public void RestInventory_ShouldMatchControllerRoutesRolesAndBindings()
     {
         var expected = ReadManifest().Where(x => x.Protocol == "REST").ToArray();
-        Assert.Equal(58, expected.Length);
+        Assert.Equal(61, expected.Length);
         var actual = new List<RouteContract>();
         foreach (var controller in Controllers())
         {
@@ -151,8 +151,8 @@ public sealed class BackendApiContractTests
             if (!File.Exists(Path.Combine(dir.FullName, "FlowerShop.slnx"))) continue;
             var manifest = JsonSerializer.Deserialize<RouteContract[]>(File.ReadAllText(Path.Combine(dir.FullName, "docs", "backend-api-contract.json")), new JsonSerializerOptions(JsonSerializerDefaults.Web));
             Assert.NotNull(manifest);
-            Assert.Equal(64, manifest.Length);
-            Assert.Equal(64, manifest.Select(Key).Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(67, manifest.Length);
+            Assert.Equal(67, manifest.Select(Key).Distinct(StringComparer.Ordinal).Count());
             return manifest;
         }
         throw new InvalidOperationException("Run API contract tests inside the FlowerShop repository.");

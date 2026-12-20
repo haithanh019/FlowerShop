@@ -132,6 +132,32 @@ it("cancels a pending order once and shows the new status", async () => {
   expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
 });
 
+it("asks the Backend about the money and shows the order as paid", async () => {
+  const payment = { method: 2, status: 0, expiresAt: "2026-12-20T20:45:00" };
+  responses["orders.detail"] = () => Response.json({ ...detail, payments: [payment] });
+  responses["orders.refreshPayment"] = () => Response.json({ paymentStatus: 0 });
+  responses["orders.openPayment"] = () => {
+    responses["orders.detail"] = () =>
+      Response.json({ ...detail, payments: [{ ...payment, status: 2 }] });
+    return Response.json({ status: 409, code: "ONLINE_PAYMENT_ALREADY_RECEIVED" }, { status: 409 });
+  };
+  show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText(/03:45/)).toBeInTheDocument();
+  expect(screen.getByText(/tự cập nhật/)).toBeInTheDocument();
+  // The money arrived just before the customer pressed the button again.
+  fireEvent.click(screen.getByRole("button", { name: "Thanh toán ngay" }));
+  expect(await screen.findByText(/Đã thanh toán/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Thanh toán ngay" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Hủy đơn hàng" }));
+  expect(screen.getByText(/sẽ hoàn lại số tiền/)).toBeInTheDocument();
+});
+
+it("does not check payments of COD orders", async () => {
+  show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText(/Tiền mặt khi nhận hoa/)).toBeInTheDocument();
+  expect(fetch.mock.calls.map(([path]) => path)).toEqual([`/api/private/orders.detail/${orderId}`]);
+});
+
 it("shows the real status when the shop confirmed the order first", async () => {
   responses["orders.cancel"] = () => {
     responses["orders.detail"] = () => Response.json({ ...detail, status: 1 });

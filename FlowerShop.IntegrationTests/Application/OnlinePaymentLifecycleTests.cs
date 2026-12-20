@@ -1,16 +1,24 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Services;
+using FlowerShop.Domain.Common;
 using FlowerShop.Domain.Entities;
 using FlowerShop.Domain.Enums;
+using FlowerShop.Domain.Interfaces;
 using FlowerShop.Infrastructure.Data;
+using FlowerShop.Infrastructure.Payments;
 using FlowerShop.IntegrationTests.Helpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace FlowerShop.IntegrationTests.Application;
@@ -119,6 +127,125 @@ public sealed class OnlinePaymentLifecycleTests
         }, enabled: false);
     }
 
+    [Fact]
+    public async Task Link_ShouldBeReusedUntilTheGatewayClosesIt()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            var first = await OpenAsync(s, orderId);
+            Assert.Equal(first, await OpenAsync(s, orderId));
+            Assert.Equal(DateTimeKind.Utc, first.ExpiresAtUtc.Kind);
+            var reference = Assert.Single(s.Gateway.Links).Key;
+
+            // The customer pressed "cancel" on the gateway page and tries again.
+            s.Gateway.Links[reference] = new(GatewayLinkStatus.Closed, 0m, null);
+            Assert.NotEqual(first.CheckoutUrl, (await OpenAsync(s, orderId)).CheckoutUrl);
+            Assert.Equal(2, s.Gateway.Links.Count);
+
+            var other = await Assert.ThrowsAsync<BusinessException>(() => RunAsync<IOnlinePaymentService, PaymentLinkDto>(
+                s, x => x.OpenLinkAsync(s.Admin.Id, orderId)));
+            Assert.Equal("ORDER_NOT_FOUND", other.Message);
+
+            await s.Db.Payments.Where(x => x.OrderId == orderId)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.ExpiresAt, DateTime.UtcNow.AddSeconds(-1)));
+            await ExpectConflictAsync("ONLINE_PAYMENT_EXPIRED", () => OpenAsync(s, orderId));
+        });
+    }
+
+    [Fact]
+    public async Task LostLink_ShouldBeReplacedWithoutTwoUsableLinks()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            s.Gateway.LoseNextAnswer = true;
+            await Assert.ThrowsAsync<PaymentGatewayException>(() => OpenAsync(s, orderId));
+            var lost = Assert.Single(s.Gateway.Links).Key;
+            // Another request could still be waiting for the gateway.
+            await ExpectConflictAsync("PAYMENT_LINK_BUSY", () => OpenAsync(s, orderId));
+            await s.Db.PaymentAttempts.Where(x => x.Reference == lost)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.CreatedAt, DateTime.UtcNow.AddMinutes(-2)));
+            await OpenAsync(s, orderId);
+            Assert.Equal(GatewayLinkStatus.Closed, s.Gateway.Links[lost].Status);
+            Assert.Single(s.Gateway.Links.Values, x => x.Status == GatewayLinkStatus.Open);
+        });
+    }
+
+    [Fact]
+    public async Task Refresh_ShouldFindMoneyWithoutTheGatewayMessage()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            Task<PaymentStateDto> RefreshAsync() => RunAsync<IOnlinePaymentService, PaymentStateDto>(
+                s, x => x.RefreshAsync(s.Customer.Id, orderId));
+            Assert.Equal(PaymentStatus.Pending, (await RefreshAsync()).PaymentStatus);
+            await OpenAsync(s, orderId);
+            var reference = Assert.Single(s.Gateway.Links).Key;
+
+            // Two transfers: the first one is too small.
+            s.Gateway.Links[reference] = new(GatewayLinkStatus.Open, 1000m, "TX-A");
+            Assert.Equal(PaymentStatus.Pending, (await RefreshAsync()).PaymentStatus);
+            Assert.Equal("AMOUNT_MISMATCH", (await PaymentAsync(s, orderId)).FailureReason);
+            s.Gateway.Links[reference] = new(GatewayLinkStatus.Paid, Total, "TX-B");
+            Assert.Equal(PaymentStatus.Paid, (await RefreshAsync()).PaymentStatus);
+            Assert.Null((await PaymentAsync(s, orderId)).FailureReason);
+            await ExpectConflictAsync("ONLINE_PAYMENT_ALREADY_RECEIVED", () => OpenAsync(s, orderId));
+        });
+    }
+
+    [Fact]
+    public async Task WebhookHttp_ShouldAcceptOnlySignedMessagesAndRecordOnce()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            await OpenAsync(s, orderId);
+            var reference = Assert.Single(s.Gateway.Links).Key;
+            s.Gateway.Links[reference] = new(GatewayLinkStatus.Paid, Total, "TX-W");
+            using var client = s.Host.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+            async Task ExpectAsync(string body, HttpStatusCode status)
+            {
+                using var content = new StringContent(body, Encoding.UTF8, "application/json");
+                using var response = await client.PostAsync("/api/payments/payos/webhook", content);
+                Assert.Equal(status, response.StatusCode);
+            }
+
+            await ExpectAsync("forged " + reference, HttpStatusCode.BadRequest);
+            Assert.Equal(PaymentStatus.Pending, (await PaymentAsync(s, orderId)).Status);
+            await ExpectAsync("signed 123", HttpStatusCode.NoContent);
+            await ExpectAsync("signed " + reference, HttpStatusCode.NoContent);
+            await ExpectAsync("signed " + reference, HttpStatusCode.NoContent);
+            Assert.Equal(PaymentStatus.Paid, (await PaymentAsync(s, orderId)).Status);
+            Assert.Equal(1, await EventsAsync(s, orderId, NotificationEventKind.PaymentReceived));
+        });
+    }
+
+    [Fact]
+    public async Task PayOSGateway_ShouldVerifyTheSignatureOfTheExactMessage()
+    {
+        // Values invented for this test; nothing is sent to payOS.
+        using var gateway = new PayOSGateway(new PayOSSettings("client", "key", "checksum",
+            new Uri("https://api.example.invalid"), new Uri("https://shop.example.invalid")), NullLogger<PayOSGateway>.Instance);
+        const string data = """
+            {"accountNumber":"12345678","amount":300000,"code":"00","currency":"VND","desc":"success","description":"FS0000123","orderCode":123,"paymentLinkId":"link","reference":"TX","transactionDateTime":"2026-12-20 18:25:00"}
+            """;
+        // payOS signs "key=value" pairs in alphabetical order.
+        const string signed = "accountNumber=12345678&amount=300000&code=00&currency=VND&desc=success&description=FS0000123" +
+            "&orderCode=123&paymentLinkId=link&reference=TX&transactionDateTime=2026-12-20 18:25:00";
+        var signature = Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes("checksum"), Encoding.UTF8.GetBytes(signed)));
+        string Body(string content) => $$"""{"code":"00","desc":"success","success":true,"data":{{content}},"signature":"{{signature}}"}""";
+
+        Assert.Equal(123, await gateway.ReadWebhookReferenceAsync(Body(data)));
+        Assert.Null(await gateway.ReadWebhookReferenceAsync(Body(data.Replace("300000", "300001"))));
+        Assert.Null(await gateway.ReadWebhookReferenceAsync("{}"));
+        Assert.Null(await gateway.ReadWebhookReferenceAsync("not json"));
+    }
+
+    private static Task<PaymentLinkDto> OpenAsync(State s, Guid orderId) =>
+        RunAsync<IOnlinePaymentService, PaymentLinkDto>(s, x => x.OpenLinkAsync(s.Customer.Id, orderId));
+
     private static async Task<TResult> RunAsync<TService, TResult>(State s, Func<TService, Task<TResult>> action)
         where TService : notnull
     {
@@ -165,8 +292,10 @@ public sealed class OnlinePaymentLifecycleTests
         var connection = Environment.GetEnvironmentVariable("FLOWERSHOP_TEST_CONNECTION_STRING")
             ?? throw new InvalidOperationException("Missing FLOWERSHOP_TEST_CONNECTION_STRING.");
         using var factory = new TestApiFactory(connection);
-        using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.Replace(ServiceDescriptor.Singleton(new OnlinePaymentSettings(enabled, OnlinePaymentSettings.DefaultHoldTime)))));
+        var gateway = new FakeGateway();
+        using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services
+            .AddSingleton<IPaymentGateway>(gateway)
+            .Replace(ServiceDescriptor.Singleton(new OnlinePaymentSettings(enabled, OnlinePaymentSettings.DefaultHoldTime)))));
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FlowerShopDbContext>();
         User NewUser(UserRole role) => new()
@@ -188,7 +317,7 @@ public sealed class OnlinePaymentLifecycleTests
                 new CartItem { CartId = cart.Id, ProductId = product.Id, Quantity = 2 });
             await db.SaveChangesAsync();
             db.ChangeTracker.Clear();
-            await action(new State(host, db, customer, admin, product, address));
+            await action(new State(host, db, gateway, customer, admin, product, address));
         }
         finally
         {
@@ -208,6 +337,33 @@ public sealed class OnlinePaymentLifecycleTests
         }
     }
 
-    private sealed record State(WebApplicationFactory<FlowerShop.API.Program> Host, FlowerShopDbContext Db,
+    private sealed class FakeGateway : IPaymentGateway
+    {
+        public ConcurrentDictionary<long, GatewayLinkState> Links { get; } = new();
+        public bool LoseNextAnswer { get; set; }
+
+        public Task<string> CreateLinkAsync(long reference, Guid orderId, decimal amount, DateTime expiresAtUtc,
+            CancellationToken cancellationToken = default)
+        {
+            Assert.True(Links.TryAdd(reference, new(GatewayLinkStatus.Open, 0m, null)));
+            if (!LoseNextAnswer) return Task.FromResult($"https://pay.example.invalid/{reference}");
+            LoseNextAnswer = false;
+            throw new PaymentGatewayException(new TimeoutException());
+        }
+
+        public Task<GatewayLinkState?> GetStateAsync(long reference, CancellationToken cancellationToken = default)
+            => Task.FromResult(Links.GetValueOrDefault(reference));
+
+        public Task CancelLinkAsync(long reference, CancellationToken cancellationToken = default)
+        {
+            Links[reference] = Links[reference] with { Status = GatewayLinkStatus.Closed };
+            return Task.CompletedTask;
+        }
+
+        public Task<long?> ReadWebhookReferenceAsync(string body) => Task.FromResult(
+            body.StartsWith("signed ", StringComparison.Ordinal) ? long.Parse(body[7..]) : (long?)null);
+    }
+
+    private sealed record State(WebApplicationFactory<FlowerShop.API.Program> Host, FlowerShopDbContext Db, FakeGateway Gateway,
         User Customer, User Admin, Product Product, UserAddress Address);
 }

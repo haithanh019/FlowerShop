@@ -1,6 +1,6 @@
 # Checkout and Voucher — 6.8
 
-`/checkout` places one order from the whole cart: address, optional voucher, optional note, cash on delivery (the only method the Backend accepts).
+`/checkout` places one order from the whole cart: address, optional voucher, optional note, and cash on delivery or bank transfer. `orders.quote` names the methods that work for the current total; without payOS keys the Backend names only COD.
 
 ## No duplicate orders
 
@@ -8,6 +8,11 @@
 - If no usable answer arrives (timeout, lost connection, 5xx, unreadable response), the order may exist. The page then keeps the exact request and only offers "Kiểm tra lại", which sends the same ID and the same content: the Backend returns the existing order, or creates it once.
 - A 400, 404 or 409 means that no order was created, so the form is available again.
 - The request is kept in the page only. After a reload the customer can look in [order history](orders.md).
+
+## Bank transfer
+
+- The order is saved first and keeps its stock until `payment.expiresAt`. The customer then opens the payOS page with “Thanh toán ngay”, here or later on the [order page](orders.md).
+- The values that payOS adds to the return address are ignored. Only the Backend decides whether an order is paid.
 
 ## Amounts
 

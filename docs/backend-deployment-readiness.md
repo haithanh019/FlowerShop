@@ -26,12 +26,17 @@ Reviewed baseline: develop, 2026-12-01. Scope: application startup, browser inte
 | Cloudinary__ApiKey | secret store value |
 | Cloudinary__ApiSecret | secret store value |
 | Checkout__VoucherRedemptionEnabled | true or false (explicit); choose false for conservative initial deployment if not yet approved |
+| PayOS__ClientId, PayOS__ApiKey, PayOS__ChecksumKey | payOS keys, all three or none. Without them customers can only pay COD |
+| PayOS__BaseUrl | optional, defaults to https://api-merchant.payos.vn |
+| WebApp__BaseUrl | address of the website, e.g. https://shop.example.invalid. Customers return there after paying. appsettings.json has the local address; deployment with payOS needs an HTTPS one |
 | Shipping__Fee | delivery fee for every order, whole VND, e.g. 30000; 0 for free delivery. Required for deployment; Development defaults to 0 |
 | Shipping__FreeFrom | optional: free delivery from this subtotal before the discount, whole VND, e.g. 500000 |
 | Cors__AllowedOrigins__0 | https://shop.example.invalid (optional for same-origin) |
 | Cors__AllowedOrigins__1 | https://admin.example.invalid (only if a distinct origin actually exists) |
 
 Examples use reserved .invalid names; replace them. For Development use a trusted local HTTPS API profile and configure local FE origin (e.g. http://localhost:3000) only if needed. Use user secrets or environment variables outside git. For Testing use FLOWERSHOP_TEST_CONNECTION_STRING and never point at production; avoid setting deployment overrides globally. For Staging set its own logging policy and isolated database/secrets. The base appsettings AllowedHosts wildcard remains for local compatibility; startup rejects it in deployed environments. Never use Testing or Development to bypass production validation.
+
+Register `https://<API address>/api/payments/payos/webhook` as the webhook of the payment channel on my.payos.vn. Without it, payments are found when the customer opens the order page.
 
 ## Deployment baseline
 

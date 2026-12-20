@@ -71,6 +71,9 @@ public sealed class UnitOfWork(FlowerShopDbContext context) : IUnitOfWork
         var result = await operation(cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        // Nothing is pending now. A later transaction in this scope must read the
+        // rows again after taking its lock, not reuse these tracked copies.
+        context.ChangeTracker.Clear();
         return result;
     }
 

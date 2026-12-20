@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddSingleton(new OnlinePaymentSettings(false, OnlinePaymentSettings.DefaultHoldTime));
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IOnlinePaymentSettlementService, OnlinePaymentSettlementService>();
+        services.AddScoped<IOnlinePaymentService, OnlinePaymentService>();
         services.AddScoped<IAdminOrderStatusService, AdminOrderStatusService>();
         services.AddScoped<IOrderCancellationService, OrderCancellationService>();
         services.AddScoped<ICodPaymentSettlementService, CodPaymentSettlementService>();

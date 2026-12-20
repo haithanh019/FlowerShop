@@ -1,4 +1,4 @@
-import { DISCOUNT_TYPE } from "@/constants/enums";
+import { CHECKOUT_PAYMENT_METHODS, DISCOUNT_TYPE } from "@/constants/enums";
 import { mapOrderItems, mapPrice } from "@/features/orders/order-dto";
 import { ApiError } from "@/lib/api/api-error";
 import { requestPrivateApi } from "@/lib/api/private-client";
@@ -7,10 +7,20 @@ import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
 
 export function mapQuote(value) {
-  if (!isRecord(value) || !(value.voucherCode === null || isNonBlankString(value.voucherCode))) {
+  if (
+    !isRecord(value) ||
+    !(value.voucherCode === null || isNonBlankString(value.voucherCode)) ||
+    !Array.isArray(value.paymentMethods)
+  ) {
     throw new TypeError("Invalid quote from the API");
   }
-  return Object.freeze({ voucherCode: value.voucherCode, ...mapPrice(value) });
+  return Object.freeze({
+    voucherCode: value.voucherCode,
+    paymentMethods: CHECKOUT_PAYMENT_METHODS.filter((method) =>
+      value.paymentMethods.includes(method),
+    ),
+    ...mapPrice(value),
+  });
 }
 
 function mapVoucher(value) {

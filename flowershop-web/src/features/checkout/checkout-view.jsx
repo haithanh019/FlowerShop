@@ -17,6 +17,7 @@ import { useCart } from "@/features/cart/use-cart";
 import { isOrderRefused, isOrderUncertain } from "@/features/checkout/checkout-service";
 import { checkoutSchema } from "@/features/checkout/checkout.schema";
 import OrderSuccess from "@/features/checkout/order-success";
+import PaymentMethods from "@/features/checkout/payment-methods";
 import PriceSummary from "@/features/checkout/price-summary";
 import ShippingAddress from "@/features/checkout/shipping-address";
 import { usePlaceOrder, usePreviewVoucher, useQuote } from "@/features/checkout/use-checkout";
@@ -45,6 +46,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   const preview = usePreviewVoucher(accountId);
   const [chosenId, setChosenId] = useState(null);
   const [quote, setQuote] = useState(null);
+  const [chosenMethod, setChosenMethod] = useState(PAYMENT_METHOD.CashOnDelivery);
   const {
     register,
     control,
@@ -65,6 +67,11 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   const unavailable = cart.items.some(({ isAvailable }) => !isAvailable);
   const plain = useQuote(accountId, cart.subtotal, !unavailable);
   const price = applied ?? plain.data;
+  // The Backend offers only the methods that work for this total.
+  const methods = price?.paymentMethods ?? [PAYMENT_METHOD.CashOnDelivery];
+  const paymentMethod = methods.includes(chosenMethod)
+    ? chosenMethod
+    : PAYMENT_METHOD.CashOnDelivery;
   const locked = busy || preview.isPending;
   const address =
     addresses.data?.find(({ id }) => id === chosenId) ??
@@ -103,7 +110,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
     }
     const refused = await onOrder({
       shippingAddressId: address.id,
-      paymentMethod: PAYMENT_METHOD.CashOnDelivery,
+      paymentMethod,
       note: note || null,
       voucherCode: voucherCode || null,
       expectedTotalAmount: price.totalAmount,
@@ -192,9 +199,12 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
             </div>
           </Panel>
           <Panel id="checkout-payment" title="Thanh toán và ghi chú">
-            <p className="mb-4 text-sm text-foreground">
-              Thanh toán bằng tiền mặt khi nhận hoa (COD).
-            </p>
+            <PaymentMethods
+              methods={methods}
+              selected={paymentMethod}
+              onSelect={setChosenMethod}
+              disabled={busy}
+            />
             <FormField
               label="Ghi chú cho cửa hàng"
               description="Không bắt buộc."
@@ -281,7 +291,8 @@ export default function CheckoutView({ accountId }) {
     sending.current = true;
     setBusy(true);
     try {
-      setOrder(await placeOrder.mutateAsync(request));
+      const result = await placeOrder.mutateAsync(request);
+      setOrder({ ...result, paymentMethod: request.paymentMethod });
     } catch (error) {
       if (isOrderUncertain(error)) setUnresolved(request);
       else if (isOrderRefused(error)) {
@@ -347,7 +358,7 @@ export default function CheckoutView({ accountId }) {
     );
   }
 
-  if (order) return <OrderSuccess order={order} />;
+  if (order) return <OrderSuccess accountId={accountId} order={order} />;
   return (
     <>
       <h1 className="mb-8 font-display text-3xl font-semibold text-primary sm:text-4xl">

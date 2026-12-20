@@ -39,8 +39,10 @@ const order = {
 };
 const failure = (status, code) => Response.json({ status, code }, { status });
 let responses;
+let paymentMethods;
 
 beforeEach(() => {
+  paymentMethods = [1];
   responses = {
     "cart.get": () =>
       Response.json({ cartId: null, items: [item], totalQuantity: 2, subtotal: 200000 }),
@@ -49,8 +51,8 @@ beforeEach(() => {
     "orders.quote": (body) =>
       Response.json(
         body.voucherCode
-          ? { voucherCode: "HOA10", ...price }
-          : { voucherCode: null, ...price, discountAmount: 0, totalAmount: 200000 },
+          ? { voucherCode: "HOA10", paymentMethods, ...price }
+          : { voucherCode: null, paymentMethods, ...price, discountAmount: 0, totalAmount: 200000 },
       ),
     "orders.checkout": () => Response.json(order, { status: 201 }),
   };
@@ -108,6 +110,41 @@ it("orders once with the default address, COD and no voucher", async () => {
       expectedTotalAmount: 200000,
     },
   ]);
+});
+
+it("orders with a bank transfer and then offers the payment page", async () => {
+  // 3 is a method that this website does not know how to handle.
+  paymentMethods = [1, 2, 3];
+  responses["orders.openPayment"] = () => failure(503, "BACKEND_UNAVAILABLE");
+  show();
+  await readyButton();
+  expect(screen.getByRole("radio", { name: /Tiền mặt/ })).toBeChecked();
+  expect(screen.queryByRole("radio", { name: "VNPay" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("radio", { name: "Chuyển khoản ngân hàng" }));
+  fireEvent.click(await readyButton());
+  expect(
+    await screen.findByRole("heading", { level: 1, name: "Đơn hàng đang chờ thanh toán" }),
+  ).toHaveFocus();
+  expect(bodies("orders.checkout")[0]).toMatchObject({ paymentMethod: 2 });
+  const pay = screen.getByRole("button", { name: "Thanh toán ngay" });
+  fireEvent.click(pay);
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(pay).toBeEnabled();
+});
+
+it("returns to COD when the transfer is no longer offered", async () => {
+  paymentMethods = [1, 2];
+  show();
+  await readyButton();
+  fireEvent.click(screen.getByRole("radio", { name: "Chuyển khoản ngân hàng" }));
+  paymentMethods = [1];
+  const input = screen.getByLabelText("Nhập mã");
+  fireEvent.change(input, { target: { value: "HOA10" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(await screen.findByText(/Phương thức thanh toán: Tiền mặt/)).toBeInTheDocument();
+  fireEvent.click(await readyButton());
+  expect(await screen.findByText("FS-TEST")).toBeInTheDocument();
+  expect(bodies("orders.checkout")[0]).toMatchObject({ paymentMethod: 1 });
 });
 
 it("checks a voucher before the order and shows the Backend total", async () => {
@@ -191,7 +228,13 @@ it("asks for the amounts again when the total changed, before another order", as
   expect(await screen.findByText(/Đã áp dụng mã HOA10/)).toBeInTheDocument();
   responses["orders.checkout"] = () => failure(409, "CHECKOUT_TOTAL_CHANGED");
   responses["orders.quote"] = () =>
-    Response.json({ voucherCode: null, ...price, shippingFee: 30000, totalAmount: 230000 });
+    Response.json({
+      voucherCode: null,
+      paymentMethods,
+      ...price,
+      shippingFee: 30000,
+      totalAmount: 230000,
+    });
   fireEvent.click(await readyButton());
   expect(await screen.findByText(/Tổng tiền vừa thay đổi/)).toBeInTheDocument();
   expect(await screen.findByText(/230\.000\s*₫/)).toBeInTheDocument();

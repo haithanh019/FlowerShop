@@ -1,5 +1,10 @@
-import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
-import { mapOrderDetail, mapOrderSummary, ORDER_PAGE_SIZE } from "@/features/orders/order-service";
+import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from "@/constants/enums";
+import {
+  isAwaitingPayment,
+  mapOrderDetail,
+  mapOrderSummary,
+  ORDER_PAGE_SIZE,
+} from "@/features/orders/order-service";
 import { isCount, mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
 import { isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
@@ -15,11 +20,16 @@ const NEXT_STEPS = Object.freeze({
 
 // Cash is recorded while the order is on its way, and before it counts as delivered.
 export function needsCodCollection({ status, payment }) {
-  return status === ORDER_STATUS.Shipping && payment?.status === PAYMENT_STATUS.Pending;
+  return (
+    status === ORDER_STATUS.Shipping &&
+    payment?.method === PAYMENT_METHOD.CashOnDelivery &&
+    payment.status === PAYMENT_STATUS.Pending
+  );
 }
 
 export function getNextStep(order) {
-  return needsCodCollection(order) ? null : (NEXT_STEPS[order.status] ?? null);
+  if (needsCodCollection(order) || isAwaitingPayment(order)) return null;
+  return NEXT_STEPS[order.status] ?? null;
 }
 
 export function canAdminCancel({ status }) {

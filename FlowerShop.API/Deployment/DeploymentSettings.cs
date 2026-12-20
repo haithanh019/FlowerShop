@@ -1,5 +1,6 @@
 using System.Globalization;
 using FlowerShop.Application.Common.Pricing;
+using FlowerShop.Infrastructure.Payments;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Data.SqlClient;
 
@@ -13,14 +14,16 @@ public sealed class DeploymentSettings
     public string[] AllowedOrigins { get; }
     public bool? VoucherRedemptionEnabled { get; }
     public ShippingPolicy? Shipping { get; }
+    public PayOSSettings? PayOS { get; }
 
     private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled,
-        ShippingPolicy? shipping)
+        ShippingPolicy? shipping, PayOSSettings? payOS)
     {
         ConnectionString = connectionString;
         AllowedOrigins = origins;
         VoucherRedemptionEnabled = voucherEnabled;
         Shipping = shipping;
+        PayOS = payOS;
     }
 
     public static DeploymentSettings Load(IConfiguration configuration, bool deployed)
@@ -60,6 +63,8 @@ public sealed class DeploymentSettings
             throw new InvalidOperationException("Shipping:FreeFrom requires Shipping:Fee and must be above 0.");
         var shipping = shippingFee is { } fee ? new ShippingPolicy(fee, freeFrom) : null;
 
+        var payOS = ReadPayOS(configuration, deployed);
+
         if (deployed)
         {
             if (voucherEnabled is null)
@@ -83,7 +88,31 @@ public sealed class DeploymentSettings
                 if (string.IsNullOrWhiteSpace(configuration[$"Cloudinary:{field}"]))
                     throw new InvalidOperationException($"Cloudinary:{field} is required for deployment.");
         }
-        return new DeploymentSettings(connection, origins, voucherEnabled, shipping);
+        return new DeploymentSettings(connection, origins, voucherEnabled, shipping, payOS);
+    }
+
+    // Without any key the shop offers COD only. A half-filled section is a mistake.
+    private static PayOSSettings? ReadPayOS(IConfiguration configuration, bool deployed)
+    {
+        var keys = new[] { "ClientId", "ApiKey", "ChecksumKey" }
+            .Select(name => configuration[$"PayOS:{name}"]).ToArray();
+        if (keys.All(string.IsNullOrWhiteSpace)) return null;
+        if (keys.Any(string.IsNullOrWhiteSpace))
+            throw new InvalidOperationException("PayOS:ClientId, PayOS:ApiKey and PayOS:ChecksumKey are required together.");
+        return new PayOSSettings(keys[0]!, keys[1]!, keys[2]!,
+            ReadBaseUrl(configuration, "PayOS:BaseUrl", true) ?? new Uri("https://api-merchant.payos.vn"),
+            ReadBaseUrl(configuration, "WebApp:BaseUrl", deployed)
+                ?? throw new InvalidOperationException("WebApp:BaseUrl is required with PayOS: customers return there after paying."));
+    }
+
+    private static Uri? ReadBaseUrl(IConfiguration configuration, string key, bool httpsOnly)
+    {
+        var text = configuration[key];
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.PathAndQuery != "/" || uri.UserInfo.Length > 0 ||
+            (uri.Scheme != Uri.UriSchemeHttps && (httpsOnly || uri.Scheme != Uri.UriSchemeHttp)))
+            throw new InvalidOperationException($"{key} must be an address such as https://shop.example, without a path.");
+        return uri;
     }
 
     private static decimal? ReadMoney(IConfiguration configuration, string key)

@@ -53,7 +53,11 @@ export async function handleCartFixture(request, response, url) {
   }
   if (url.pathname === "/api/orders/checkout/quote") {
     return !body.voucherCode || body.voucherCode === "HOA50"
-      ? send(200, { voucherCode: body.voucherCode, ...price(body.voucherCode) })
+      ? send(200, {
+          voucherCode: body.voucherCode,
+          paymentMethods: [1, 2],
+          ...price(body.voucherCode),
+        })
       : send(404, { detail: "VOUCHER_NOT_FOUND" });
   }
   if (url.pathname === "/api/orders/checkout") {
@@ -75,7 +79,7 @@ export async function handleCartFixture(request, response, url) {
       shippingCountryCode: "VN",
       shippingPostalCode: null,
       note: body.note,
-      payments: [{ method: 1, status: 0 }],
+      payments: [{ method: body.paymentMethod, status: 0, expiresAt: "2026-12-20T10:23:39.769" }],
       totalQuantity: total(items.map(({ quantity }) => quantity)),
       // Like the Backend: UTC without the "Z".
       createdAt: "2026-12-20T10:08:39.769",
@@ -90,6 +94,15 @@ export async function handleCartFixture(request, response, url) {
     const order = [...orders.values()].find((value) => value.orderId === orderId);
     if (!order) return send(404, { detail: "ORDER_NOT_FOUND" });
     if (action === "cancel") order.status = 5;
+    if (action === "payment") {
+      if (url.pathname.endsWith("/link")) {
+        order.payAttempted = true;
+        return send(200, { checkoutUrl: "https://pay.example.test/web/1" });
+      }
+      // The money arrives after the customer has opened the payment page.
+      if (order.payAttempted) order.payments = [{ ...order.payments[0], status: 2 }];
+      return send(200, { paymentStatus: order.payments[0].status });
+    }
     return send(200, order);
   }
   if (request.method === "GET") {

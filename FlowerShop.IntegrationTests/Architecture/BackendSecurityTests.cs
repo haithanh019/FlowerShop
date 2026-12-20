@@ -48,6 +48,7 @@ public sealed class BackendSecurityTests
             ["ReviewsController"] = (Customer, 5), ["AdminVouchersController"] = (Admin, 5),
             ["AdminOrderManagementController"] = (Admin, 3), ["UserAddressesController"] = (Customer, 6),
             ["NotificationsController"] = (Customer, 4), ["ProductsController"] = (Public, 2),
+            ["OnlinePaymentsController"] = (Customer, 2), ["PayOSWebhookController"] = (Public, 1),
             ["CategoriesController"] = (Public, 2), ["AdminProductsController"] = (Admin, 2)
         };
         var controllers = typeof(global::FlowerShop.API.Program).Assembly.GetTypes()
@@ -84,7 +85,7 @@ public sealed class BackendSecurityTests
                 }
             }
         }
-        Assert.Equal(64, total);
+        Assert.Equal(67, total);
     }
 
     [Fact]
@@ -99,6 +100,7 @@ public sealed class BackendSecurityTests
             "/api/me/profile", "/api/reviews/me", "/api/reviews/eligible-items", "/api/me/addresses", $"/api/me/addresses/{id}",
             "/api/notifications", Unread);
         Add(Customer, HttpMethod.Post, "/api/cart/items", "/api/orders/checkout", "/api/orders/checkout/quote", "/api/vouchers/preview",
+            $"/api/orders/{id}/payment/link", $"/api/orders/{id}/payment/refresh",
             $"/api/orders/{id}/cancel", "/api/reviews", "/api/me/addresses");
         Add(Customer, HttpMethod.Put, $"/api/cart/items/{id}", "/api/me/profile", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
         Add(Customer, HttpMethod.Delete, $"/api/cart/items/{id}", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
@@ -114,7 +116,7 @@ public sealed class BackendSecurityTests
             $"/api/products/{id}/images/order", $"/api/admin/vouchers/{id}");
         Add(Admin, HttpMethod.Delete, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}");
         Add(Admin, HttpMethod.Patch, $"/api/admin/reviews/{id}/status", $"/api/admin/vouchers/{id}/status", $"/api/admin/orders/{id}/status");
-        Assert.Equal(55, routes.Count);
+        Assert.Equal(57, routes.Count);
         var aliceToken = Token(f, ClaimsFor(f.Alice));
         var adminToken = Token(f, ClaimsFor(f.Administrator));
         foreach (var (role, method, path) in routes)

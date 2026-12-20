@@ -14,8 +14,8 @@ function Section({ title, children }) {
   );
 }
 
-// The same order for the customer and for the shop. The actions are passed as children.
-export default function OrderContent({ order, customerEmail, titleRef, children }) {
+// The same order for the customer and for the shop. The actions are passed as children; notice comes first.
+export default function OrderContent({ order, customerEmail, titleRef, notice, children }) {
   return (
     <>
       <div className="mb-8 grid gap-3">
@@ -40,6 +40,7 @@ export default function OrderContent({ order, customerEmail, titleRef, children 
         </div>
       </div>
       <div className="grid gap-6">
+        {notice}
         <Section title="Sản phẩm">
           <OrderItems items={order.items} />
           <div className="mt-4">

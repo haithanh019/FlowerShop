@@ -63,7 +63,10 @@ describe("backend enum contract", () => {
     assert.deepEqual(JWT_ROLES, { Customer: "Customer", Admin: "Admin" });
   });
   it("supports COD only for checkout", () => {
-    assert.deepEqual(CHECKOUT_PAYMENT_METHODS, [PAYMENT_METHOD.CashOnDelivery]);
+    assert.deepEqual(CHECKOUT_PAYMENT_METHODS, [
+      PAYMENT_METHOD.CashOnDelivery,
+      PAYMENT_METHOD.BankTransfer,
+    ]);
     assert.ok(Object.isFrozen(CHECKOUT_PAYMENT_METHODS));
   });
   it("provides a label for every enum member", () => {

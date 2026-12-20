@@ -5,6 +5,12 @@ namespace FlowerShop.Domain.Interfaces.Repositories;
 
 public interface IOutboxRepository
 {
+    Task<IReadOnlyList<DateTime>> GetCreationTimesAsync(
+        OutboxMessageKind kind,
+        Guid subjectId,
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default);
+
     // Old news is worse than none: gives up messages that could not be sent for too long.
     Task ExpireAsync(
         DateTime createdBeforeUtc,

@@ -22,6 +22,51 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FlowerShop.Domain.Entities.AccountToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("binary(32)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AccountTokens_TokenHash");
+
+                    b.HasIndex("UserId", "Purpose")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AccountTokens_UserId_Purpose");
+
+                    b.ToTable("AccountTokens", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AccountTokens_Purpose_Valid", "[Purpose] IN (1, 2)");
+                        });
+                });
+
             modelBuilder.Entity("FlowerShop.Domain.Entities.Cart", b =>
                 {
                     b.Property<Guid>("Id")
@@ -393,6 +438,8 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                         .HasDatabaseName("IX_OutboxMessages_Pending_NextAttemptAt")
                         .HasFilter("[Status] = 0");
 
+                    b.HasIndex("SubjectId", "Kind", "CreatedAt");
+
                     b.ToTable("OutboxMessages", null, t =>
                         {
                             t.HasCheckConstraint("CK_OutboxMessages_Status_Valid", "[Status] IN (0, 1, 2)");
@@ -760,6 +807,11 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("int");
 
+                    b.Property<int>("SessionVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
@@ -937,6 +989,17 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                             t.HasCheckConstraint("CK_Vouchers_UsedCount_Limit", "[UsageLimit] IS NULL OR [UsedCount] <= [UsageLimit]");
                         });
+                });
+
+            modelBuilder.Entity("FlowerShop.Domain.Entities.AccountToken", b =>
+                {
+                    b.HasOne("FlowerShop.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FlowerShop.Domain.Entities.Cart", b =>

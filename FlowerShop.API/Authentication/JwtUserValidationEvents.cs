@@ -27,8 +27,12 @@ public sealed class JwtUserValidationEvents(
             return;
         }
 
-        if (!await userAccessService.IsActiveWithRoleAsync(
-                userId, roles[0].Value, context.HttpContext.RequestAborted))
+        // Tokens from before this claim existed belong to version 0.
+        var versions = principal.FindAll(JwtTokenService.SessionVersionClaim).Select(x => x.Value).ToArray();
+        var version = 0;
+        if (versions.Length > 1 || (versions.Length == 1 && !int.TryParse(versions[0], out version)) ||
+            !await userAccessService.IsSessionValidAsync(
+                userId, roles[0].Value, version, context.HttpContext.RequestAborted))
             context.Fail("Token is no longer valid.");
     }
 }

@@ -38,9 +38,9 @@ public sealed class BackendSecurityTests
     {
         var reviewed = new Dictionary<string, (string Role, int Count)>(StringComparer.Ordinal)
         {
-            ["AuthController"] = (Public, 2), ["CartController"] = (Customer, 4),
+            ["AuthController"] = (Public, 5), ["CartController"] = (Customer, 4),
             ["CheckoutController"] = (Customer, 2), ["VouchersController"] = (Customer, 2),
-            ["OrdersController"] = (Customer, 2), ["UserProfileController"] = (Customer, 2),
+            ["OrdersController"] = (Customer, 2), ["UserProfileController"] = (Customer, 3),
             ["ProductStockController"] = (Admin, 2), ["AdminReviewsController"] = (Admin, 2),
             ["ProductReviewsController"] = (Public, 2), ["ProductCommandsController"] = (Admin, 3),
             ["CategoryCommandsController"] = (Admin, 3), ["AdminOrdersQueryController"] = (Admin, 2),
@@ -85,7 +85,7 @@ public sealed class BackendSecurityTests
                 }
             }
         }
-        Assert.Equal(68, total);
+        Assert.Equal(72, total);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class BackendSecurityTests
             "/api/notifications", Unread);
         Add(Customer, HttpMethod.Post, "/api/cart/items", "/api/orders/checkout", "/api/orders/checkout/quote", "/api/vouchers/preview",
             $"/api/orders/{id}/payment/link", $"/api/orders/{id}/payment/refresh",
-            $"/api/orders/{id}/cancel", "/api/reviews", "/api/me/addresses");
+            $"/api/orders/{id}/cancel", "/api/reviews", "/api/me/addresses", "/api/me/profile/email-verification");
         Add(Customer, HttpMethod.Put, $"/api/cart/items/{id}", "/api/me/profile", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
         Add(Customer, HttpMethod.Delete, $"/api/cart/items/{id}", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
         Add(Customer, HttpMethod.Patch, $"/api/me/addresses/{id}/default", $"/api/notifications/{id}/read", "/api/notifications/read-all");
@@ -117,7 +117,7 @@ public sealed class BackendSecurityTests
             $"/api/products/{id}/images/order", $"/api/admin/vouchers/{id}");
         Add(Admin, HttpMethod.Delete, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}");
         Add(Admin, HttpMethod.Patch, $"/api/admin/reviews/{id}/status", $"/api/admin/vouchers/{id}/status", $"/api/admin/orders/{id}/status");
-        Assert.Equal(58, routes.Count);
+        Assert.Equal(59, routes.Count);
         var aliceToken = Token(f, ClaimsFor(f.Alice));
         var adminToken = Token(f, ClaimsFor(f.Administrator));
         foreach (var (role, method, path) in routes)

@@ -28,6 +28,7 @@ public static class DependencyInjection
 
         // Register Application Services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAccountRecoveryService, AccountRecoveryService>();
         services.AddScoped<IPasswordHasher<User>,PasswordHasher<User>>();
 
         // Register Domain Services

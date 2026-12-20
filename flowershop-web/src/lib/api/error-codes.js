@@ -70,6 +70,9 @@ export const ERROR_CODES = Object.freeze({
   METHOD_NOT_ALLOWED: "Thao tác này không được hỗ trợ.",
   INVALID_CREDENTIALS: "Email hoặc mật khẩu không chính xác.",
   EMAIL_ALREADY_REGISTERED: "Email này đã được đăng ký.",
+  EMAIL_ALREADY_VERIFIED: "Email này đã được xác minh. Vui lòng tải lại trang.",
+  EMAIL_RECENTLY_SENT: "Mail vừa được gửi. Hãy kiểm tra hộp thư và thử lại sau ít phút.",
+  ACCOUNT_CODE_INVALID: "Liên kết đã hết hạn hoặc đã được dùng.",
   BACKEND_UNAVAILABLE: "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.",
   BFF_UNAVAILABLE: "Dịch vụ tạm thời không khả dụng.",
   NETWORK_ERROR: "Không thể kết nối đến hệ thống. Vui lòng kiểm tra kết nối.",
@@ -149,6 +152,9 @@ const BACKEND_CODE_STATUS = Object.freeze({
   RESOURCE_LOCK_UNAVAILABLE: 409,
   UNIQUE_CONSTRAINT_VIOLATION: 409,
   EMAIL_ALREADY_REGISTERED: 409,
+  EMAIL_ALREADY_VERIFIED: 409,
+  EMAIL_RECENTLY_SENT: 409,
+  ACCOUNT_CODE_INVALID: 409,
 });
 
 const BFF_CODE_STATUS = Object.freeze({

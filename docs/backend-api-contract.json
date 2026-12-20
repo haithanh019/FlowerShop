@@ -26,6 +26,58 @@
     "protocol": "REST"
   },
   {
+    "controller": "AuthController",
+    "role": "Public",
+    "method": "POST",
+    "path": "/api/auth/forgot-password",
+    "request": "ForgotPasswordDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AuthController",
+    "role": "Public",
+    "method": "POST",
+    "path": "/api/auth/reset-password",
+    "request": "ResetPasswordDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AuthController",
+    "role": "Public",
+    "method": "POST",
+    "path": "/api/auth/verify-email",
+    "request": "VerifyEmailDto",
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "UserProfileController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/me/profile/email-verification",
+    "request": null,
+    "response": null,
+    "success": [
+      204
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
     "controller": "CartController",
     "role": "Customer",
     "method": "GET",

@@ -41,6 +41,20 @@ public static class RateLimitingExtensions
                         QueueLimit = 0,
                         AutoReplenishment = true
                     }));
+
+            // FORGOT PASSWORD, RESET PASSWORD, VERIFY EMAIL:
+            // Maximum 10 requests per 10 minutes per IP.
+            options.AddPolicy("auth-recovery", context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString()
+                        ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+                        Window = TimeSpan.FromMinutes(10),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    }));
         });
 
         return services;

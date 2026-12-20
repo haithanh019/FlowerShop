@@ -1,16 +1,19 @@
 import { ApiError, createApiErrorFromTransport, unwrapBackendResult } from "@/lib/api/api-error";
 import { TransportError } from "@/lib/api/fetch-json";
-import { loginSchema, registerSchema } from "./auth.schema";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+} from "./auth.schema";
 import { readLoginResponse, readRegisterResponse } from "./auth-response";
 
-const LOGIN_FIELDS = ["email", "password"];
-const REGISTER_FIELDS = ["fullName", "email", "password", "confirmPassword"];
-
-function validatedBody(schema, input, allowedFields) {
+function validatedBody(schema, input) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
     const fields = [...new Set(parsed.error.issues.map((issue) => issue.path[0]))].filter((field) =>
-      allowedFields.includes(field),
+      Object.hasOwn(schema.shape, field),
     );
     throw new ApiError({ status: 400, code: "VALIDATION_FAILED", fields });
   }
@@ -35,14 +38,23 @@ export function createAuthService(client) {
     return readResponse(data);
   }
 
+  // These actions answer 204 without a body.
+  const action =
+    (key, schema) =>
+    async (input, { signal } = {}) =>
+      send(key, validatedBody(schema, input), signal, 204, () => true);
+
   return Object.freeze({
     async register(input, { signal } = {}) {
-      const body = validatedBody(registerSchema, input, REGISTER_FIELDS);
+      const body = validatedBody(registerSchema, input);
       return send("auth.register", body, signal, 201, readRegisterResponse);
     },
     async login(input, { signal } = {}) {
-      const body = validatedBody(loginSchema, input, LOGIN_FIELDS);
+      const body = validatedBody(loginSchema, input);
       return send("auth.login", body, signal, 200, readLoginResponse);
     },
+    forgotPassword: action("auth.forgotPassword", forgotPasswordSchema),
+    resetPassword: action("auth.resetPassword", resetPasswordSchema),
+    verifyEmail: action("auth.verifyEmail", verifyEmailSchema),
   });
 }

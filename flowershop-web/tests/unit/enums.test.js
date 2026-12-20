@@ -42,8 +42,10 @@ describe("backend enum contract", () => {
   it("covers every domain enum of the API and all 50 current values", () => {
     assert.deepEqual(
       readdirSync(directory)
-        // Payment attempts and the message queue stay inside the Backend.
-        .filter((name) => name.endsWith(".cs") && !/^(?:PaymentAttempt|Outbox)/.test(name))
+        // Payment attempts, the message queue and account codes stay inside the Backend.
+        .filter(
+          (name) => name.endsWith(".cs") && !/^(?:PaymentAttempt|Outbox|AccountToken)/.test(name),
+        )
         .sort(),
       Object.keys(DOMAIN_ENUMS)
         .map((name) => `${name}.cs`)

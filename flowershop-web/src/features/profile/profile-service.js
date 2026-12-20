@@ -9,6 +9,7 @@ export function mapProfile(value) {
     !isGuid(value.userId) ||
     !isNonBlankString(value.fullName) ||
     !isNonBlankString(value.email) ||
+    typeof value.isEmailVerified !== "boolean" ||
     !(phoneNumber === null || typeof phoneNumber === "string") ||
     !isDateTime(value.createdAtUtc)
   ) {
@@ -17,6 +18,7 @@ export function mapProfile(value) {
   return Object.freeze({
     fullName: value.fullName,
     email: value.email,
+    isEmailVerified: value.isEmailVerified,
     phoneNumber,
     createdAt: value.createdAtUtc,
   });
@@ -28,6 +30,10 @@ export function getProfileQueryOptions(accountId) {
     queryFn: async ({ signal }) =>
       mapProfile(await requestPrivateApi("profile.get", { accountId, signal })),
   };
+}
+
+export function resendVerification(accountId) {
+  return requestPrivateApi("profile.resendVerification", { accountId });
 }
 
 export async function updateProfile(accountId, body) {

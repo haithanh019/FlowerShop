@@ -8,6 +8,13 @@ namespace FlowerShop.Infrastructure.Repositories;
 
 public sealed class OutboxRepository(FlowerShopDbContext db) : IOutboxRepository
 {
+    public async Task<IReadOnlyList<DateTime>> GetCreationTimesAsync(
+        OutboxMessageKind kind, Guid subjectId, DateTime sinceUtc, CancellationToken cancellationToken = default)
+        => await db.OutboxMessages.AsNoTracking()
+            .Where(x => x.Kind == kind && x.SubjectId == subjectId && x.CreatedAt > sinceUtc)
+            .Select(x => x.CreatedAt)
+            .ToListAsync(cancellationToken);
+
     public Task ExpireAsync(DateTime createdBeforeUtc, CancellationToken cancellationToken = default)
         => db.OutboxMessages
             .Where(x => x.Status == OutboxMessageStatus.Pending && x.CreatedAt < createdBeforeUtc)

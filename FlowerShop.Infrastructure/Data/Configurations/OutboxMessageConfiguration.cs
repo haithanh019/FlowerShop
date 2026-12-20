@@ -24,5 +24,8 @@ public sealed class OutboxMessageConfiguration
         builder.HasIndex(x => x.NextAttemptAt)
             .HasFilter("[Status] = 0")
             .HasDatabaseName("IX_OutboxMessages_Pending_NextAttemptAt");
+
+        // Recent messages of one account
+        builder.HasIndex(x => new { x.SubjectId, x.Kind, x.CreatedAt });
     }
 }

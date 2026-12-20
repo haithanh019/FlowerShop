@@ -6,4 +6,11 @@ public interface IUserAccessService
         Guid userId,
         string role,
         CancellationToken cancellationToken = default);
+
+    // Also false for a token from before the last password change.
+    Task<bool> IsSessionValidAsync(
+        Guid userId,
+        string role,
+        int sessionVersion,
+        CancellationToken cancellationToken = default);
 }

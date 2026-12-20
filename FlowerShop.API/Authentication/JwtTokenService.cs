@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.Security.Claims;
 using System.Text;
 using FlowerShop.Application.DTOs.Auth;
 using FlowerShop.Application.Interfaces.Services;
@@ -11,6 +12,8 @@ namespace FlowerShop.API.Authentication;
 public sealed class JwtTokenService(
     IConfiguration configuration) : IJwtTokenService
 {
+    public const string SessionVersionClaim = "sv";
+
     public LoginResponseDto CreateToken(User user)
     {
         var now = DateTime.UtcNow;
@@ -31,6 +34,7 @@ public sealed class JwtTokenService(
             [
                 new Claim("sub", user.Id.ToString()),
                 new Claim("role", user.Role.ToString()),
+                new Claim(SessionVersionClaim, user.SessionVersion.ToString(CultureInfo.InvariantCulture)),
                 new Claim("jti", Guid.NewGuid().ToString())
             ]),
 

@@ -1,11 +1,14 @@
 # FlowerShop API inventory — 5.13.5
 
-Reviewed action inventory: 62 REST + 6 OData = 68. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
+Reviewed action inventory: 66 REST + 6 OData = 72. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
 
 | Method | Path | Role | Body | Success | Response | Query |
 |---|---|---|---|---|---|---|
 | POST | `/api/auth/login` | Public | LoginDto | 200 | LoginResponseDto | — |
 | POST | `/api/auth/register` | Public | RegisterDto | 201 | RegisterResponseDto | — |
+| POST | `/api/auth/forgot-password` | Public | ForgotPasswordDto | 204 | — | — |
+| POST | `/api/auth/reset-password` | Public | ResetPasswordDto | 204 | — | — |
+| POST | `/api/auth/verify-email` | Public | VerifyEmailDto | 204 | — | — |
 | GET | `/api/cart` | Customer | — | 200 | CartDto | — |
 | POST | `/api/cart/items` | Customer | AddCartItemDto | 204 | — | — |
 | PUT | `/api/cart/items/{cartItemId}` | Customer | UpdateCartItemDto | 204 | — | — |
@@ -21,6 +24,7 @@ Reviewed action inventory: 62 REST + 6 OData = 68. Framework discovery endpoints
 | GET | `/api/orders/{orderId}` | Customer | — | 200 | OrderDetailDto | — |
 | GET | `/api/me/profile` | Customer | — | 200 | UserProfileDto | — |
 | PUT | `/api/me/profile` | Customer | UpdateUserProfileDto | 200 | UserProfileDto | — |
+| POST | `/api/me/profile/email-verification` | Customer | — | 204 | — | — |
 | POST | `/api/products/{id}/stock/increase` | Admin | StockChangeDto | 204 | — | — |
 | POST | `/api/products/{id}/stock/decrease` | Admin | StockChangeDto | 204 | — | — |
 | GET | `/api/admin/reviews` | Admin | — | 200 | ReviewPageDto&lt;AdminReviewDto&gt; | productId, userId, status, rating, page, pageSize |

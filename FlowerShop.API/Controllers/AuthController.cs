@@ -9,7 +9,9 @@ namespace FlowerShop.API.Controllers;
 [ApiController]
 [Route("api/auth")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AuthController(IAuthService service) : ControllerBase
+public sealed class AuthController(
+    IAuthService service,
+    IAccountRecoveryService recovery) : ControllerBase
 {
     // POST /api/auth/login
     [AllowAnonymous]
@@ -41,5 +43,53 @@ public sealed class AuthController(IAuthService service) : ControllerBase
     {
         var result = await service.RegisterAsync(dto, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, result);
+    }
+
+    // POST /api/auth/forgot-password
+    // The answer is the same whether or not the email has an account.
+    [AllowAnonymous]
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting("auth-recovery")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] ForgotPasswordDto dto,
+        CancellationToken cancellationToken)
+    {
+        await recovery.RequestPasswordResetAsync(dto, cancellationToken);
+        return NoContent();
+    }
+
+    // POST /api/auth/reset-password
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("auth-recovery")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordDto dto,
+        CancellationToken cancellationToken)
+    {
+        await recovery.ResetPasswordAsync(dto, cancellationToken);
+        return NoContent();
+    }
+
+    // POST /api/auth/verify-email
+    [AllowAnonymous]
+    [HttpPost("verify-email")]
+    [EnableRateLimiting("auth-recovery")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> VerifyEmail(
+        [FromBody] VerifyEmailDto dto,
+        CancellationToken cancellationToken)
+    {
+        await recovery.VerifyEmailAsync(dto, cancellationToken);
+        return NoContent();
     }
 }

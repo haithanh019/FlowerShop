@@ -9,6 +9,7 @@ import Input from "@/components/ui/input";
 import FormField from "@/components/forms/form-field";
 import { ApiError } from "@/lib/api/api-error";
 import { getErrorMessage } from "@/lib/api/error-codes";
+import AuthMessage from "./auth-message";
 import { registerSchema } from "./auth.schema";
 import { requestRegistration } from "./register-client";
 import PasswordField from "./password-field";
@@ -67,20 +68,10 @@ export default function RegisterForm() {
 
   if (registered) {
     return (
-      <div className="mt-6 grid gap-4">
-        <p
-          role="status"
-          className="rounded-control bg-success-soft p-4 text-sm font-medium text-success"
-        >
-          Đăng ký thành công. Bạn có thể đăng nhập bằng tài khoản vừa tạo.
-        </p>
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
-        >
-          Đăng nhập
-        </Link>
-      </div>
+      <AuthMessage success href="/login" linkText="Đăng nhập">
+        Đăng ký thành công. Bạn có thể đăng nhập ngay. Cửa hàng cũng gửi một mail để bạn xác minh
+        địa chỉ email.
+      </AuthMessage>
     );
   }
 

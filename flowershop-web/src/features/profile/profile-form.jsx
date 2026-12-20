@@ -8,11 +8,38 @@ import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { profileSchema } from "@/features/profile/profile.schema";
-import { useProfile, useUpdateProfile } from "@/features/profile/use-profile";
-import { setFormErrors } from "@/lib/ui/form-errors";
+import {
+  useProfile,
+  useResendVerification,
+  useUpdateProfile,
+} from "@/features/profile/use-profile";
+import { getSafeErrorMessage, setFormErrors } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
 
 const toFormValues = ({ fullName, phoneNumber }) => ({ fullName, phoneNumber: phoneNumber ?? "" });
+
+function EmailStatus({ accountId }) {
+  const { mutate, isPending, isSuccess } = useResendVerification(accountId);
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control bg-warning-soft p-3 text-sm">
+      <p>Email chưa được xác minh. Bạn vẫn có thể mua hàng.</p>
+      <Button
+        variant="secondary"
+        size="sm"
+        loading={isPending}
+        disabled={isSuccess}
+        onClick={() =>
+          mutate(undefined, {
+            onSuccess: () => notify("success", "Đã gửi mail xác minh. Hãy kiểm tra hộp thư."),
+            onError: (error) => notify("error", getSafeErrorMessage(error)),
+          })
+        }
+      >
+        Gửi lại mail xác minh
+      </Button>
+    </div>
+  );
+}
 
 function ProfileFields({ accountId, profile }) {
   const { mutateAsync } = useUpdateProfile(accountId);
@@ -41,6 +68,7 @@ function ProfileFields({ accountId, profile }) {
         <FormField label="Email" description="Email dùng để đăng nhập và không thể thay đổi.">
           {(field) => <Input {...field} type="email" value={profile.email} readOnly />}
         </FormField>
+        {!profile.isEmailVerified && <EmailStatus accountId={accountId} />}
         <FormField label="Họ và tên" required error={errors.fullName?.message}>
           {(field) => <Input {...register("fullName")} {...field} autoComplete="name" />}
         </FormField>

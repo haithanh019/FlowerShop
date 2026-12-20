@@ -12,6 +12,8 @@ namespace FlowerShop.Application.Services;
 public sealed class OutboxDispatcher(
     IOutboxRepository outbox,
     IAdminOrderReadRepository orders,
+    IGenericRepository<User> users,
+    IAccountTokenRepository accountTokens,
     TimeProvider timeProvider,
     ILogger<OutboxDispatcher> logger,
     IEmailSender? emailSender = null,
@@ -60,8 +62,29 @@ public sealed class OutboxDispatcher(
     private async Task SendAsync(
         OutboxMessage message, IEmailSender sender, ShopSite shopSite, CancellationToken cancellationToken)
     {
-        var order = await orders.GetByIdAsync(message.SubjectId, cancellationToken)
-            ?? throw new MessageRejectedException("SUBJECT_NOT_FOUND");
+        if (message.Kind is OutboxMessageKind.PasswordReset or OutboxMessageKind.EmailVerification)
+        {
+            await SendAccountMailAsync(message, sender, shopSite, cancellationToken);
+            return;
+        }
+        var order = await orders.GetByIdAsync(message.SubjectId, cancellationToken) ?? throw NotFound();
         await sender.SendAsync(OrderMails.Create(message.Kind, order, shopSite), cancellationToken);
     }
+
+    private async Task SendAccountMailAsync(
+        OutboxMessage message, IEmailSender sender, ShopSite shopSite, CancellationToken cancellationToken)
+    {
+        var user = await users.GetByIdAsync(message.SubjectId, cancellationToken: cancellationToken);
+        if (user is not { IsActive: true }) throw NotFound();
+        var purpose = message.Kind == OutboxMessageKind.PasswordReset
+            ? AccountTokenPurpose.ResetPassword : AccountTokenPurpose.VerifyEmail;
+        if (purpose == AccountTokenPurpose.VerifyEmail && user.IsEmailVerified) return;
+
+        // The code is made here, so it exists only in the mail. The database keeps its hash.
+        var (code, hash) = AccountCode.Create();
+        await accountTokens.ReplaceAsync(user.Id, purpose, hash, Now + AccountCode.LifetimeOf(purpose), cancellationToken);
+        await sender.SendAsync(AccountMails.Create(purpose, user, code, shopSite), cancellationToken);
+    }
+
+    private static MessageRejectedException NotFound() => new("SUBJECT_NOT_FOUND");
 }

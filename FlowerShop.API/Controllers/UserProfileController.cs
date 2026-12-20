@@ -12,7 +12,8 @@ namespace FlowerShop.API.Controllers;
     NoStore = true,
     Location = ResponseCacheLocation.None)]
 public sealed class UserProfileController(
-    IUserProfileService profileService) : ControllerBase
+    IUserProfileService profileService,
+    IAccountRecoveryService recovery) : ControllerBase
 {
     // GET /api/me/profile
     [HttpGet]
@@ -55,6 +56,23 @@ public sealed class UserProfileController(
             userId, dto, cancellationToken);
 
         return Ok(result);
+    }
+
+    // POST /api/me/profile/email-verification
+    // Sends the verification mail again.
+    [HttpPost("email-verification")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ResendVerification(
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCustomerUserId(out var userId))
+            return Unauthorized();
+
+        await recovery.ResendEmailVerificationAsync(userId, cancellationToken);
+        return NoContent();
     }
 
     private bool TryGetCustomerUserId(out Guid userId)

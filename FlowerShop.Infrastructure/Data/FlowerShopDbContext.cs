@@ -14,6 +14,7 @@ public class FlowerShopDbContext : DbContext
     // User
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<UserAddress> UserAddresses { get; set; } = null!;
+    public DbSet<AccountToken> AccountTokens { get; set; } = null!;
 
     // Product
     public DbSet<Category> Categories { get; set; } = null!;

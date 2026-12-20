@@ -69,6 +69,13 @@ const server = createServer(
       void handleReviewFixture(request, response, url);
       return;
     }
+    if (url.pathname === "/api/me/profile/email-verification") {
+      const token = request.headers.authorization?.replace(/^Bearer /, "") ?? "";
+      const { status } = inspectFixtureToken(token, "Customer");
+      response.writeHead(request.method === "POST" && status === 200 ? 204 : status);
+      response.end();
+      return;
+    }
     if (request.method === "PUT" && url.pathname === "/api/me/profile") {
       void updateProfile(request, response);
       return;

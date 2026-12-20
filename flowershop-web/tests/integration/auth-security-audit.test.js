@@ -12,16 +12,19 @@ const origin = "http://127.0.0.1:3100";
 const get = (path, headers = {}) => new Request(origin + path, { headers });
 const cookie = (role) => `flowershop-session-dev=${fixtureToken(role)}`;
 
-it("denies every non-public registry action and both auth actions in the public BFF", async () => {
+it("denies every non-public registry action and all auth actions in the public BFF", async () => {
   const getClient = vi.fn();
   const blocked = Object.entries(API_ENDPOINTS).filter(
     ([, endpoint]) => endpoint.role !== "Public",
   );
-  expect(blocked).toHaveLength(58);
+  expect(blocked).toHaveLength(59);
   for (const key of [
     ...blocked.map(([key]) => key),
     "auth.login",
     "auth.register",
+    "auth.forgotPassword",
+    "auth.resetPassword",
+    "auth.verifyEmail",
     "payments.webhook",
   ]) {
     const req = get(`/api/bff/${key}`, {

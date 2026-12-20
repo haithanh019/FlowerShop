@@ -22,6 +22,26 @@ const password = z
   .string({ error: "Vui lòng nhập mật khẩu." })
   .refine((value) => value.trim().length > 0, "Vui lòng nhập mật khẩu.");
 
+const newPassword = password
+  .min(AUTH_LIMITS.passwordMin, "Mật khẩu phải có ít nhất 8 ký tự.")
+  .max(AUTH_LIMITS.passwordMax, "Mật khẩu không được vượt quá 128 ký tự.");
+const confirmPassword = z
+  .string({ error: "Vui lòng xác nhận mật khẩu." })
+  .refine((value) => value.trim().length > 0, "Vui lòng xác nhận mật khẩu.");
+const samePassword = [
+  (value) => value.password === value.confirmPassword,
+  { path: ["confirmPassword"], message: "Mật khẩu xác nhận không khớp." },
+];
+
+// The code after # in a mailed link: 32 random bytes as base64url.
+const code = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+export const forgotPasswordSchema = z.strictObject({ email });
+export const verifyEmailSchema = z.strictObject({ code });
+export const resetPasswordSchema = z
+  .strictObject({ code, password: newPassword, confirmPassword })
+  .refine(...samePassword);
+
 export const loginSchema = z.strictObject({ email, password });
 
 export const registerSchema = z
@@ -32,14 +52,7 @@ export const registerSchema = z
       .min(AUTH_LIMITS.fullNameMin, "Họ và tên phải có ít nhất 2 ký tự.")
       .max(AUTH_LIMITS.fullNameMax, "Họ và tên không được vượt quá 150 ký tự."),
     email,
-    password: password
-      .min(AUTH_LIMITS.passwordMin, "Mật khẩu phải có ít nhất 8 ký tự.")
-      .max(AUTH_LIMITS.passwordMax, "Mật khẩu không được vượt quá 128 ký tự."),
-    confirmPassword: z
-      .string({ error: "Vui lòng xác nhận mật khẩu." })
-      .refine((value) => value.trim().length > 0, "Vui lòng xác nhận mật khẩu."),
+    password: newPassword,
+    confirmPassword,
   })
-  .refine((value) => value.password === value.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Mật khẩu xác nhận không khớp.",
-  });
+  .refine(...samePassword);

@@ -108,6 +108,12 @@ export default function LoginForm({ returnTo = null }) {
           error={errors.password?.message}
           autoComplete="current-password"
         />
+        <Link
+          href="/forgot-password"
+          className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-primary underline"
+        >
+          Quên mật khẩu?
+        </Link>
         {errors.root?.server && (
           <p
             role="alert"

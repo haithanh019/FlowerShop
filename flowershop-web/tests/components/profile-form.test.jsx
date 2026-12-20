@@ -75,9 +75,15 @@ it("rejects a malformed profile and drops fields the page does not need", () => 
     fullName: "Nguyễn An",
     email: "an@example.test",
     phoneNumber: "0912 345 678",
+    isEmailVerified: false,
     createdAt: profile.createdAtUtc,
   });
-  for (const broken of [null, { ...profile, email: "" }, { ...profile, phoneNumber: 1 }]) {
+  for (const broken of [
+    null,
+    { ...profile, email: "" },
+    { ...profile, isEmailVerified: "yes" },
+    { ...profile, phoneNumber: 1 },
+  ]) {
     expect(() => mapProfile(broken)).toThrow(TypeError);
   }
 });

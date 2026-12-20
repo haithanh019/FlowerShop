@@ -65,6 +65,7 @@ it("exposes only the enabled private endpoints", async () => {
   const enabled = [
     "profile.get",
     "profile.update",
+    "profile.resendVerification",
     "addresses.list",
     "addresses.create",
     "addresses.update",

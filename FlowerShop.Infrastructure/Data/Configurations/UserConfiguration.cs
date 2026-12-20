@@ -50,6 +50,9 @@ public sealed class UserConfiguration
         builder.Property(x => x.IsEmailVerified)
             .IsRequired();
 
+        builder.Property(x => x.SessionVersion)
+            .HasDefaultValue(0);
+
         // Unique Index
         builder.HasIndex(x => x.Email)
             .IsUnique()

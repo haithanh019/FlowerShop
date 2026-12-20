@@ -16,11 +16,12 @@ public sealed class BackendDatabaseSchemaTests
         "20261130102622_AddNotificationOrderEventSupport",
         "20261220140333_AddOnlinePaymentSupport",
         "20261220142551_AddPaymentRefunds",
-        "20261220143736_AddOutboxMessages"
+        "20261220143736_AddOutboxMessages",
+        "20261220144359_AddAccountTokens"
     ];
 
     private static readonly string[] ExpectedTables =
-    ["CartItems", "Carts", "Categories", "Notifications", "OrderItems", "Orders",
+    ["AccountTokens", "CartItems", "Carts", "Categories", "Notifications", "OrderItems", "Orders",
         "OutboxMessages", "PaymentAttempts", "Payments", "ProductImages", "Products", "Reviews", "UserAddresses", "Users", "Vouchers"];
 
     [Fact]

@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminOrderReadRepository, AdminOrderReadRepository>();
         services.AddScoped<IPaymentReadRepository, PaymentReadRepository>();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
+        services.AddScoped<IAccountTokenRepository, AccountTokenRepository>();
         services.AddScoped<IAdminVoucherReadRepository, AdminVoucherReadRepository>();
         services.AddScoped<IVoucherUsageReadRepository,VoucherUsageReadRepository>();
         services.AddScoped<ICustomerVoucherReadRepository, CustomerVoucherReadRepository>();

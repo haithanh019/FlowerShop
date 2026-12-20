@@ -14,6 +14,7 @@ const PUBLIC_READ_KEYS = new Set([
 const PRIVATE_KEYS = new Set([
   "profile.get",
   "profile.update",
+  "profile.resendVerification",
   "addresses.list",
   "addresses.create",
   "addresses.update",

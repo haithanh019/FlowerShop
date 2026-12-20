@@ -45,7 +45,7 @@ test("guests are sent to login and administrators cannot buy", async ({ page, co
   await page.goto(productPath);
   await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveAttribute(
     "href",
-    "/login",
+    /^\/login\?next=%2Fproducts%2F/,
   );
   await setTestSession(context, "Admin");
   await page.goto(productPath);

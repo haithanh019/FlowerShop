@@ -1,4 +1,4 @@
-import { safeReturnTo } from "@/lib/auth/route-access";
+import { loginReturnTo } from "@/lib/auth/route-access";
 import SessionLink from "@/features/auth/session-link";
 import LoginForm from "@/features/auth/login-form";
 import { SITE } from "@/constants/site";
@@ -6,7 +6,7 @@ import { SITE } from "@/constants/site";
 export const metadata = { title: "Đăng nhập", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }) {
-  const returnTo = safeReturnTo((await searchParams)?.next);
+  const returnTo = loginReturnTo((await searchParams)?.next);
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-lg px-4 py-12 sm:px-6">
       <div className="rounded-panel border border-border bg-surface p-6 shadow-panel sm:p-10">

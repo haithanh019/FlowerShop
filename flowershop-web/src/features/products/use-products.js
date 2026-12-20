@@ -1,7 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getProductImagesQueryOptions } from "@/features/products/product-image-service";
+import {
+  getProductImagesQueryOptions,
+  getProductPhotoQueryOptions,
+} from "@/features/products/product-image-service";
 import {
   getProductBySlugQueryOptions,
   getProductsQueryOptions,
@@ -13,6 +16,10 @@ export function useProducts(options) {
 
 export function useProductImages(productId) {
   return useQuery(getProductImagesQueryOptions(productId));
+}
+
+export function useProductPhoto(productId, enabled) {
+  return useQuery({ ...getProductPhotoQueryOptions(productId), enabled });
 }
 
 // initialData comes from the server render; undefined means the browser loads the product itself.

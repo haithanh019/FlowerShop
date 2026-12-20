@@ -30,3 +30,35 @@ export function getProductImagesQueryOptions(productId) {
     mapProductImages,
   );
 }
+
+// A page shows up to 20 cards. Their requests wait for each other, so the Backend never gets a burst.
+const MAX_PHOTO_REQUESTS = 3;
+const waiting = [];
+let running = 0;
+
+async function takeTurn(task) {
+  if (running < MAX_PHOTO_REQUESTS) running += 1;
+  else await new Promise((resolve) => waiting.push(resolve));
+  try {
+    return await task();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else running -= 1;
+  }
+}
+
+// Shares its cache with the product page. Returns the address of the main image, if there is one.
+export function getProductPhotoQueryOptions(productId) {
+  const options = getProductImagesQueryOptions(productId);
+  return {
+    ...options,
+    queryFn: (context) =>
+      takeTurn(() => {
+        context.signal.throwIfAborted();
+        return options.queryFn(context);
+      }),
+    select: (images) => (images.find(({ isPrimary }) => isPrimary) ?? images[0])?.url,
+    staleTime: 300_000,
+  };
+}

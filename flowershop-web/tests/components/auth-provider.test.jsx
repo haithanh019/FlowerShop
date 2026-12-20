@@ -5,7 +5,10 @@ import AuthProvider, { useAuth } from "@/providers/auth-provider";
 import { requestSession } from "@/features/auth/session-client";
 import CustomerHeader from "@/components/layouts/customer-header";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("q=hoa+lan"),
+  usePathname: () => "/",
+}));
 vi.mock("@/features/auth/session-client", async (importOriginal) => ({
   ...(await importOriginal()),
   requestSession: vi.fn(),

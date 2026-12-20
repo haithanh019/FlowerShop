@@ -55,7 +55,7 @@ Predicates are joined with `and` (five at most, matching the shared builder limi
 
 Deliberate limits until their own steps:
 
-- The card image slot is decorative. The list DTO has no image field, and `products.images` would need one Backend request per card (20 per page). Real card images need a primary image URL in the Backend list DTO.
+- The list DTO has no image field, so `ProductPhoto` reads `products.images` for a card shortly before it is seen: at most three requests at a time, cached for five minutes and shared with the product page. The decorative artwork shows meanwhile and when there is no usable image.
 
 ## Product search (6.5.5)
 

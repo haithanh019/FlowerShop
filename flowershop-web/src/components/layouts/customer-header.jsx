@@ -6,7 +6,7 @@ import CartCount from "@/features/cart/cart-count";
 import UnreadCount from "@/features/notifications/unread-count";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import HeaderSearchInput from "@/components/layouts/header-search-input";
 import { ACCOUNT_LINKS, CUSTOMER_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
@@ -174,14 +174,7 @@ export default function CustomerHeader() {
             aria-label="Tìm kiếm sản phẩm"
             className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-1"
           >
-            <Input
-              type="search"
-              name="q"
-              aria-label="Từ khóa sản phẩm"
-              placeholder="Tìm kiếm hoa..."
-              maxLength={250}
-              className="min-w-0"
-            />
+            <HeaderSearchInput />
             <Button type="submit" aria-label="Tìm kiếm" className="shrink-0">
               <HeaderIcon name="search" />
               <span className="hidden sm:inline">Tìm kiếm</span>

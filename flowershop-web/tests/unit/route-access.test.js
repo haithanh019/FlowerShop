@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROUTE_ROLES, routeRedirect, safeReturnTo } from "@/lib/auth/route-access";
+import { loginReturnTo, ROUTE_ROLES, routeRedirect, safeReturnTo } from "@/lib/auth/route-access";
 
 describe("protected route decisions", () => {
   it("preserves only exact protected paths", () => {
@@ -47,6 +47,24 @@ describe("protected route decisions", () => {
     ]) {
       expect(safeReturnTo(value)).toBeNull();
     }
+  });
+  it("returns to a product page after signing in, and never elsewhere", () => {
+    for (const path of ["/products/bo-hong", "/products/hoa-c%C6%B0%E1%BB%9Bi", "/cart"]) {
+      expect(loginReturnTo(path)).toBe(path);
+    }
+    for (const value of [
+      "/products/",
+      "/products/a/b",
+      "/products/a%2fb",
+      "/products/%2E%2E",
+      "/products/%5Cevil",
+      "/products/a?x=1",
+      "//products/a",
+      ["/products/a"],
+    ]) {
+      expect(loginReturnTo(value)).toBeNull();
+    }
+    expect(safeReturnTo("/products/bo-hong")).toBeNull();
   });
   it("sends a guest to login with an exact next destination", () => {
     expect(routeRedirect("/admin/orders", null)).toBe("/login?next=%2Fadmin%2Forders");

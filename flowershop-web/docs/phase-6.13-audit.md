@@ -19,5 +19,5 @@ When `npm run dev` keeps reloading a page ("HMR hash mismatch"), the Turbopack c
 ## Known limits
 
 - The Backend gives no quote of the shipping fee and the total without a voucher.
-- The product list has no image address, so product cards show an illustration.
+- The product list has no image address. Each card therefore asks for its own photo shortly before it is seen, at most three at a time. One address in the list DTO would save these requests.
 - Screen readers were not tested by a person. The automated checks do not replace the [manual checklist](phase-6.3-audit.md).

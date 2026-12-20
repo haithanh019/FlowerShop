@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePathname } from "next/navigation";
 import CustomerHeader from "@/components/layouts/customer-header";
 
-vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("q=hoa+lan"),
+  usePathname: vi.fn(),
+}));
 
 beforeEach(() => {
   vi.mocked(usePathname).mockReturnValue("/");
@@ -36,6 +39,10 @@ describe("CustomerHeader", () => {
     vi.mocked(usePathname).mockReturnValue("/products");
     rerender(<CustomerHeader />);
     expect(product).toHaveAttribute("aria-current", "page");
+  });
+  it("keeps the current search text", () => {
+    render(<CustomerHeader />);
+    expect(screen.getByRole("searchbox")).toHaveValue("hoa lan");
   });
   it("uses a native GET search form with a named query parameter", () => {
     render(<CustomerHeader />);

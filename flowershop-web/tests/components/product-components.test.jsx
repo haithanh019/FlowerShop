@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ProductCard from "@/features/products/product-card";
 import ProductGrid from "@/features/products/product-grid";
@@ -32,6 +32,14 @@ const dto = {
 };
 const fetchMock = vi.fn();
 
+function renderCard(props) {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <ProductCard product={product} {...props} />
+    </QueryClientProvider>,
+  );
+}
+
 function renderGrid(props) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
@@ -51,7 +59,7 @@ afterEach(() => {
 
 describe("ProductCard", () => {
   it("renders name, VND price, rating and stock and links to its detail page", () => {
-    render(<ProductCard product={product} />);
+    renderCard();
     expect(screen.getByRole("heading", { level: 2, name: "Bó hồng đỏ" })).toBeVisible();
     expect(screen.getByText(/450\.000\s*₫/)).toBeVisible();
     expect(screen.getByText(/4,67\/5 \(3 đánh giá\)/)).toBeVisible();
@@ -62,13 +70,41 @@ describe("ProductCard", () => {
     );
   });
 
-  it("states missing ratings and out-of-stock products explicitly", () => {
-    render(
-      <ProductCard
-        product={{ ...product, averageRating: null, reviewCount: 0, isInStock: false }}
-        headingLevel="h3"
-      />,
+  it("loads the main photo only when the card is about to be seen", async () => {
+    let show;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback) {
+          show = (isIntersecting) => callback([{ isIntersecting }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
     );
+    const image = (number) => ({
+      id: `65000000-0000-4000-8000-00000000000${number}`,
+      imageUrl: `https://images.example.test/${number}.png`,
+      isPrimary: number === 2,
+    });
+    fetchMock.mockResolvedValue(Response.json([image(1), image(2)]));
+    const { container } = renderCard();
+    act(() => show(false));
+    expect(fetchMock).not.toHaveBeenCalled();
+    act(() => show(true));
+    await waitFor(() =>
+      expect(container.querySelector("img")).toHaveAttribute("src", image(2).imageUrl),
+    );
+    fireEvent.error(container.querySelector("img"));
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("svg")).toBeInTheDocument();
+  });
+
+  it("states missing ratings and out-of-stock products explicitly", () => {
+    renderCard({
+      product: { ...product, averageRating: null, reviewCount: 0, isInStock: false },
+      headingLevel: "h3",
+    });
     expect(screen.getByRole("heading", { level: 3, name: "Bó hồng đỏ" })).toBeVisible();
     expect(screen.getByText("Chưa có đánh giá")).toBeVisible();
     expect(screen.getByText("Hết hàng")).toBeVisible();

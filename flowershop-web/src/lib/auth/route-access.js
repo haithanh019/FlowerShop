@@ -35,6 +35,14 @@ export function safeReturnTo(value) {
   return routeRole(value) ? value : null;
 }
 
+// A product page is public, but a guest who wants to buy comes back to it after signing in.
+// Encoded slashes, backslashes and dots are refused, so the address always stays a product page.
+const PRODUCT_PATH = /^\/products\/(?:[a-z0-9-]|%(?!2F|5C|2E)[0-9A-F]{2})+$/i;
+
+export function loginReturnTo(value) {
+  return typeof value === "string" && PRODUCT_PATH.test(value) ? value : safeReturnTo(value);
+}
+
 // Session must come from the server verifier, never from browser state or decoded JWT alone.
 export function routeRedirect(path, session) {
   if (!safeReturnTo(path)) throw new TypeError("Unknown protected route");

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import ProductArtwork from "@/features/products/product-artwork";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
+import ProductPhoto from "@/features/products/product-photo";
 import { formatCurrency } from "@/utils/currency";
 
 export default function ProductCard({ product, headingLevel: Heading = "h2" }) {
   return (
     <article className="relative flex h-full min-w-0 flex-col rounded-panel border border-border bg-surface p-3 shadow-panel transition-colors duration-(--motion-duration-fast) hover:border-primary/50">
-      <ProductArtwork />
+      <ProductPhoto productId={product.id} />
       <Heading className="mt-3 text-sm font-semibold text-foreground sm:text-base wrap-break-word">
         {/* The stretched link makes the whole card clickable with a single tab stop. */}
         <Link

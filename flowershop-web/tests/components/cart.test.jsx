@@ -157,7 +157,7 @@ it("offers buying only to customers and only when in stock", () => {
   show(<AddToCart product={product} />);
   expect(screen.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveAttribute(
     "href",
-    "/login",
+    expect.stringMatching(/^\/login\?next=%2Fproducts%2F/),
   );
 });
 

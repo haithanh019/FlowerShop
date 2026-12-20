@@ -75,7 +75,7 @@ export default function AddToCart({ product }) {
   if (status === "guest") {
     return (
       <Link
-        href="/login"
+        href={`/login?next=${encodeURIComponent(`/products/${encodeURIComponent(product.slug)}`)}`}
         prefetch={false}
         className={`${linkClasses} justify-self-start self-start bg-primary text-on-primary hover:bg-primary-hover`}
       >

@@ -1,4 +1,4 @@
-// Decorative fallback: list DTOs have no image field, and a product may have no usable image.
+// Decorative fallback while a photo loads, and for a product without a usable image.
 export default function ProductArtwork() {
   return (
     <div

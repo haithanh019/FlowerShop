@@ -1,10 +1,13 @@
 import { formatCurrency } from "@/utils/currency";
 
-// Backend amounts only. Without a voucher quote the API gives just the subtotal before ordering.
+// Backend amounts only. Until the quote arrives just the subtotal is known.
 export default function PriceSummary({ price }) {
   const rows = [
     ["Tạm tính", formatCurrency(price.subtotal)],
-    price.shippingFee !== undefined && ["Phí giao hàng", formatCurrency(price.shippingFee)],
+    price.shippingFee !== undefined && [
+      "Phí giao hàng",
+      price.shippingFee ? formatCurrency(price.shippingFee) : "Miễn phí",
+    ],
     price.discountAmount > 0 && ["Giảm giá", `−${formatCurrency(price.discountAmount)}`],
   ].filter(Boolean);
   return (

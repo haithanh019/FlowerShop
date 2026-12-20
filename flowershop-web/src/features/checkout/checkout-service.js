@@ -6,9 +6,9 @@ import { isAmount, isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-
 import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
 
-export function mapVoucherQuote(value) {
-  if (!isRecord(value) || !isNonBlankString(value.voucherCode)) {
-    throw new TypeError("Invalid voucher quote from the API");
+export function mapQuote(value) {
+  if (!isRecord(value) || !(value.voucherCode === null || isNonBlankString(value.voucherCode))) {
+    throw new TypeError("Invalid quote from the API");
   }
   return Object.freeze({ voucherCode: value.voucherCode, ...mapPrice(value) });
 }
@@ -71,10 +71,19 @@ export function getVouchersQueryOptions(accountId) {
   };
 }
 
-export async function previewVoucher(accountId, voucherCode) {
-  return mapVoucherQuote(
-    await requestPrivateApi("vouchers.preview", { accountId, body: { voucherCode } }),
+// The amounts of the current cart. voucherCode is null without a voucher.
+export async function requestQuote(accountId, voucherCode, signal) {
+  return mapQuote(
+    await requestPrivateApi("orders.quote", { accountId, body: { voucherCode }, signal }),
   );
+}
+
+// The subtotal is part of the key, so a changed cart asks for a new quote.
+export function getQuoteQueryOptions(accountId, subtotal) {
+  return {
+    queryKey: [...privateQueryKey(accountId, "orders.quote"), subtotal],
+    queryFn: ({ signal }) => requestQuote(accountId, null, signal),
+  };
 }
 
 export async function placeOrder(accountId, body) {

@@ -19,7 +19,7 @@ import { checkoutSchema } from "@/features/checkout/checkout.schema";
 import OrderSuccess from "@/features/checkout/order-success";
 import PriceSummary from "@/features/checkout/price-summary";
 import ShippingAddress from "@/features/checkout/shipping-address";
-import { usePlaceOrder, usePreviewVoucher } from "@/features/checkout/use-checkout";
+import { usePlaceOrder, usePreviewVoucher, useQuote } from "@/features/checkout/use-checkout";
 import VoucherList from "@/features/checkout/voucher-list";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { formatCurrency } from "@/utils/currency";
@@ -62,8 +62,10 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   // A quote is only valid for the typed code and for the cart it was calculated from.
   const applied =
     quote?.voucherCode === typedCode && quote.subtotal === cart.subtotal ? quote : null;
-  const locked = busy || preview.isPending;
   const unavailable = cart.items.some(({ isAvailable }) => !isAvailable);
+  const plain = useQuote(accountId, cart.subtotal, !unavailable);
+  const price = applied ?? plain.data;
+  const locked = busy || preview.isPending;
   const address =
     addresses.data?.find(({ id }) => id === chosenId) ??
     addresses.data?.find(({ isDefault }) => isDefault) ??
@@ -88,8 +90,8 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
     clearErrors("voucherCode");
   }
 
-  function submit({ note, voucherCode }) {
-    if (locked || unavailable || !address) return;
+  async function submit({ note, voucherCode }) {
+    if (locked || unavailable || !address || !price) return;
     // Otherwise the order would silently be placed without the discount.
     if (voucherCode && !applied) {
       setError(
@@ -99,12 +101,17 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
       );
       return;
     }
-    onOrder({
+    const refused = await onOrder({
       shippingAddressId: address.id,
       paymentMethod: PAYMENT_METHOD.CashOnDelivery,
       note: note || null,
       voucherCode: voucherCode || null,
+      expectedTotalAmount: price.totalAmount,
     });
+    // The amounts on screen may be the reason, so they are asked for again.
+    if (!refused) return;
+    setQuote(null);
+    void plain.refetch();
   }
 
   return (
@@ -209,11 +216,20 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
             </li>
           ))}
         </ul>
-        <PriceSummary price={applied ?? { subtotal: cart.subtotal }} />
-        {!applied && (
-          <p className="mt-3 text-sm text-muted">
-            Phí giao hàng (nếu có) và tổng thanh toán được xác nhận khi đặt hàng.
-          </p>
+        <PriceSummary price={price ?? { subtotal: cart.subtotal }} />
+        {!price && plain.error && (
+          <div role="alert" className="mt-4 rounded-control bg-danger-soft p-3 text-sm text-danger">
+            <p>Chưa tính được tổng tiền. {getSafeErrorMessage(plain.error)}</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={plain.isFetching}
+              onClick={() => void plain.refetch()}
+              className="mt-2"
+            >
+              Tính lại
+            </Button>
+          </div>
         )}
         {unavailable && (
           <p className="mt-4 rounded-control bg-warning-soft p-3 text-sm text-warning">
@@ -234,7 +250,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           form={FORM_ID}
           size="lg"
           loading={busy}
-          disabled={locked || unavailable || !address}
+          disabled={locked || unavailable || !address || !price}
           className="mt-5 w-full"
         >
           Đặt hàng
@@ -258,18 +274,24 @@ export default function CheckoutView({ accountId }) {
   // Backend returns the existing order for its checkoutRequestId instead of creating another one.
   const [unresolved, setUnresolved] = useState(null);
 
+  // Answers whether the Backend refused the order.
   async function send(request) {
-    if (sending.current) return;
+    if (sending.current) return false;
+    let refused = false;
     sending.current = true;
     setBusy(true);
     try {
       setOrder(await placeOrder.mutateAsync(request));
     } catch (error) {
       if (isOrderUncertain(error)) setUnresolved(request);
-      else if (isOrderRefused(error)) setUnresolved(null);
+      else if (isOrderRefused(error)) {
+        refused = true;
+        setUnresolved(null);
+      }
     }
     sending.current = false;
     setBusy(false);
+    return refused;
   }
 
   function renderContent() {
@@ -320,7 +342,7 @@ export default function CheckoutView({ accountId }) {
         cart={query.data}
         busy={busy}
         error={placeOrder.error}
-        onOrder={(values) => void send({ checkoutRequestId: crypto.randomUUID(), ...values })}
+        onOrder={(values) => send({ checkoutRequestId: crypto.randomUUID(), ...values })}
       />
     );
   }

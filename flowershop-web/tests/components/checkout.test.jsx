@@ -46,12 +46,19 @@ beforeEach(() => {
       Response.json({ cartId: null, items: [item], totalQuantity: 2, subtotal: 200000 }),
     "addresses.list": () => Response.json([address(1, false), address(2, true)]),
     "vouchers.available": () => Response.json({ items: [] }),
-    "vouchers.preview": () => Response.json({ voucherCode: "HOA10", ...price }),
+    "orders.quote": (body) =>
+      Response.json(
+        body.voucherCode
+          ? { voucherCode: "HOA10", ...price }
+          : { voucherCode: null, ...price, discountAmount: 0, totalAmount: 200000 },
+      ),
     "orders.checkout": () => Response.json(order, { status: 201 }),
   };
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (path) => responses[path.split(/[/?]/)[3]]()),
+    vi.fn(async (path, init) =>
+      responses[path.split(/[/?]/)[3]](init?.body && JSON.parse(init.body)),
+    ),
   );
 });
 
@@ -82,7 +89,8 @@ it("orders once with the default address, COD and no voucher", async () => {
   show();
   const button = await readyButton();
   expect(screen.getByRole("radio", { name: /Người nhận 2/ })).toBeChecked();
-  expect(screen.queryByText("Tổng thanh toán")).not.toBeInTheDocument();
+  expect(screen.getByText("Tổng thanh toán").nextSibling).toHaveTextContent(/200\.000\s*₫/);
+  expect(screen.getByText("Miễn phí")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Ghi chú cho cửa hàng"), {
     target: { value: "  Giao buổi sáng  " },
   });
@@ -97,6 +105,7 @@ it("orders once with the default address, COD and no voucher", async () => {
       paymentMethod: 1,
       note: "Giao buổi sáng",
       voucherCode: null,
+      expectedTotalAmount: 200000,
     },
   ]);
 });
@@ -119,18 +128,21 @@ it("checks a voucher before the order and shows the Backend total", async () => 
   expect(bodies("orders.checkout")[0]).toMatchObject({
     shippingAddressId: address(1).addressId,
     voucherCode: "HOA10",
+    expectedTotalAmount: 180000,
   });
 });
 
 it("explains a refused voucher and rejects an invalid code without a request", async () => {
-  responses["vouchers.preview"] = () => failure(409, "VOUCHER_EXPIRED");
+  const { "orders.quote": plainQuote } = responses;
+  responses["orders.quote"] = (body) =>
+    body.voucherCode ? failure(409, "VOUCHER_EXPIRED") : plainQuote(body);
   show();
   await readyButton();
   const input = screen.getByLabelText("Nhập mã");
   fireEvent.change(input, { target: { value: "mã lạ" } });
   fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
   expect(await screen.findByText(/Mã chỉ gồm chữ không dấu/)).toBeInTheDocument();
-  expect(bodies("vouchers.preview")).toHaveLength(0);
+  expect(bodies("orders.quote")).toEqual([{ voucherCode: null }]);
   fireEvent.change(input, { target: { value: "CU" } });
   fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
   expect(await screen.findByText("Mã giảm giá đã hết hạn.")).toBeInTheDocument();
@@ -168,6 +180,37 @@ it("returns to the form with a new request after a refusal", async () => {
   });
   const [first, second] = bodies("orders.checkout");
   expect(second.checkoutRequestId).not.toBe(first.checkoutRequestId);
+});
+
+it("asks for the amounts again when the total changed, before another order", async () => {
+  show();
+  await readyButton();
+  const input = screen.getByLabelText("Nhập mã");
+  fireEvent.change(input, { target: { value: "HOA10" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(await screen.findByText(/Đã áp dụng mã HOA10/)).toBeInTheDocument();
+  responses["orders.checkout"] = () => failure(409, "CHECKOUT_TOTAL_CHANGED");
+  responses["orders.quote"] = () =>
+    Response.json({ voucherCode: null, ...price, shippingFee: 30000, totalAmount: 230000 });
+  fireEvent.click(await readyButton());
+  expect(await screen.findByText(/Tổng tiền vừa thay đổi/)).toBeInTheDocument();
+  expect(await screen.findByText(/230\.000\s*₫/)).toBeInTheDocument();
+  // The voucher must be applied again at the new amounts.
+  expect(screen.queryByText(/Đã áp dụng mã/)).not.toBeInTheDocument();
+  fireEvent.click(await readyButton());
+  expect(await screen.findByText(/Hãy bấm “Áp dụng”/)).toBeInTheDocument();
+  expect(bodies("orders.checkout")).toHaveLength(1);
+});
+
+it("does not order while the total is unknown", async () => {
+  const { "orders.quote": quote } = responses;
+  responses["orders.quote"] = () => failure(409, "CART_PRODUCT_UNAVAILABLE");
+  show();
+  const again = await screen.findByRole("button", { name: "Tính lại" });
+  expect(screen.getByRole("button", { name: "Đặt hàng" })).toBeDisabled();
+  responses["orders.quote"] = quote;
+  fireEvent.click(again);
+  await readyButton();
 });
 
 it("blocks the order without an address or with an unavailable item", async () => {

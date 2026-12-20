@@ -24,7 +24,7 @@ const PRIVATE_KEYS = new Set([
   "cart.updateItem",
   "cart.removeItem",
   "vouchers.available",
-  "vouchers.preview",
+  "orders.quote",
   "orders.checkout",
   "orders.list",
   "orders.detail",

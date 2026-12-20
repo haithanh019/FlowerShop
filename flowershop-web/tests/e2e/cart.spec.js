@@ -94,10 +94,12 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
   await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
   await expect(page).toHaveURL("/checkout");
+  const summary = page.getByRole("region", { name: "Đơn hàng của bạn" });
+  await expect(summary).toContainText(/Phí giao hàng30\.000\s*₫/);
+  await expect(summary).toContainText(/Tổng thanh toán480\.000\s*₫/);
   await page.getByText("Mã giảm giá của bạn (1)").click();
   await page.getByRole("button", { name: "Dùng mã HOA50" }).click();
-  const summary = page.getByRole("region", { name: "Đơn hàng của bạn" });
-  await expect(summary).toContainText(/Tổng thanh toán400\.000\s*₫/);
+  await expect(summary).toContainText(/Tổng thanh toán430\.000\s*₫/);
 
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

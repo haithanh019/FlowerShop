@@ -11,7 +11,12 @@ const orders = new Map();
 function price(voucherCode) {
   const subtotal = total(items.map(({ quantity }) => PRICE * quantity));
   const discountAmount = voucherCode ? 50000 : 0;
-  return { subtotal, shippingFee: 0, discountAmount, totalAmount: subtotal - discountAmount };
+  return {
+    subtotal,
+    shippingFee: 30000,
+    discountAmount,
+    totalAmount: subtotal + 30000 - discountAmount,
+  };
 }
 
 const total = (values) => values.reduce((sum, value) => sum + value, 0);
@@ -46,9 +51,9 @@ export async function handleCartFixture(request, response, url) {
       ],
     });
   }
-  if (url.pathname === "/api/vouchers/preview") {
-    return body.voucherCode === "HOA50"
-      ? send(200, { voucherCode: "HOA50", ...price("HOA50") })
+  if (url.pathname === "/api/orders/checkout/quote") {
+    return !body.voucherCode || body.voucherCode === "HOA50"
+      ? send(200, { voucherCode: body.voucherCode, ...price(body.voucherCode) })
       : send(404, { detail: "VOUCHER_NOT_FOUND" });
   }
   if (url.pathname === "/api/orders/checkout") {

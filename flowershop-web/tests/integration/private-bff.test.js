@@ -75,7 +75,7 @@ it("exposes only the enabled private endpoints", async () => {
     "cart.updateItem",
     "cart.removeItem",
     "vouchers.available",
-    "vouchers.preview",
+    "orders.quote",
     "orders.checkout",
     "orders.list",
     "orders.detail",

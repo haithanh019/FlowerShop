@@ -24,7 +24,7 @@ Query serialization, HTTP requests, authorization, errors and DTO validation are
 
 ## Integration rules
 
-- 63 actions: 57 REST, 6 OData; 9 Public, 27 Customer, 27 Admin.
+- 64 actions: 58 REST, 6 OData; 9 Public, 28 Customer, 27 Admin.
 - REST uses camelCase and numeric enums; OData uses EDM property casing (PascalCase).
 - OData lists use `value`, optional `@odata.count` and `@odata.nextLink`. No `$expand`.
 - Public product list/detail use OData; images and reviews use separate REST routes.

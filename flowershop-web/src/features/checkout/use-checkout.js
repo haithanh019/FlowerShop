@@ -5,9 +5,10 @@ import { usePrivateMutation } from "@/features/auth/use-private-mutation";
 import { useSessionRecovery } from "@/features/auth/use-session-recovery";
 import { getCartQueryOptions } from "@/features/cart/cart-service";
 import {
+  getQuoteQueryOptions,
   getVouchersQueryOptions,
   placeOrder,
-  previewVoucher,
+  requestQuote,
 } from "@/features/checkout/checkout-service";
 import { notificationsKey } from "@/features/notifications/notification-service";
 import { ordersKey } from "@/features/orders/order-service";
@@ -18,10 +19,16 @@ export function useVouchers(accountId) {
   return query;
 }
 
+export function useQuote(accountId, subtotal, enabled) {
+  const query = useQuery({ ...getQuoteQueryOptions(accountId, subtotal), enabled });
+  useSessionRecovery(query.error);
+  return query;
+}
+
 // The cart is read again because a refused voucher often means that the cart has changed.
 export function usePreviewVoucher(accountId) {
-  return usePrivateMutation(accountId, "vouchers.preview", {
-    mutationFn: previewVoucher,
+  return usePrivateMutation(accountId, "orders.quote", {
+    mutationFn: (account, voucherCode) => requestQuote(account, voucherCode),
     refreshKeys: [getCartQueryOptions(accountId).queryKey],
   });
 }

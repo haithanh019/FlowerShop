@@ -326,7 +326,7 @@
     "request": null,
     "response": "AdminOrderPageDto",
     "success": [200],
-    "query": ["status", "customerUserId", "orderCodeKeyword", "page", "pageSize"],
+    "query": ["status", "paymentStatus", "customerUserId", "orderCodeKeyword", "page", "pageSize"],
     "protocol": "REST"
   },
   "adminOrders.detail": {
@@ -556,6 +556,17 @@
     "path": "/api/admin/orders/{orderId}/payments/cod/confirm",
     "request": null,
     "response": "CodPaymentSettlementResultDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "adminOrders.confirmRefund": {
+    "controller": "AdminOrderManagementController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/admin/orders/{orderId}/payment/refund",
+    "request": "ConfirmRefundRequestDto",
+    "response": "PaymentStateDto",
     "success": [200],
     "query": [],
     "protocol": "REST"

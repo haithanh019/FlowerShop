@@ -10,4 +10,6 @@ public sealed record OrderPaymentDto(
     string Currency,
     DateTime? PaidAt,
     DateTime CreatedAt,
-    DateTime? ExpiresAt);
+    DateTime? ExpiresAt,
+    DateTime? RefundedAt,
+    string? RefundReference);

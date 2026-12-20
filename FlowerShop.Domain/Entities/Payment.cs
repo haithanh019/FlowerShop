@@ -26,6 +26,10 @@ public class Payment : BaseEntity
     // Online only: an unpaid order is kept until this time.
     public DateTime? ExpiresAt { get; set; }
 
+    // Entered by an Admin after sending the money back by hand.
+    public DateTime? RefundedAt { get; set; }
+    public string? RefundReference { get; set; }
+
     // Navigation Properties
     public Order Order { get; set; } = null!;
     public ICollection<PaymentAttempt> Attempts { get; set; }

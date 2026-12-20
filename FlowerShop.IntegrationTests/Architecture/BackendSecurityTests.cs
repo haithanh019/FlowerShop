@@ -46,7 +46,7 @@ public sealed class BackendSecurityTests
             ["CategoryCommandsController"] = (Admin, 3), ["AdminOrdersQueryController"] = (Admin, 2),
             ["CustomerOrderCancellationController"] = (Customer, 1), ["ProductImagesController"] = (Admin, 6),
             ["ReviewsController"] = (Customer, 5), ["AdminVouchersController"] = (Admin, 5),
-            ["AdminOrderManagementController"] = (Admin, 3), ["UserAddressesController"] = (Customer, 6),
+            ["AdminOrderManagementController"] = (Admin, 4), ["UserAddressesController"] = (Customer, 6),
             ["NotificationsController"] = (Customer, 4), ["ProductsController"] = (Public, 2),
             ["OnlinePaymentsController"] = (Customer, 2), ["PayOSWebhookController"] = (Public, 1),
             ["CategoriesController"] = (Public, 2), ["AdminProductsController"] = (Admin, 2)
@@ -85,7 +85,7 @@ public sealed class BackendSecurityTests
                 }
             }
         }
-        Assert.Equal(67, total);
+        Assert.Equal(68, total);
     }
 
     [Fact]
@@ -111,12 +111,13 @@ public sealed class BackendSecurityTests
             "/odata/v1/AdminProducts", $"/odata/v1/AdminProducts({id})");
         Add(Admin, HttpMethod.Post, $"/api/products/{id}/stock/increase", $"/api/products/{id}/stock/decrease",
             "/api/products", "/api/categories", $"/api/products/{id}/images", "/api/admin/vouchers",
-            $"/api/admin/orders/{id}/cancel", $"/api/admin/orders/{id}/payments/cod/confirm");
+            $"/api/admin/orders/{id}/cancel", $"/api/admin/orders/{id}/payments/cod/confirm",
+            $"/api/admin/orders/{id}/payment/refund");
         Add(Admin, HttpMethod.Put, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}/primary",
             $"/api/products/{id}/images/order", $"/api/admin/vouchers/{id}");
         Add(Admin, HttpMethod.Delete, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}");
         Add(Admin, HttpMethod.Patch, $"/api/admin/reviews/{id}/status", $"/api/admin/vouchers/{id}/status", $"/api/admin/orders/{id}/status");
-        Assert.Equal(57, routes.Count);
+        Assert.Equal(58, routes.Count);
         var aliceToken = Token(f, ClaimsFor(f.Alice));
         var adminToken = Token(f, ClaimsFor(f.Administrator));
         foreach (var (role, method, path) in routes)

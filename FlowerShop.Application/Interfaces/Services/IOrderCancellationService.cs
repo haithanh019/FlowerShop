@@ -13,4 +13,10 @@ public interface IOrderCancellationService
         Guid adminUserId,
         Guid orderId,
         CancellationToken cancellationToken = default);
+
+    // For the shop itself: an online order that was not paid before the given time.
+    Task<OrderStatusUpdateResultDto> CancelExpiredAsync(
+        Guid orderId,
+        DateTime expiredBeforeUtc,
+        CancellationToken cancellationToken = default);
 }

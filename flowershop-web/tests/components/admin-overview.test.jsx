@@ -25,7 +25,11 @@ beforeEach(() => {
       if (path.includes("adminProducts")) {
         return Response.json({ value: products, "@odata.count": products.length });
       }
-      const status = new URL(path, "http://localhost").searchParams.get("status");
+      const { searchParams } = new URL(path, "http://localhost");
+      if (searchParams.get("paymentStatus") === "6") {
+        return Response.json({ items: [], totalCount: 23, totalPages: 1 });
+      }
+      const status = searchParams.get("status");
       if (status === "3") return Response.json({ status: 500 }, { status: 500 });
       return Response.json({ items: [], totalCount: Number(status) + 7, totalPages: 1 });
     }),
@@ -52,6 +56,11 @@ it("counts open orders, links to them and lists products that run out", async ()
   expect(orders.getByRole("link", { name: "Chờ xác nhận" })).toHaveAttribute(
     "href",
     "/admin/orders?status=0",
+  );
+  expect(await orders.findByText("23")).toBeVisible();
+  expect(orders.getByRole("link", { name: "Chờ hoàn tiền" })).toHaveAttribute(
+    "href",
+    "/admin/orders?payment=6",
   );
   expect(await screen.findByRole("link", { name: "Bó hồng" })).toHaveAttribute(
     "href",

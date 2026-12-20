@@ -2,26 +2,33 @@
 
 import Link from "next/link";
 import QueryState from "@/components/common/query-state";
-import { ORDER_STATUS } from "@/constants/enums";
+import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
 import { useOrderCount } from "@/features/admin-orders/use-admin-orders";
 import { LOW_STOCK } from "@/features/admin-products/admin-product-service";
 import { useLowStock } from "@/features/admin-products/use-admin-products";
 import { buildListHref } from "@/utils/list-href";
 
-// Orders that wait for the shop, in the order of the work.
+// Orders that wait for the shop, in the order of the work: [filter, address of the list, label].
 const OPEN_ORDERS = [
-  [ORDER_STATUS.Pending, "Chờ xác nhận"],
-  [ORDER_STATUS.Confirmed, "Chờ chuẩn bị"],
-  [ORDER_STATUS.Preparing, "Đang chuẩn bị"],
-  [ORDER_STATUS.Shipping, "Đang giao"],
+  ...[
+    [ORDER_STATUS.Pending, "Chờ xác nhận"],
+    [ORDER_STATUS.Confirmed, "Chờ chuẩn bị"],
+    [ORDER_STATUS.Preparing, "Đang chuẩn bị"],
+    [ORDER_STATUS.Shipping, "Đang giao"],
+  ].map(([status, label]) => [{ status }, { status }, label]),
+  [
+    { paymentStatus: PAYMENT_STATUS.RefundPending },
+    { payment: PAYMENT_STATUS.RefundPending },
+    "Chờ hoàn tiền",
+  ],
 ];
 
-function OrderTile({ accountId, status, label }) {
-  const { data, isPending } = useOrderCount(accountId, status);
+function OrderTile({ accountId, filter, search, label }) {
+  const { data, isPending } = useOrderCount(accountId, filter);
   return (
     <li className="relative rounded-panel border border-border bg-surface p-4 hover:border-primary">
       <Link
-        href={buildListHref("/admin/orders", { status })}
+        href={buildListHref("/admin/orders", search)}
         prefetch={false}
         className="text-sm text-muted after:absolute after:inset-0"
       >
@@ -42,9 +49,15 @@ export default function AdminOverview({ accountId }) {
         <h2 id="open-orders-title" className="mb-3 text-lg font-semibold text-foreground">
           Đơn hàng cần xử lý
         </h2>
-        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {OPEN_ORDERS.map(([status, label]) => (
-            <OrderTile key={status} accountId={accountId} status={status} label={label} />
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+          {OPEN_ORDERS.map(([filter, search, label]) => (
+            <OrderTile
+              key={label}
+              accountId={accountId}
+              filter={filter}
+              search={search}
+              label={label}
+            />
           ))}
         </ul>
       </section>

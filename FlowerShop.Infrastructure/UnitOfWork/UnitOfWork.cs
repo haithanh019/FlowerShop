@@ -65,16 +65,22 @@ public sealed class UnitOfWork(FlowerShopDbContext context) : IUnitOfWork
             await context.Database.BeginTransactionAsync(
                 IsolationLevel.ReadCommitted, cancellationToken);
 
-        if (resource is not null)
-            await AcquireLockAsync(resource, cancellationToken);
+        try
+        {
+            if (resource is not null)
+                await AcquireLockAsync(resource, cancellationToken);
 
-        var result = await operation(cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        // Nothing is pending now. A later transaction in this scope must read the
-        // rows again after taking its lock, not reuse these tracked copies.
-        context.ChangeTracker.Clear();
-        return result;
+            var result = await operation(cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return result;
+        }
+        finally
+        {
+            // A later transaction in this scope must read the rows again after taking its
+            // lock, and must not save the changes of a failed one.
+            context.ChangeTracker.Clear();
+        }
     }
 
     private async Task AcquireLockAsync(

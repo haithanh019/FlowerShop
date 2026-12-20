@@ -48,7 +48,8 @@ function handleOrders({ method, action, body, query }) {
     return [200, {}];
   }
   if (method !== "GET") return [404, {}];
-  if (action === "detail") return [200, { customerUserId: order.orderId, customerEmail, order }];
+  if (action === "detail")
+    return [200, { customerUserId: order.orderId, customerEmail, onlineReceivedAmount: 0, order }];
   const status = query.get("status");
   const items =
     status === null || Number(status) === order.status

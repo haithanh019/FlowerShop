@@ -63,6 +63,12 @@ public sealed class PaymentConfiguration
         builder.Property(x => x.ExpiresAt)
             .HasPrecision(3);
 
+        builder.Property(x => x.RefundedAt)
+            .HasPrecision(3);
+
+        builder.Property(x => x.RefundReference)
+            .HasMaxLength(100);
+
         // Relationship: Order (1) -> Payment (N)
         builder.HasOne(x => x.Order)
             .WithMany(x => x.Payments)

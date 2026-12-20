@@ -8,6 +8,7 @@ public interface IAdminOrderQueryService
     Task<AdminOrderPageDto> GetPageAsync(
         Guid adminUserId,
         OrderStatus? status = null,
+        PaymentStatus? paymentStatus = null,
         Guid? customerUserId = null,
         string? orderCodeKeyword = null,
         int page = 1,

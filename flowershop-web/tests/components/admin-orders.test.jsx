@@ -36,6 +36,7 @@ const detail = {
   items: [],
 };
 let order;
+let receivedAmount;
 let write;
 
 beforeEach(() => {
@@ -48,6 +49,7 @@ beforeEach(() => {
     this.open = false;
   };
   order = { ...detail, payments: [{ method: 1, status: 0 }] };
+  receivedAmount = 0;
   write = () => Response.json({});
   vi.stubGlobal(
     "fetch",
@@ -55,7 +57,7 @@ beforeEach(() => {
       if (method !== "GET") return write();
       return Response.json(
         path.includes("detail")
-          ? { customerEmail: "a@example.test", order }
+          ? { customerEmail: "a@example.test", onlineReceivedAmount: receivedAmount, order }
           : {
               items: [{ ...base, customerEmail: "a@example.test", totalQuantity: 1 }],
               totalPages: 2,
@@ -86,19 +88,20 @@ it("keeps only usable filters from the URL", () => {
 });
 
 it("filters orders and keeps the filter while paging", async () => {
-  show(<AdminOrderList accountId={accountId} status={0} code="FS" page={1} />);
+  show(<AdminOrderList accountId={accountId} status={0} payment={2} code="FS" page={1} />);
   expect(await screen.findByRole("link", { name: "FS-1" })).toHaveAttribute(
     "href",
     `/admin/orders/${orderId}`,
   );
   expect(fetch.mock.calls[0][0]).toBe(
-    "/api/private/adminOrders.list?page=1&pageSize=10&status=0&orderCodeKeyword=FS",
+    "/api/private/adminOrders.list?page=1&pageSize=10&status=0&paymentStatus=2&orderCodeKeyword=FS",
   );
   expect(screen.getByRole("link", { name: "Trang tiếp theo" })).toHaveAttribute(
     "href",
-    "/admin/orders?status=0&code=FS&page=2",
+    "/admin/orders?status=0&payment=2&code=FS&page=2",
   );
   fireEvent.change(screen.getByLabelText("Trạng thái"), { target: { value: "3" } });
+  fireEvent.change(screen.getByLabelText("Thanh toán"), { target: { value: "" } });
   fireEvent.change(screen.getByLabelText("Mã đơn hàng"), { target: { value: " " } });
   fireEvent.submit(screen.getByRole("search"));
   expect(push).toHaveBeenCalledExactlyOnceWith("/admin/orders?status=3");
@@ -126,6 +129,43 @@ it("does not offer to confirm a transfer order before the money arrives", async 
   expect(await screen.findByText(/Khách hàng chưa chuyển khoản/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Xác nhận đơn" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Hủy đơn hàng" })).toBeInTheDocument();
+});
+
+it("records a refund once with the code of the transfer", async () => {
+  const payment = { method: 2, status: 6 };
+  order = { ...order, status: 5, payments: [payment] };
+  receivedAmount = 100000;
+  write = () => {
+    order = {
+      ...order,
+      payments: [
+        { ...payment, status: 5, refundedAt: "2026-12-20T11:00:00", refundReference: "FT-1" },
+      ],
+    };
+    return Response.json({ paymentStatus: 5 });
+  };
+  show(<AdminOrderDetail accountId={accountId} orderId={orderId} />);
+  // The amount that arrived, not the total of the order.
+  expect(await screen.findByText(/100\.000\s*₫/)).toBeInTheDocument();
+  const submit = screen.getByRole("button", { name: "Đã hoàn tiền" });
+  fireEvent.click(submit);
+  expect(await screen.findByText("Vui lòng nhập mã giao dịch.")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Mã giao dịch hoàn tiền"), {
+    target: { value: " FT-1 " },
+  });
+  fireEvent.click(submit);
+  expect(await screen.findByText(/mã giao dịch FT-1/)).toBeInTheDocument();
+  expect(writes()).toHaveLength(1);
+  expect(writes()[0][0]).toBe(`/api/private/adminOrders.confirmRefund/${orderId}`);
+  expect(JSON.parse(writes()[0][1].body)).toEqual({ transactionReference: "FT-1" });
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("points out a transfer of another amount", async () => {
+  order = { ...order, payments: [{ method: 2, status: 0 }] };
+  receivedAmount = 100000;
+  show(<AdminOrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText(/khác với tổng tiền/)).toBeInTheDocument();
 });
 
 it("asks for the cash before an order can be delivered", async () => {

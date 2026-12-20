@@ -406,6 +406,7 @@
     ],
     "query": [
       "status",
+      "paymentStatus",
       "customerUserId",
       "orderCodeKeyword",
       "page",
@@ -694,6 +695,19 @@
     "path": "/api/admin/orders/{orderId}/payments/cod/confirm",
     "request": null,
     "response": "CodPaymentSettlementResultDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrderManagementController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/admin/orders/{orderId}/payment/refund",
+    "request": "ConfirmRefundRequestDto",
+    "response": "PaymentStateDto",
     "success": [
       200
     ],

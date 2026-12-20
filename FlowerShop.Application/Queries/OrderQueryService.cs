@@ -99,7 +99,9 @@ public sealed class OrderQueryService(IOrderReadRepository orders)
                 x.Currency,
                 x.PaidAt,
                 x.CreatedAt,
-                x.ExpiresAt))
+                x.ExpiresAt,
+                x.RefundedAt,
+                x.RefundReference))
             .ToArray();
 
         return new OrderDetailDto(

@@ -100,6 +100,8 @@ export function mapOrderDetail(value) {
         method: payment.method,
         status: payment.status,
         expiresAt: payment.expiresAt ? mapUtc(payment.expiresAt) : null,
+        refundedAt: payment.refundedAt ? mapUtc(payment.refundedAt) : null,
+        refundReference: payment.refundReference ?? null,
       }),
   });
 }

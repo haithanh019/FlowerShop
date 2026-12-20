@@ -58,6 +58,15 @@ export default function OrderContent({ order, customerEmail, titleRef, notice, c
                 {PAYMENT_STATUS_LABELS[order.payment.status]}
               </p>
             )}
+            {order.payment?.refundedAt && (
+              <p className="wrap-anywhere">
+                Hoàn tiền lúc{" "}
+                <time dateTime={order.payment.refundedAt}>
+                  {formatDateTime(order.payment.refundedAt)}
+                </time>
+                , mã giao dịch {order.payment.refundReference}.
+              </p>
+            )}
             <p className="whitespace-pre-line wrap-break-word">
               {order.note ?? "Không có ghi chú."}
             </p>

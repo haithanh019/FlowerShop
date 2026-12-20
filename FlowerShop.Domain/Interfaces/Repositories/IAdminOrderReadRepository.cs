@@ -12,6 +12,7 @@ public interface IAdminOrderReadRepository
             string? orderCodeKeyword,
             int page,
             int pageSize,
+            PaymentStatus? paymentStatus = null,
             CancellationToken cancellationToken = default);
 
     Task<Order?> GetByIdAsync(

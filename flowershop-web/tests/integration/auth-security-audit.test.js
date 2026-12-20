@@ -17,7 +17,7 @@ it("denies every non-public registry action and both auth actions in the public 
   const blocked = Object.entries(API_ENDPOINTS).filter(
     ([, endpoint]) => endpoint.role !== "Public",
   );
-  expect(blocked).toHaveLength(57);
+  expect(blocked).toHaveLength(58);
   for (const key of [
     ...blocked.map(([key]) => key),
     "auth.login",

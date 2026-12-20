@@ -34,6 +34,7 @@ export const ERROR_CODES = Object.freeze({
   ONLINE_PAYMENT_ALREADY_RECEIVED: "Đơn hàng này đã được thanh toán.",
   ONLINE_PAYMENT_EXPIRED: "Đơn hàng đã hết thời gian thanh toán. Vui lòng đặt đơn mới.",
   PAYMENT_LINK_BUSY: "Trang thanh toán đang được chuẩn bị. Vui lòng thử lại sau một phút.",
+  PAYMENT_NOT_REFUNDABLE: "Đơn hàng này không chờ hoàn tiền.",
   VOUCHER_CODE_EXISTS: "Mã giảm giá này đã tồn tại.",
   VOUCHER_TERMS_LOCKED:
     "Mã đã được dùng nên không thể đổi mức giảm, điều kiện hoặc thời gian bắt đầu.",
@@ -126,6 +127,7 @@ const BACKEND_CODE_STATUS = Object.freeze({
   ONLINE_PAYMENT_ALREADY_RECEIVED: 409,
   ONLINE_PAYMENT_EXPIRED: 409,
   PAYMENT_LINK_BUSY: 409,
+  PAYMENT_NOT_REFUNDABLE: 409,
   VOUCHER_CODE_EXISTS: 409,
   VOUCHER_TERMS_LOCKED: 409,
   VOUCHER_USAGE_INCONSISTENT: 409,

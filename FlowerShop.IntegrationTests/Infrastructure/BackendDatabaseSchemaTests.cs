@@ -14,7 +14,8 @@ public sealed class BackendDatabaseSchemaTests
         "20261124130728_AddVoucherUsageCompositeIndex",
         "20261130052813_AddReviewModerationSupport",
         "20261130102622_AddNotificationOrderEventSupport",
-        "20261220140333_AddOnlinePaymentSupport"
+        "20261220140333_AddOnlinePaymentSupport",
+        "20261220142551_AddPaymentRefunds"
     ];
 
     private static readonly string[] ExpectedTables =

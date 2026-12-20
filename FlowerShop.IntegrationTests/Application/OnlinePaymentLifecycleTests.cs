@@ -5,6 +5,7 @@ using System.Text;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.DTOs.Orders;
+using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Interfaces.Services;
 using FlowerShop.Domain.Common;
 using FlowerShop.Domain.Entities;
@@ -243,6 +244,138 @@ public sealed class OnlinePaymentLifecycleTests
         Assert.Null(await gateway.ReadWebhookReferenceAsync("not json"));
     }
 
+    [Fact]
+    public async Task Reconciliation_ShouldCancelUnpaidOrdersAndReturnTheStock()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            await OpenAsync(s, orderId);
+            await ReconcileAsync(s);
+            Assert.Equal(8, await StockAsync(s));
+
+            await ExpireAsync(s, orderId, TimeSpan.FromMinutes(5));
+            // Without an answer nobody knows whether the customer paid.
+            s.Gateway.IsDown = true;
+            await ReconcileAsync(s);
+            Assert.Equal(OrderStatus.Pending, await OrderStatusAsync(s, orderId));
+            s.Gateway.IsDown = false;
+            await ReconcileAsync(s);
+            await ReconcileAsync(s);
+            Assert.Equal(OrderStatus.Cancelled, await OrderStatusAsync(s, orderId));
+            Assert.Equal(PaymentStatus.Cancelled, (await PaymentAsync(s, orderId)).Status);
+            Assert.Equal(10, await StockAsync(s));
+            Assert.Equal(GatewayLinkStatus.Closed, Assert.Single(s.Gateway.Links).Value.Status);
+            Assert.Equal(1, await EventsAsync(s, orderId, NotificationEventKind.OrderCancelled));
+            Assert.Equal(1, await EventsAsync(s, orderId, NotificationEventKind.PaymentFailed));
+        });
+    }
+
+    [Fact]
+    public async Task Reconciliation_ShouldKeepAnOrderWhosePaymentMessageWasLost()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            await OpenAsync(s, orderId);
+            s.Gateway.Links[s.Gateway.Links.Keys.Single()] = new(GatewayLinkStatus.Paid, Total, "TX-LOST");
+            await ExpireAsync(s, orderId, TimeSpan.FromMinutes(5));
+            await ReconcileAsync(s);
+            Assert.Equal(PaymentStatus.Paid, (await PaymentAsync(s, orderId)).Status);
+            Assert.Equal(OrderStatus.Pending, await OrderStatusAsync(s, orderId));
+            Assert.Equal(8, await StockAsync(s));
+        });
+    }
+
+    [Fact]
+    public async Task GatewayOutage_ShouldNotHoldStockForeverNorLoseLateMoney()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            await OpenAsync(s, orderId);
+            await ExpireAsync(s, orderId, TimeSpan.FromHours(2));
+            s.Gateway.IsDown = true;
+            await ReconcileAsync(s);
+            Assert.Equal(OrderStatus.Cancelled, await OrderStatusAsync(s, orderId));
+            Assert.Equal(10, await StockAsync(s));
+
+            s.Gateway.Links[s.Gateway.Links.Keys.Single()] = new(GatewayLinkStatus.Paid, Total, "TX-LATE");
+            s.Gateway.IsDown = false;
+            await ReconcileAsync(s);
+            Assert.Equal(PaymentStatus.RefundPending, (await PaymentAsync(s, orderId)).Status);
+            Assert.Equal(OrderStatus.Cancelled, await OrderStatusAsync(s, orderId));
+            Assert.Equal(10, await StockAsync(s));
+        });
+    }
+
+    [Fact]
+    public async Task ExpiryAndPaymentAtTheSameTime_ShouldEndInOneConsistentState()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            var reference = await AddAttemptAsync(s, (await PaymentAsync(s, orderId)).Id);
+            await ExpireAsync(s, orderId, TimeSpan.FromMinutes(5));
+            await Task.WhenAll(ReconcileAsync(s), RecordAsync(s, reference), ReconcileAsync(s));
+            var state = ((await PaymentAsync(s, orderId)).Status, await OrderStatusAsync(s, orderId), await StockAsync(s));
+            Assert.Contains(state, new[]
+            {
+                (PaymentStatus.Paid, OrderStatus.Pending, 8),
+                (PaymentStatus.RefundPending, OrderStatus.Cancelled, 10)
+            });
+        });
+    }
+
+    [Fact]
+    public async Task Refund_ShouldBeFoundAndConfirmedOnce()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            var orderId = (await CheckoutAsync(s)).OrderId;
+            Task<PaymentStateDto> RefundAsync(Guid admin, string code) => RunAsync<IPaymentRefundService, PaymentStateDto>(
+                s, x => x.ConfirmAsync(admin, orderId, code));
+            Task<AdminOrderPageDto> WaitingAsync() => RunAsync<IAdminOrderQueryService, AdminOrderPageDto>(
+                s, x => x.GetPageAsync(s.Admin.Id, paymentStatus: PaymentStatus.RefundPending, customerUserId: s.Customer.Id));
+            var reference = await AddAttemptAsync(s, (await PaymentAsync(s, orderId)).Id);
+            await RecordAsync(s, reference);
+            await ExpectConflictAsync("PAYMENT_NOT_REFUNDABLE", () => RefundAsync(s.Admin.Id, "FT-1"));
+            Assert.Empty((await WaitingAsync()).Items);
+            await CancelAsync(s, orderId);
+            Assert.Equal(orderId, Assert.Single((await WaitingAsync()).Items).OrderId);
+
+            var access = await Assert.ThrowsAsync<BusinessException>(() => RefundAsync(s.Customer.Id, "FT-1"));
+            Assert.Equal("ADMIN_ACCESS_REQUIRED", access.Message);
+            await Task.WhenAll(RefundAsync(s.Admin.Id, " FT-1 "), RefundAsync(s.Admin.Id, "FT-1"));
+            await ExpectConflictAsync("PAYMENT_NOT_REFUNDABLE", () => RefundAsync(s.Admin.Id, "FT-2"));
+            Assert.Equal(1, await EventsAsync(s, orderId, NotificationEventKind.PaymentRefunded));
+
+            var detail = await RunAsync<IAdminOrderQueryService, AdminOrderDetailDto>(
+                s, x => x.GetDetailAsync(s.Admin.Id, orderId));
+            Assert.Equal(Total, detail.OnlineReceivedAmount);
+            var payment = Assert.Single(detail.Order.Payments);
+            Assert.Equal((PaymentStatus.Refunded, "FT-1"), (payment.Status, payment.RefundReference));
+            Assert.NotNull(payment.RefundedAt);
+        });
+    }
+
+    private static Task ReconcileAsync(State s) => RunAsync<IPaymentReconciliationService, bool>(s, async x =>
+    {
+        await x.RunAsync();
+        return true;
+    });
+
+    private static async Task ExpireAsync(State s, Guid orderId, TimeSpan ago)
+    {
+        await s.Db.Payments.Where(x => x.OrderId == orderId)
+            .ExecuteUpdateAsync(p => p.SetProperty(x => x.ExpiresAt, DateTime.UtcNow - ago));
+        await s.Db.PaymentAttempts.Where(x => x.Payment.OrderId == orderId)
+            .ExecuteUpdateAsync(p => p.SetProperty(x => x.CreatedAt, DateTime.UtcNow - ago));
+    }
+
+    private static Task<OrderStatus> OrderStatusAsync(State s, Guid orderId) =>
+        s.Db.Orders.Where(x => x.Id == orderId).Select(x => x.Status).SingleAsync();
+
     private static Task<PaymentLinkDto> OpenAsync(State s, Guid orderId) =>
         RunAsync<IOnlinePaymentService, PaymentLinkDto>(s, x => x.OpenLinkAsync(s.Customer.Id, orderId));
 
@@ -341,6 +474,7 @@ public sealed class OnlinePaymentLifecycleTests
     {
         public ConcurrentDictionary<long, GatewayLinkState> Links { get; } = new();
         public bool LoseNextAnswer { get; set; }
+        public bool IsDown { get; set; }
 
         public Task<string> CreateLinkAsync(long reference, Guid orderId, decimal amount, DateTime expiresAtUtc,
             CancellationToken cancellationToken = default)
@@ -352,7 +486,7 @@ public sealed class OnlinePaymentLifecycleTests
         }
 
         public Task<GatewayLinkState?> GetStateAsync(long reference, CancellationToken cancellationToken = default)
-            => Task.FromResult(Links.GetValueOrDefault(reference));
+            => IsDown ? throw new PaymentGatewayException(new TimeoutException()) : Task.FromResult(Links.GetValueOrDefault(reference));
 
         public Task CancelLinkAsync(long reference, CancellationToken cancellationToken = default)
         {

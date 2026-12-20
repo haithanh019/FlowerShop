@@ -17,6 +17,7 @@ public sealed class AdminOrderReadRepository(
             string? orderCodeKeyword,
             int page,
             int pageSize,
+            PaymentStatus? paymentStatus = null,
             CancellationToken cancellationToken = default)
     {
         // 1. Validate query parameters.
@@ -56,6 +57,12 @@ public sealed class AdminOrderReadRepository(
         {
             query = query.Where(
                 x => x.Status == status.Value);
+        }
+
+        if (paymentStatus.HasValue)
+        {
+            query = query.Where(
+                x => x.Payments.Any(p => p.Status == paymentStatus.Value));
         }
 
         if (customerUserId.HasValue)
@@ -115,6 +122,7 @@ public sealed class AdminOrderReadRepository(
             .Include(x => x.User)
             .Include(x => x.Items)
             .Include(x => x.Payments)
+                .ThenInclude(x => x.Attempts)
             .AsSplitQuery()
             .FirstOrDefaultAsync(cancellationToken);
     }

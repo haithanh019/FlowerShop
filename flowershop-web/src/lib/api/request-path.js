@@ -44,6 +44,7 @@ const PRIVATE_KEYS = new Set([
   "adminOrders.detail",
   "adminOrders.updateStatus",
   "adminOrders.confirmCod",
+  "adminOrders.confirmRefund",
   "adminOrders.cancel",
   "adminVouchers.list",
   "adminVouchers.detail",

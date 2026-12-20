@@ -1,4 +1,5 @@
 using FlowerShop.API.Authentication;
+using FlowerShop.API.BackgroundJobs;
 using FlowerShop.API.Deployment;
 using FlowerShop.API.ExceptionHandlers;
 using FlowerShop.API.OData;
@@ -48,6 +49,7 @@ public class Program
             builder.Services.AddPayOS(payOS);
             builder.Services.Replace(ServiceDescriptor.Singleton(
                 new OnlinePaymentSettings(true, OnlinePaymentSettings.DefaultHoldTime)));
+            builder.Services.AddHostedService<PaymentReconciliationWorker>();
         }
         builder.Services.AddCors(options => options.AddPolicy(DeploymentSettings.CorsPolicyName, deployment.CreateCorsPolicy()));
         builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"], timeout: TimeSpan.FromSeconds(10));

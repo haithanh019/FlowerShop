@@ -22,14 +22,20 @@ public sealed class OrderCancellationService(
 {
     public Task<OrderStatusUpdateResultDto> CancelByCustomerAsync(
         Guid customerUserId, Guid orderId, CancellationToken cancellationToken = default)
-        => CancelAsync(customerUserId, orderId, UserRole.Customer, cancellationToken);
+        => CancelAsync(customerUserId, orderId, UserRole.Customer, null, cancellationToken);
 
     public Task<OrderStatusUpdateResultDto> CancelByAdminAsync(
         Guid adminUserId, Guid orderId, CancellationToken cancellationToken = default)
-        => CancelAsync(adminUserId, orderId, UserRole.Admin, cancellationToken);
+        => CancelAsync(adminUserId, orderId, UserRole.Admin, null, cancellationToken);
 
+    public Task<OrderStatusUpdateResultDto> CancelExpiredAsync(
+        Guid orderId, DateTime expiredBeforeUtc, CancellationToken cancellationToken = default)
+        => CancelAsync(null, orderId, UserRole.Customer, expiredBeforeUtc, cancellationToken);
+
+    // Without an actor the order must have expired. The same statuses as for a customer apply.
     private async Task<OrderStatusUpdateResultDto> CancelAsync(
-        Guid actorUserId, Guid orderId, UserRole actorRole, CancellationToken cancellationToken)
+        Guid? actorUserId, Guid orderId, UserRole actorRole, DateTime? expiredBefore,
+        CancellationToken cancellationToken)
     {
         if (actorUserId == Guid.Empty)
             throw new ValidationException("ACTOR_USER_ID_REQUIRED");
@@ -39,14 +45,15 @@ public sealed class OrderCancellationService(
         return await unitOfWork.ExecuteInLockedTransactionAsync(
             $"flower-shop:order:{orderId:N}", async ct =>
             {
-                var actor = await unitOfWork.GetRepository<User>().GetByAsync(
+                if (actorUserId is not null && await unitOfWork.GetRepository<User>().GetByAsync(
                     x => x.Id == actorUserId && x.IsActive && x.Role == actorRole,
-                    cancellationToken: ct) ?? throw new BusinessException(
+                    cancellationToken: ct) is null)
+                    throw new BusinessException(
                         BusinessErrorType.Unauthorized, "ORDER_CANCEL_ACCESS_REQUIRED");
                 var order = await unitOfWork.GetRepository<Order>().GetByIdAsync(
                     orderId, trackChanges: true, cancellationToken: ct);
 
-                if (order is null || (actorRole == UserRole.Customer && order.UserId != actorUserId))
+                if (order is null || (actorUserId is not null && actorRole == UserRole.Customer && order.UserId != actorUserId))
                     throw new BusinessException(BusinessErrorType.NotFound, "ORDER_NOT_FOUND");
 
                 // A repeat cancellation must not restore stock or usage twice.
@@ -62,6 +69,9 @@ public sealed class OrderCancellationService(
                     !CanCancelPayment(payments[0]))
                     throw Conflict("PAYMENT_NOT_CANCELLABLE");
                 var payment = payments[0];
+                // Paid in the meantime, or never an online order.
+                if (actorUserId is null && !(payment.Status == PaymentStatus.Pending && payment.ExpiresAt <= expiredBefore))
+                    throw Conflict("PAYMENT_NOT_CANCELLABLE");
                 // A transfer of another amount never settles the payment, but it is still money to return.
                 var hasMoney = payment.Status == PaymentStatus.Paid ||
                     (PaymentLifecyclePolicy.IsOnline(payment.Method) &&
@@ -90,9 +100,9 @@ public sealed class OrderCancellationService(
                 payment.Status = hasMoney ? PaymentStatus.RefundPending : PaymentStatus.Cancelled;
                 payment.UpdatedAt = now;
                 await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, now, ct);
-                if (hasMoney)
+                if (hasMoney || actorUserId is null)
                     await OrderNotificationWriter.StagePaymentAsync(unitOfWork, order,
-                        NotificationEventKind.RefundPending, now, ct);
+                        hasMoney ? NotificationEventKind.RefundPending : NotificationEventKind.PaymentFailed, now, ct);
 
                 // Keep VoucherId, fingerprint, monetary snapshots and cart unchanged.
                 // UnitOfWork saves and commits, or rolls back all writes on failure.

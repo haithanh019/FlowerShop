@@ -9,22 +9,34 @@ import Input from "@/components/ui/input";
 import Select from "@/components/ui/select";
 import { useAdminOrders } from "@/features/admin-orders/use-admin-orders";
 import OrderCard from "@/features/orders/order-card";
-import { ORDER_STATUS_LABELS } from "@/features/orders/order-labels";
+import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/features/orders/order-labels";
 import { buildListHref } from "@/utils/list-href";
 
 const PATH = "/admin/orders";
 
-export default function AdminOrderList({ accountId, status, code, page }) {
-  const query = useAdminOrders(accountId, { status, code, page });
+export default function AdminOrderList({ accountId, status, payment, code, page }) {
+  const query = useAdminOrders(accountId, { status, paymentStatus: payment, code, page });
 
   return (
     <>
-      <FilterForm path={PATH} filters={{ status, code }}>
+      <FilterForm path={PATH} filters={{ status, payment, code }}>
         <FormField label="Trạng thái">
           {(field) => (
             <Select name="status" defaultValue={status ?? ""} {...field}>
               <option value="">Tất cả</option>
               {Object.entries(ORDER_STATUS_LABELS).map(([value, { label }]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </FormField>
+        <FormField label="Thanh toán">
+          {(field) => (
+            <Select name="payment" defaultValue={payment ?? ""} {...field}>
+              <option value="">Tất cả</option>
+              {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -53,7 +65,7 @@ export default function AdminOrderList({ accountId, status, code, page }) {
                 label="Phân trang đơn hàng"
                 page={page}
                 totalPages={totalPages}
-                hrefFor={(target) => buildListHref(PATH, { status, code, page: target })}
+                hrefFor={(target) => buildListHref(PATH, { status, payment, code, page: target })}
               />
             </>
           ) : (

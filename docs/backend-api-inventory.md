@@ -1,6 +1,6 @@
 # FlowerShop API inventory — 5.13.5
 
-Reviewed action inventory: 61 REST + 6 OData = 67. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
+Reviewed action inventory: 62 REST + 6 OData = 68. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
 
 | Method | Path | Role | Body | Success | Response | Query |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Reviewed action inventory: 61 REST + 6 OData = 67. Framework discovery endpoints
 | POST | `/api/categories` | Admin | CreateCategoryDto | 201 | CategoryODataDto | — |
 | PUT | `/api/categories/{id}` | Admin | UpdateCategoryDto | 200 | CategoryODataDto | — |
 | DELETE | `/api/categories/{id}` | Admin | — | 204 | — | — |
-| GET | `/api/admin/orders` | Admin | — | 200 | AdminOrderPageDto | status, customerUserId, orderCodeKeyword, page, pageSize |
+| GET | `/api/admin/orders` | Admin | — | 200 | AdminOrderPageDto | status, paymentStatus, customerUserId, orderCodeKeyword, page, pageSize |
 | GET | `/api/admin/orders/{orderId}` | Admin | — | 200 | AdminOrderDetailDto | — |
 | POST | `/api/orders/{orderId}/cancel` | Customer | — | 200 | OrderStatusUpdateResultDto | — |
 | POST | `/api/products/{productId}/images` | Admin | multipart:file | 201 | ProductImageDto | — |
@@ -55,6 +55,7 @@ Reviewed action inventory: 61 REST + 6 OData = 67. Framework discovery endpoints
 | PATCH | `/api/admin/orders/{orderId}/status` | Admin | UpdateOrderStatusRequestDto | 200 | OrderStatusUpdateResultDto | — |
 | POST | `/api/admin/orders/{orderId}/cancel` | Admin | — | 200 | OrderStatusUpdateResultDto | — |
 | POST | `/api/admin/orders/{orderId}/payments/cod/confirm` | Admin | — | 200 | CodPaymentSettlementResultDto | — |
+| POST | `/api/admin/orders/{orderId}/payment/refund` | Admin | ConfirmRefundRequestDto | 200 | PaymentStateDto | — |
 | GET | `/api/me/addresses` | Customer | — | 200 | IReadOnlyList&lt;UserAddressDto&gt; | — |
 | GET | `/api/me/addresses/{addressId}` | Customer | — | 200 | UserAddressDto | — |
 | POST | `/api/me/addresses` | Customer | UserAddressUpsertDto | 201 | UserAddressDto | — |

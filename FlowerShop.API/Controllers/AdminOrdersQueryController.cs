@@ -25,6 +25,7 @@ public sealed class AdminOrdersQueryController(
         StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetPage(
         [FromQuery] OrderStatus? status = null,
+        [FromQuery] PaymentStatus? paymentStatus = null,
         [FromQuery] Guid? customerUserId = null,
         [FromQuery] string? orderCodeKeyword = null,
         [FromQuery] int page = 1,
@@ -37,6 +38,7 @@ public sealed class AdminOrdersQueryController(
         var result = await service.GetPageAsync(
             adminUserId,
             status,
+            paymentStatus,
             customerUserId,
             orderCodeKeyword,
             page,

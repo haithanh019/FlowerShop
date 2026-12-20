@@ -11,7 +11,8 @@ namespace FlowerShop.API.Controllers;
 public sealed class AdminOrderManagementController(
     IAdminOrderStatusService statusService,
     IOrderCancellationService cancellationService,
-    ICodPaymentSettlementService codPaymentSettlementService)
+    ICodPaymentSettlementService codPaymentSettlementService,
+    IPaymentRefundService refundService)
     : ControllerBase
 
 {
@@ -112,6 +113,23 @@ public sealed class AdminOrderManagementController(
         return Ok(result);
     }
 
+
+    // POST /api/admin/orders/{orderId}/payment/refund
+    [HttpPost("{orderId:guid}/payment/refund")]
+    [ProducesResponseType(typeof(PaymentStateDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmRefund(
+        Guid orderId,
+        [FromBody] ConfirmRefundRequestDto dto,
+        CancellationToken cancellationToken)
+        => TryGetAdminUserId(out var adminUserId)
+            ? Ok(await refundService.ConfirmAsync(
+                adminUserId, orderId, dto.TransactionReference, cancellationToken))
+            : Unauthorized();
 
     private bool TryGetAdminUserId(out Guid userId)
     {

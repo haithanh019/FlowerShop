@@ -48,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IOnlinePaymentSettlementService, OnlinePaymentSettlementService>();
         services.AddScoped<IOnlinePaymentService, OnlinePaymentService>();
+        services.AddScoped<IPaymentReconciliationService, PaymentReconciliationService>();
+        services.AddScoped<IPaymentRefundService, PaymentRefundService>();
         services.AddScoped<IAdminOrderStatusService, AdminOrderStatusService>();
         services.AddScoped<IOrderCancellationService, OrderCancellationService>();
         services.AddScoped<ICodPaymentSettlementService, CodPaymentSettlementService>();

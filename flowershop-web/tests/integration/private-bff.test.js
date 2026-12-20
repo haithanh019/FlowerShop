@@ -95,6 +95,7 @@ it("exposes only the enabled private endpoints", async () => {
     "adminOrders.detail",
     "adminOrders.updateStatus",
     "adminOrders.confirmCod",
+    "adminOrders.confirmRefund",
     "adminOrders.cancel",
     "adminVouchers.list",
     "adminVouchers.detail",

@@ -17,8 +17,8 @@ export function useAdminOrders(accountId, criteria) {
   return query;
 }
 
-export function useOrderCount(accountId, status) {
-  const query = useQuery(getOrderCountQueryOptions(accountId, status));
+export function useOrderCount(accountId, filter) {
+  const query = useQuery(getOrderCountQueryOptions(accountId, filter));
   useSessionRecovery(query.error);
   return query;
 }

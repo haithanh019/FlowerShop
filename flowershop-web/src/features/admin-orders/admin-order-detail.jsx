@@ -4,11 +4,14 @@ import { useRef } from "react";
 import Link from "next/link";
 import ConfirmAction from "@/components/common/confirm-action";
 import QueryState from "@/components/common/query-state";
+import { PAYMENT_STATUS } from "@/constants/enums";
 import {
   canAdminCancel,
   getNextStep,
   needsCodCollection,
+  needsRefund,
 } from "@/features/admin-orders/admin-order-service";
+import RefundForm from "@/features/admin-orders/refund-form";
 import { useAdminOrder, useChangeOrder } from "@/features/admin-orders/use-admin-orders";
 import OrderContent from "@/features/orders/order-content";
 import { ORDER_STATUS_LABELS } from "@/features/orders/order-labels";
@@ -21,10 +24,27 @@ export default function AdminOrderDetail({ accountId, orderId }) {
   const titleRef = useRef(null);
   const focusTitle = () => titleRef.current?.focus();
 
-  function renderActions(order) {
+  function renderActions(order, receivedAmount) {
     const next = getNextStep(order);
     return (
       <div className="flex flex-wrap gap-3">
+        {needsRefund(order) ? (
+          <RefundForm
+            accountId={accountId}
+            orderId={orderId}
+            amount={receivedAmount}
+            onDone={focusTitle}
+          />
+        ) : (
+          receivedAmount > 0 &&
+          order.payment?.status !== PAYMENT_STATUS.Refunded &&
+          receivedAmount !== order.totalAmount && (
+            <p className="basis-full rounded-control bg-warning-soft p-3 text-sm text-warning">
+              Khách hàng đã chuyển {formatCurrency(receivedAmount)}, khác với tổng tiền{" "}
+              {formatCurrency(order.totalAmount)}. Hãy liên hệ khách hàng để xử lý phần chênh lệch.
+            </p>
+          )
+        )}
         {isAwaitingPayment(order) && (
           <p className="basis-full text-sm text-muted">
             Khách hàng chưa chuyển khoản. Đơn chỉ được xác nhận sau khi nhận đủ tiền.
@@ -49,7 +69,9 @@ export default function AdminOrderDetail({ accountId, orderId }) {
             title={`${next.label}?`}
             description={`Đơn hàng sẽ chuyển sang "${ORDER_STATUS_LABELS[next.status].label}" và khách hàng nhận được thông báo. Không thể quay lại trạng thái trước.`}
             successMessage="Đã cập nhật trạng thái đơn hàng."
-            onConfirm={() => mutateAsync({ action: "updateStatus", orderId, status: next.status })}
+            onConfirm={() =>
+              mutateAsync({ action: "updateStatus", orderId, body: { status: next.status } })
+            }
             onDone={focusTitle}
           />
         )}
@@ -81,9 +103,9 @@ export default function AdminOrderDetail({ accountId, orderId }) {
         Tất cả đơn hàng
       </Link>
       <QueryState query={query} label="Đang tải đơn hàng...">
-        {({ customerEmail, order }) => (
+        {({ customerEmail, receivedAmount, order }) => (
           <OrderContent order={order} customerEmail={customerEmail} titleRef={titleRef}>
-            {renderActions(order)}
+            {renderActions(order, receivedAmount)}
           </OrderContent>
         )}
       </QueryState>

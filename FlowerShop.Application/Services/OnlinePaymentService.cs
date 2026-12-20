@@ -46,8 +46,7 @@ public sealed class OnlinePaymentService(
             {
                 if (attempt.CheckoutUrl is { } open) return new PaymentLinkDto(open, expiresAt);
                 // The answer with this link was lost; nobody has seen it.
-                await Gateway.CancelLinkAsync(attempt.Reference, cancellationToken);
-                await CloseAttemptAsync(orderId, attempt.Id, cancellationToken);
+                await CloseLinkAsync(attempt, orderId, cancellationToken);
             }
         }
         throw Conflict("PAYMENT_LINK_BUSY");
@@ -79,13 +78,22 @@ public sealed class OnlinePaymentService(
         return true;
     }
 
+    public async Task CloseLinkAsync(
+        PaymentAttempt attempt, Guid orderId, CancellationToken cancellationToken = default)
+    {
+        if ((await SyncAsync(attempt, orderId, cancellationToken))?.Status != GatewayLinkStatus.Open) return;
+        await Gateway.CancelLinkAsync(attempt.Reference, cancellationToken);
+        // Money can arrive until the gateway has closed the link.
+        await SyncAsync(attempt, orderId, cancellationToken);
+    }
+
     private async Task<GatewayLinkState?> SyncAsync(
         PaymentAttempt attempt, Guid orderId, CancellationToken cancellationToken)
     {
         var state = await Gateway.GetStateAsync(attempt.Reference, cancellationToken);
         if (state is { AmountPaid: > 0m, TransactionReference: { } transaction })
             await settlement.RecordReceivedAsync(attempt.Reference, state.AmountPaid, transaction, cancellationToken);
-        if (state is null || state.Status == GatewayLinkStatus.Closed)
+        if (state?.Status != GatewayLinkStatus.Open)
             await CloseAttemptAsync(orderId, attempt.Id, cancellationToken);
         return state;
     }

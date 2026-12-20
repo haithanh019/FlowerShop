@@ -17,6 +17,7 @@ public sealed class AdminOrderQueryService(
     public async Task<AdminOrderPageDto> GetPageAsync(
         Guid adminUserId,
         OrderStatus? status = null,
+        PaymentStatus? paymentStatus = null,
         Guid? customerUserId = null,
         string? orderCodeKeyword = null,
         int page = 1,
@@ -54,6 +55,13 @@ public sealed class AdminOrderQueryService(
                 "INVALID_ORDER_STATUS");
         }
 
+        if (paymentStatus.HasValue &&
+            !Enum.IsDefined(paymentStatus.Value))
+        {
+            throw new ValidationException(
+                "INVALID_PAYMENT_STATUS");
+        }
+
         if (customerUserId == Guid.Empty)
         {
             throw new ValidationException(
@@ -76,6 +84,7 @@ public sealed class AdminOrderQueryService(
                 keyword,
                 page,
                 pageSize,
+                paymentStatus,
                 cancellationToken);
 
         // 5. Map Domain Entities to Admin DTOs.
@@ -118,7 +127,9 @@ public sealed class AdminOrderQueryService(
         return new AdminOrderDetailDto(
             order.UserId,
             order.User.Email,
-            ToDetailDto(order));
+            ToDetailDto(order),
+            order.Payments.SelectMany(x => x.Attempts)
+                .Sum(x => x.ReceivedAmount ?? 0m));
     }
 
     private async Task EnsureAdminAsync(
@@ -195,7 +206,9 @@ public sealed class AdminOrderQueryService(
                 x.Currency,
                 x.PaidAt,
                 x.CreatedAt,
-                x.ExpiresAt))
+                x.ExpiresAt,
+                x.RefundedAt,
+                x.RefundReference))
             .ToArray();
 
         return new OrderDetailDto(

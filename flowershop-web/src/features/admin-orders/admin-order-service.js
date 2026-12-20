@@ -7,7 +7,7 @@ import {
 } from "@/features/orders/order-service";
 import { isCount, mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
-import { isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
+import { isAmount, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 
 // Same steps as OrderStatusTransitionPolicy. The Backend checks every change again.
@@ -32,6 +32,10 @@ export function getNextStep(order) {
   return NEXT_STEPS[order.status] ?? null;
 }
 
+export function needsRefund({ payment }) {
+  return payment?.status === PAYMENT_STATUS.RefundPending;
+}
+
 export function canAdminCancel({ status }) {
   return status === ORDER_STATUS.Pending || status === ORDER_STATUS.Confirmed;
 }
@@ -46,19 +50,27 @@ function mapAdminSummary(value) {
 }
 
 export function mapAdminOrder(value) {
-  if (!isRecord(value) || !isNonBlankString(value.customerEmail)) {
+  if (
+    !isRecord(value) ||
+    !isNonBlankString(value.customerEmail) ||
+    !isAmount(value.onlineReceivedAmount)
+  ) {
     throw new TypeError("Invalid admin order from the API");
   }
-  return Object.freeze({ customerEmail: value.customerEmail, order: mapOrderDetail(value.order) });
+  return Object.freeze({
+    customerEmail: value.customerEmail,
+    receivedAmount: value.onlineReceivedAmount,
+    order: mapOrderDetail(value.order),
+  });
 }
 
 export function adminOrdersKey(accountId) {
   return privateQueryKey(accountId, "admin-orders");
 }
 
-export function getAdminOrdersQueryOptions(accountId, { status, code, page }) {
+export function getAdminOrdersQueryOptions(accountId, { status, paymentStatus, code, page }) {
   return {
-    queryKey: [...adminOrdersKey(accountId), "list", { status, code, page }],
+    queryKey: [...adminOrdersKey(accountId), "list", { status, paymentStatus, code, page }],
     queryFn: async ({ signal }) =>
       mapPage(
         await requestPrivateApi("adminOrders.list", {
@@ -67,6 +79,7 @@ export function getAdminOrdersQueryOptions(accountId, { status, code, page }) {
             page,
             pageSize: ORDER_PAGE_SIZE,
             ...(status !== undefined && { status }),
+            ...(paymentStatus !== undefined && { paymentStatus }),
             ...(code && { orderCodeKeyword: code }),
           },
           signal,
@@ -76,11 +89,12 @@ export function getAdminOrdersQueryOptions(accountId, { status, code, page }) {
   };
 }
 
-export function getOrderCountQueryOptions(accountId, status) {
+// filter: one status or one paymentStatus.
+export function getOrderCountQueryOptions(accountId, filter) {
   return {
-    queryKey: [...adminOrdersKey(accountId), "count", status],
+    queryKey: [...adminOrdersKey(accountId), "count", filter],
     queryFn: async ({ signal }) => {
-      const query = { page: 1, pageSize: 1, status };
+      const query = { page: 1, pageSize: 1, ...filter };
       const data = await requestPrivateApi("adminOrders.list", { accountId, query, signal });
       if (!isCount(data?.totalCount)) throw new TypeError("Invalid list from the API");
       return data.totalCount;
@@ -98,11 +112,11 @@ export function getAdminOrderQueryOptions(accountId, orderId) {
   };
 }
 
-// action: updateStatus (with the new status), confirmCod or cancel.
-export async function changeOrder(accountId, { action, orderId, status }) {
+// action: updateStatus, confirmCod, cancel or confirmRefund. Only the first and last have a body.
+export async function changeOrder(accountId, { action, orderId, body }) {
   await requestPrivateApi(`adminOrders.${action}`, {
     accountId,
     params: { orderId },
-    ...(status !== undefined && { body: { status } }),
+    body,
   });
 }

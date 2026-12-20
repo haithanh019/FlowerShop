@@ -1,10 +1,33 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { parseServerEnv } from "@/lib/config/env-validation";
+import { parseDeploymentEnv, parseServerEnv } from "@/lib/config/env-validation";
 
 function parse(value, mode = "development") {
   return parseServerEnv({ BACKEND_API_URL: value, NODE_ENV: mode });
 }
+
+describe("Deployment environment", () => {
+  const env = {
+    NODE_ENV: "production",
+    BACKEND_API_URL: "https://api.example.com",
+    AUTH_APP_ORIGIN: "https://shop.example.com",
+  };
+  it("accepts a complete configuration", () => {
+    expect(parseDeploymentEnv(env)).toEqual({
+      backendApiUrl: "https://api.example.com",
+      appOrigin: "https://shop.example.com",
+    });
+  });
+  it.each([
+    [{ AUTH_APP_ORIGIN: undefined }, "AUTH_APP_ORIGIN"],
+    [{ AUTH_APP_ORIGIN: "https://shop.example.com/" }, "AUTH_APP_ORIGIN"],
+    [{ AUTH_APP_ORIGIN: "http://shop.example.com" }, "HTTPS"],
+    [{ FLOWERSHOP_UI_PREVIEW: "1" }, "FLOWERSHOP_UI_PREVIEW"],
+    [{ BACKEND_API_URL: "http://api.example.com" }, "BACKEND_API_URL"],
+  ])("rejects %j", (change, message) => {
+    expect(() => parseDeploymentEnv({ ...env, ...change })).toThrow(message);
+  });
+});
 
 describe("Server environment configuration", () => {
   it("accepts the backend HTTPS development origin", () => {

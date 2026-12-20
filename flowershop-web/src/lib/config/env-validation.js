@@ -38,3 +38,14 @@ export function parseServerEnv(env) {
 
   return Object.freeze({ backendApiUrl: url.origin });
 }
+
+// Run by scripts/check-env.mjs before a release. Without the public origin every sign-in is refused.
+export function parseDeploymentEnv(env) {
+  const origin = env.AUTH_APP_ORIGIN;
+  if (!origin || !URL.canParse(origin) || new URL(origin).origin !== origin) {
+    throw new Error("AUTH_APP_ORIGIN must be the public origin, without a trailing slash or path.");
+  }
+  if (!origin.startsWith("https:")) throw new Error("AUTH_APP_ORIGIN must use HTTPS.");
+  if (env.FLOWERSHOP_UI_PREVIEW) throw new Error("FLOWERSHOP_UI_PREVIEW must not be set.");
+  return Object.freeze({ ...parseServerEnv(env), appOrigin: origin });
+}

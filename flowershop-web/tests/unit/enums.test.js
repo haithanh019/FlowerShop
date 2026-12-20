@@ -39,10 +39,11 @@ describe("backend enum contract", () => {
       assert.deepEqual(values, readBackendEnum(name));
     });
   }
-  it("covers every domain enum source file and all 45 current values", () => {
+  it("covers every domain enum of the API and all 50 current values", () => {
     assert.deepEqual(
       readdirSync(directory)
-        .filter((name) => name.endsWith(".cs"))
+        // PaymentAttemptStatus stays inside the Backend.
+        .filter((name) => name.endsWith(".cs") && name !== "PaymentAttemptStatus.cs")
         .sort(),
       Object.keys(DOMAIN_ENUMS)
         .map((name) => `${name}.cs`)
@@ -50,7 +51,7 @@ describe("backend enum contract", () => {
     );
     assert.equal(
       Object.values(DOMAIN_ENUMS).reduce((sum, values) => sum + Object.keys(values).length, 0),
-      45,
+      50,
     );
   });
   it("freezes the registry and all members", () => {

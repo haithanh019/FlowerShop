@@ -24,6 +24,7 @@ const labels = {
     Failed: "Thanh toán thất bại",
     Cancelled: "Đã hủy thanh toán",
     Refunded: "Đã hoàn tiền",
+    RefundPending: "Đang chờ hoàn tiền",
   },
   DiscountType: { Percentage: "Phần trăm", FixedAmount: "Số tiền cố định" },
   VoucherAvailabilityStatus: {

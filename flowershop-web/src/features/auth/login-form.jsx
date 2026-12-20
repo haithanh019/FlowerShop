@@ -46,6 +46,8 @@ export default function LoginForm({ returnTo = null }) {
       reset();
       setAuthenticated(true);
       void refreshSession({ broadcast: true });
+      // A full page load, as in SessionLink, which stays available below.
+      if (returnTo) window.location.assign(returnTo);
     } catch (error) {
       if (error instanceof ApiError) {
         for (const field of Object.keys(defaultValues)) {

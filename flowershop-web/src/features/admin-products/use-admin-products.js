@@ -8,6 +8,7 @@ import {
   getAdminImagesQueryOptions,
   getAdminProductQueryOptions,
   getAdminProductsQueryOptions,
+  getLowStockQueryOptions,
   saveProduct,
 } from "@/features/admin-products/admin-product-service";
 import { usePrivateMutation } from "@/features/auth/use-private-mutation";
@@ -24,6 +25,10 @@ function useAdminQuery(options) {
 
 export function useAdminProducts(accountId, criteria) {
   return useAdminQuery(getAdminProductsQueryOptions(accountId, criteria));
+}
+
+export function useLowStock(accountId) {
+  return useAdminQuery(getLowStockQueryOptions(accountId));
 }
 
 export function useAdminProduct(accountId, productId) {

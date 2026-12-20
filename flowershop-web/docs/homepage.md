@@ -19,3 +19,7 @@ Tests for form, feedback, data states, landscape confirmation and mobile toast c
 5. Manually check home at 320, 390, 768 and 1440px. Verify no horizontal overflow, no clipped controls, keyboard focus, footer clearance and actual hero asset. Check `/design-system-preview` returns a not-found page with the flag unset. The production image is an illustration, not a listing.
 
 Expected additions: five component tests (three homepage, two preview-gate) and five Playwright tests. The previous 441 Vitest and 74 Playwright tests remain; expected totals 446 and 79. Live connectivity tests remain separate. Preserve `onSubmit={(event) => handleSubmit(submit)(event)}`, block-bodied lifecycle hooks, ESM scope and the existing Tailwind loader. No new dependencies or changes to backend.
+
+## Newest products (added after 6.14)
+
+`HomeNewProducts` shows up to four of the newest products in stock, read in the browser through the public BFF. Without products, or when they cannot be read, the section is left out. This replaces the earlier rule that the homepage makes no catalog requests.

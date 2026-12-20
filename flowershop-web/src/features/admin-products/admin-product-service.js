@@ -54,6 +54,31 @@ export function getAdminProductsQueryOptions(accountId, { search, active, catego
       { field: "Id", direction: "asc" },
     ],
   });
+  return productListOptions(accountId, query);
+}
+
+// Products for sale that soon run out, the emptiest first.
+export const LOW_STOCK = 5;
+
+export function getLowStockQueryOptions(accountId) {
+  return productListOptions(
+    accountId,
+    buildODataPageQuery("adminProducts.list", {
+      page: 1,
+      pageSize: 5,
+      filters: [
+        { field: "IsActive", operator: "eq", value: true },
+        { field: "StockQuantity", operator: "le", value: LOW_STOCK },
+      ],
+      orderBy: [
+        { field: "StockQuantity", direction: "asc" },
+        { field: "Id", direction: "asc" },
+      ],
+    }),
+  );
+}
+
+function productListOptions(accountId, query) {
   return {
     queryKey: [...adminProductsKey(accountId), "list", query],
     queryFn: async ({ signal }) =>

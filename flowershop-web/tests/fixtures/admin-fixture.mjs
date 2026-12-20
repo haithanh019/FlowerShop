@@ -54,7 +54,7 @@ function handleOrders({ method, action, body, query }) {
     status === null || Number(status) === order.status
       ? [{ ...order, customerEmail, totalQuantity: 1 }]
       : [];
-  return [200, { items, totalPages: items.length }];
+  return [200, { items, totalCount: items.length, totalPages: items.length }];
 }
 
 const vouchers = [];

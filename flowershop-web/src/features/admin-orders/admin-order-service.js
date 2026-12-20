@@ -1,6 +1,6 @@
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
 import { mapOrderDetail, mapOrderSummary, ORDER_PAGE_SIZE } from "@/features/orders/order-service";
-import { mapPage } from "@/lib/api/page-dto";
+import { isCount, mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
 import { isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
@@ -63,6 +63,18 @@ export function getAdminOrdersQueryOptions(accountId, { status, code, page }) {
         }),
         mapAdminSummary,
       ),
+  };
+}
+
+export function getOrderCountQueryOptions(accountId, status) {
+  return {
+    queryKey: [...adminOrdersKey(accountId), "count", status],
+    queryFn: async ({ signal }) => {
+      const query = { page: 1, pageSize: 1, status };
+      const data = await requestPrivateApi("adminOrders.list", { accountId, query, signal });
+      if (!isCount(data?.totalCount)) throw new TypeError("Invalid list from the API");
+      return data.totalCount;
+    },
   };
 }
 

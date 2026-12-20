@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HomeHero from "@/features/home/home-hero";
 import HomeDiscovery from "@/features/home/home-discovery";
+import HomeNewProducts from "@/features/home/home-new-products";
 import { canonicalUrl } from "@/lib/seo/site-url";
 
 export const metadata = { alternates: canonicalUrl("/") };
@@ -13,6 +14,7 @@ export default function HomePage() {
       className="mx-auto w-full max-w-content px-4 py-6 sm:px-6 sm:py-10 lg:py-12"
     >
       <HomeHero />
+      <HomeNewProducts />
       <HomeDiscovery />
       <section
         aria-labelledby="home-support-title"

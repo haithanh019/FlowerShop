@@ -6,12 +6,19 @@ import {
   changeOrder,
   getAdminOrderQueryOptions,
   getAdminOrdersQueryOptions,
+  getOrderCountQueryOptions,
 } from "@/features/admin-orders/admin-order-service";
 import { usePrivateMutation } from "@/features/auth/use-private-mutation";
 import { useSessionRecovery } from "@/features/auth/use-session-recovery";
 
 export function useAdminOrders(accountId, criteria) {
   const query = useQuery(getAdminOrdersQueryOptions(accountId, criteria));
+  useSessionRecovery(query.error);
+  return query;
+}
+
+export function useOrderCount(accountId, status) {
+  const query = useQuery(getOrderCountQueryOptions(accountId, status));
   useSessionRecovery(query.error);
   return query;
 }

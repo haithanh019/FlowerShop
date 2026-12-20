@@ -35,3 +35,7 @@ npm run verify
 ```
 
 New tests: 3 unit, 7 component, 5 Playwright. Expected totals: 291 Vitest, 36 Playwright, 8 separate previously accepted live tests. The tests use no backend data. Full execution is required on the project environment before acceptance.
+
+## Overview (added after 6.14)
+
+`/admin` counts the orders that wait for the shop (`adminOrders.list` with `pageSize=1` for each open status) and lists up to five products for sale with a stock of five or less. There are no revenue figures, because the Backend offers no report for them.

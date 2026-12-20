@@ -1,12 +1,14 @@
 import Link from "next/link";
 import AdminPage from "@/components/layouts/admin-page";
+import AdminOverview from "@/features/admin-dashboard/admin-overview";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
 
 export default async function AdminDashboardPage() {
-  await requireRouteRole("/admin");
+  const accountId = await requireRouteRole("/admin");
   return (
     <AdminPage title="Tổng quan quản trị">
+      <AdminOverview accountId={accountId} />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {ADMIN_LINKS.slice(1).map(({ href, label, description }) => (
           <li

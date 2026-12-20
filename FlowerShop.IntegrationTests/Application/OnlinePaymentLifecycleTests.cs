@@ -58,6 +58,11 @@ public sealed class OnlinePaymentLifecycleTests
                 s, x => x.ConfirmCollectedAsync(s.Admin.Id, checkout.OrderId)));
             await MoveAsync(s, checkout.OrderId, OrderStatus.Delivered);
             Assert.Equal(8, await StockAsync(s));
+            // Confirming and preparing are shown on the website only.
+            Assert.Equal([OutboxMessageKind.OrderPlaced, OutboxMessageKind.PaymentReceived,
+                    OutboxMessageKind.OrderShipping, OutboxMessageKind.OrderDelivered],
+                await s.Db.OutboxMessages.Where(x => x.SubjectId == checkout.OrderId).OrderBy(x => x.Kind)
+                    .Select(x => x.Kind).ToArrayAsync());
         });
     }
 
@@ -461,6 +466,7 @@ public sealed class OnlinePaymentLifecycleTests
             await db.OrderItems.Where(x => orderIds.Contains(x.OrderId)).ExecuteDeleteAsync();
             await db.Notifications.Where(x => x.UserId == customer.Id).ExecuteDeleteAsync();
             await db.Orders.Where(x => orderIds.Contains(x.Id)).ExecuteDeleteAsync();
+            await db.OutboxMessages.Where(x => orderIds.Contains(x.SubjectId)).ExecuteDeleteAsync();
             await db.CartItems.Where(x => x.CartId == cart.Id).ExecuteDeleteAsync();
             await db.Carts.Where(x => x.Id == cart.Id).ExecuteDeleteAsync();
             await db.UserAddresses.Where(x => x.UserId == customer.Id).ExecuteDeleteAsync();

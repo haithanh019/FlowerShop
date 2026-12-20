@@ -42,8 +42,8 @@ describe("backend enum contract", () => {
   it("covers every domain enum of the API and all 50 current values", () => {
     assert.deepEqual(
       readdirSync(directory)
-        // PaymentAttemptStatus stays inside the Backend.
-        .filter((name) => name.endsWith(".cs") && name !== "PaymentAttemptStatus.cs")
+        // Payment attempts and the message queue stay inside the Backend.
+        .filter((name) => name.endsWith(".cs") && !/^(?:PaymentAttempt|Outbox)/.test(name))
         .sort(),
       Object.keys(DOMAIN_ENUMS)
         .map((name) => `${name}.cs`)
@@ -62,7 +62,7 @@ describe("backend enum contract", () => {
     assert.deepEqual(USER_ROLE, { Customer: 0, Admin: 1 });
     assert.deepEqual(JWT_ROLES, { Customer: "Customer", Admin: "Admin" });
   });
-  it("supports COD only for checkout", () => {
+  it("supports COD and bank transfer for checkout", () => {
     assert.deepEqual(CHECKOUT_PAYMENT_METHODS, [
       PAYMENT_METHOD.CashOnDelivery,
       PAYMENT_METHOD.BankTransfer,

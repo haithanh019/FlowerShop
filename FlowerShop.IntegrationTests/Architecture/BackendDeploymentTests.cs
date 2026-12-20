@@ -25,6 +25,7 @@ public sealed class BackendDeploymentTests
         Assert.Null(settings.VoucherRedemptionEnabled);
         Assert.Null(settings.Shipping);
         Assert.Null(settings.PayOS);
+        Assert.Null(settings.Email);
         var policy = settings.CreateCorsPolicy();
         Assert.False(policy.AllowAnyOrigin);
         Assert.False(policy.IsOriginAllowed("https://untrusted.example.invalid"));
@@ -38,6 +39,7 @@ public sealed class BackendDeploymentTests
         Assert.False(settings.VoucherRedemptionEnabled);
         Assert.Equal(new ShippingPolicy(30000m, 500000m), settings.Shipping);
         Assert.Equal(new Uri("https://shop.example.invalid"), settings.PayOS?.WebAppUrl);
+        Assert.Equal((587, "shop@example.invalid"), (settings.Email!.Port, settings.Email.FromAddress));
         var policy = settings.CreateCorsPolicy();
         Assert.True(policy.IsOriginAllowed("https://shop.example.invalid"));
         Assert.False(policy.IsOriginAllowed("https://shop.example.invalid.evil.invalid"));
@@ -62,6 +64,9 @@ public sealed class BackendDeploymentTests
     [InlineData("Checkout:VoucherRedemptionEnabled", "maybe")]
     [InlineData("PayOS:ChecksumKey", "")]
     [InlineData("PayOS:BaseUrl", "http://api.example.invalid")]
+    [InlineData("EmailSettings:SmtpPass", null)]
+    [InlineData("EmailSettings:SmtpPort", "0")]
+    [InlineData("EmailSettings:SmtpUser", "not-an-address")]
     [InlineData("WebApp:BaseUrl", null)]
     [InlineData("WebApp:BaseUrl", "http://shop.example.invalid")]
     [InlineData("WebApp:BaseUrl", "https://shop.example.invalid/orders")]
@@ -149,6 +154,10 @@ public sealed class BackendDeploymentTests
             ["PayOS:ApiKey"] = "test-key",
             ["PayOS:ChecksumKey"] = "test-checksum",
             ["WebApp:BaseUrl"] = "https://shop.example.invalid",
+            ["EmailSettings:SmtpHost"] = "smtp.example.invalid",
+            ["EmailSettings:SmtpPort"] = "587",
+            ["EmailSettings:SmtpUser"] = "shop@example.invalid",
+            ["EmailSettings:SmtpPass"] = "test-only",
             ["Shipping:Fee"] = "30000",
             ["Shipping:FreeFrom"] = "500000",
             ["Cloudinary:CloudName"] = "test-only",

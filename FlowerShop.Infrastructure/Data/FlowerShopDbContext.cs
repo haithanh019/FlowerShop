@@ -40,6 +40,7 @@ public class FlowerShopDbContext : DbContext
 
     // Notification
     public DbSet<Notification> Notifications { get; set; } = null!;
+    public DbSet<OutboxMessage> OutboxMessages { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

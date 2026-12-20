@@ -1,5 +1,6 @@
 using System.Globalization;
 using FlowerShop.Application.Common.Pricing;
+using FlowerShop.Infrastructure.Email;
 using FlowerShop.Infrastructure.Payments;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Data.SqlClient;
@@ -14,16 +15,20 @@ public sealed class DeploymentSettings
     public string[] AllowedOrigins { get; }
     public bool? VoucherRedemptionEnabled { get; }
     public ShippingPolicy? Shipping { get; }
+    public Uri? WebAppUrl { get; }
     public PayOSSettings? PayOS { get; }
+    public EmailSettings? Email { get; }
 
     private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled,
-        ShippingPolicy? shipping, PayOSSettings? payOS)
+        ShippingPolicy? shipping, Uri? webAppUrl, PayOSSettings? payOS, EmailSettings? email)
     {
         ConnectionString = connectionString;
         AllowedOrigins = origins;
         VoucherRedemptionEnabled = voucherEnabled;
         Shipping = shipping;
+        WebAppUrl = webAppUrl;
         PayOS = payOS;
+        Email = email;
     }
 
     public static DeploymentSettings Load(IConfiguration configuration, bool deployed)
@@ -63,7 +68,9 @@ public sealed class DeploymentSettings
             throw new InvalidOperationException("Shipping:FreeFrom requires Shipping:Fee and must be above 0.");
         var shipping = shippingFee is { } fee ? new ShippingPolicy(fee, freeFrom) : null;
 
-        var payOS = ReadPayOS(configuration, deployed);
+        var webAppUrl = ReadBaseUrl(configuration, "WebApp:BaseUrl", deployed);
+        var payOS = ReadPayOS(configuration, webAppUrl);
+        var email = ReadEmail(configuration, webAppUrl);
 
         if (deployed)
         {
@@ -88,21 +95,40 @@ public sealed class DeploymentSettings
                 if (string.IsNullOrWhiteSpace(configuration[$"Cloudinary:{field}"]))
                     throw new InvalidOperationException($"Cloudinary:{field} is required for deployment.");
         }
-        return new DeploymentSettings(connection, origins, voucherEnabled, shipping, payOS);
+        return new DeploymentSettings(connection, origins, voucherEnabled, shipping, webAppUrl, payOS, email);
     }
 
     // Without any key the shop offers COD only. A half-filled section is a mistake.
-    private static PayOSSettings? ReadPayOS(IConfiguration configuration, bool deployed)
+    private static PayOSSettings? ReadPayOS(IConfiguration configuration, Uri? webAppUrl)
+        => ReadTogether(configuration, "PayOS", webAppUrl, "ClientId", "ApiKey", "ChecksumKey") is { } keys
+            ? new PayOSSettings(keys[0], keys[1], keys[2],
+                ReadBaseUrl(configuration, "PayOS:BaseUrl", true) ?? new Uri("https://api-merchant.payos.vn"), webAppUrl!)
+            : null;
+
+    // Without it no mail is sent; the messages of the last two days go out once it is configured.
+    private static EmailSettings? ReadEmail(IConfiguration configuration, Uri? webAppUrl)
     {
-        var keys = new[] { "ClientId", "ApiKey", "ChecksumKey" }
-            .Select(name => configuration[$"PayOS:{name}"]).ToArray();
-        if (keys.All(string.IsNullOrWhiteSpace)) return null;
-        if (keys.Any(string.IsNullOrWhiteSpace))
-            throw new InvalidOperationException("PayOS:ClientId, PayOS:ApiKey and PayOS:ChecksumKey are required together.");
-        return new PayOSSettings(keys[0]!, keys[1]!, keys[2]!,
-            ReadBaseUrl(configuration, "PayOS:BaseUrl", true) ?? new Uri("https://api-merchant.payos.vn"),
-            ReadBaseUrl(configuration, "WebApp:BaseUrl", deployed)
-                ?? throw new InvalidOperationException("WebApp:BaseUrl is required with PayOS: customers return there after paying."));
+        if (ReadTogether(configuration, "EmailSettings", webAppUrl, "SmtpHost", "SmtpPort", "SmtpUser", "SmtpPass") is not { } values)
+            return null;
+        if (!int.TryParse(values[1], NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port is 0 or > 65535)
+            throw new InvalidOperationException("EmailSettings:SmtpPort must be a port number, e.g. 587.");
+        var from = configuration["EmailSettings:FromAddress"] is { Length: > 0 } address ? address : values[2];
+        if (!System.Net.Mail.MailAddress.TryCreate(from, out _))
+            throw new InvalidOperationException("EmailSettings:FromAddress must be a mail address when SmtpUser is not one.");
+        return new EmailSettings(values[0], port, values[2], values[3], from);
+    }
+
+    // All values or none. Both features send customers to the website, so its address is needed too.
+    private static string[]? ReadTogether(
+        IConfiguration configuration, string section, Uri? webAppUrl, params string[] names)
+    {
+        var values = names.Select(name => configuration[$"{section}:{name}"]).ToArray();
+        if (values.All(string.IsNullOrWhiteSpace)) return null;
+        if (values.Any(string.IsNullOrWhiteSpace))
+            throw new InvalidOperationException($"{section}: {string.Join(", ", names)} are required together.");
+        if (webAppUrl is null)
+            throw new InvalidOperationException($"WebApp:BaseUrl is required with {section}: customers are sent to that address.");
+        return values!;
     }
 
     private static Uri? ReadBaseUrl(IConfiguration configuration, string key, bool httpsOnly)

@@ -5,7 +5,7 @@ using FlowerShop.Domain.Interfaces;
 namespace FlowerShop.Application.Common.Notifications;
 
 // Internal, stage-only writer. The calling business service owns the transaction,
-// locks, validation and commit. Never dispatch external messages here.
+// locks, validation and commit. Mails are only queued here, in the same transaction.
 internal static class OrderNotificationWriter
 {
     internal static Task StageStatusAsync(IUnitOfWork unitOfWork, Order order,
@@ -40,7 +40,19 @@ internal static class OrderNotificationWriter
     private static bool IsPaymentEvent(NotificationEventKind kind)
         => kind >= NotificationEventKind.CodPaymentCollected;
 
-    private static Task StageAsync(IUnitOfWork unitOfWork, Order order,
+    // The other events are shown on the website only.
+    private static OutboxMessageKind? MailFor(NotificationEventKind kind) => kind switch
+    {
+        NotificationEventKind.OrderPlaced => OutboxMessageKind.OrderPlaced,
+        NotificationEventKind.PaymentReceived => OutboxMessageKind.PaymentReceived,
+        NotificationEventKind.OrderShipping => OutboxMessageKind.OrderShipping,
+        NotificationEventKind.OrderDelivered => OutboxMessageKind.OrderDelivered,
+        NotificationEventKind.OrderCancelled => OutboxMessageKind.OrderCancelled,
+        NotificationEventKind.PaymentRefunded => OutboxMessageKind.PaymentRefunded,
+        _ => null
+    };
+
+    private static async Task StageAsync(IUnitOfWork unitOfWork, Order order,
         NotificationEventKind kind, DateTime occurredAtUtc, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -66,7 +78,15 @@ internal static class OrderNotificationWriter
         // SQL datetime2(3) stores UTC values without their DateTime.Kind.
         var ticks = Math.Max(occurredAtUtc.Ticks, order.CreatedAt.Ticks);
         var createdAt = new DateTime(ticks - ticks % TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
-        return unitOfWork.GetRepository<Notification>().AddAsync(new Notification
+        if (MailFor(kind) is { } mail)
+            await unitOfWork.GetRepository<OutboxMessage>().AddAsync(new OutboxMessage
+            {
+                Kind = mail,
+                SubjectId = order.Id,
+                NextAttemptAt = createdAt,
+                CreatedAt = createdAt
+            }, cancellationToken);
+        await unitOfWork.GetRepository<Notification>().AddAsync(new Notification
         {
             UserId = order.UserId,
             OrderId = order.Id,

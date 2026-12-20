@@ -5,10 +5,13 @@ using FlowerShop.API.ExceptionHandlers;
 using FlowerShop.API.OData;
 using FlowerShop.API.RateLimiting;
 using FlowerShop.Application;
+using FlowerShop.Application.Common.Messaging;
 using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
+using FlowerShop.Application.Interfaces.Services;
 using FlowerShop.Infrastructure.Cloudinary;
 using FlowerShop.Infrastructure.DependencyInjection;
+using FlowerShop.Infrastructure.Email;
 using FlowerShop.Infrastructure.Payments;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.OData;
@@ -49,8 +52,17 @@ public class Program
             builder.Services.AddPayOS(payOS);
             builder.Services.Replace(ServiceDescriptor.Singleton(
                 new OnlinePaymentSettings(true, OnlinePaymentSettings.DefaultHoldTime)));
-            builder.Services.AddHostedService<PaymentReconciliationWorker>();
+            builder.Services.AddHostedService(provider => new PeriodicWorker<IPaymentReconciliationService>(
+                provider, TimeSpan.FromMinutes(1), (service, token) => service.RunAsync(token)));
         }
+        if (deployment.Email is { } email)
+        {
+            builder.Services.AddEmail(email);
+            builder.Services.AddHostedService(provider => new PeriodicWorker<IOutboxDispatcher>(
+                provider, TimeSpan.FromSeconds(10), (service, token) => service.RunAsync(token)));
+        }
+        if (deployment.WebAppUrl is { } webAppUrl)
+            builder.Services.AddSingleton(new ShopSite(webAppUrl));
         builder.Services.AddCors(options => options.AddPolicy(DeploymentSettings.CorsPolicyName, deployment.CreateCorsPolicy()));
         builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"], timeout: TimeSpan.FromSeconds(10));
         builder.Services.AddOpenApi();

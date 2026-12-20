@@ -5,7 +5,8 @@ import Image from "next/image";
 import ProductArtwork from "@/features/products/product-artwork";
 import { useProductPhoto } from "@/features/products/use-products";
 
-const SIZE = 480;
+const WIDTH = 480;
+const HEIGHT = 600;
 
 // List DTOs have no image, so each card asks for its own once it is about to be seen.
 export default function ProductPhoto({ productId }) {
@@ -30,17 +31,17 @@ export default function ProductPhoto({ productId }) {
   }, []);
 
   return (
-    <div ref={container}>
+    <div ref={container} className="overflow-hidden rounded-control">
       {url && !broken ? (
         // Decorative: the card already names the product. unoptimized as in the product gallery.
         <Image
           src={url}
           alt=""
-          width={SIZE}
-          height={SIZE}
+          width={WIDTH}
+          height={HEIGHT}
           unoptimized
           onError={() => setBroken(true)}
-          className="aspect-square w-full rounded-control bg-background object-cover"
+          className="aspect-4/5 w-full bg-blush object-cover transition-transform duration-500 ease-brand motion-safe:group-hover:scale-105"
         />
       ) : (
         <ProductArtwork />

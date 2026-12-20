@@ -58,12 +58,12 @@ afterEach(() => {
 });
 
 describe("ProductCard", () => {
-  it("renders name, VND price, rating and stock and links to its detail page", () => {
+  it("renders name, VND price and rating and links to its detail page", () => {
     renderCard();
     expect(screen.getByRole("heading", { level: 2, name: "Bó hồng đỏ" })).toBeVisible();
     expect(screen.getByText(/450\.000\s*₫/)).toBeVisible();
     expect(screen.getByText(/4,67\/5 \(3 đánh giá\)/)).toBeVisible();
-    expect(screen.getByText("Còn hàng")).toBeVisible();
+    expect(screen.queryByText("Hết hàng")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Bó hồng đỏ" })).toHaveAttribute(
       "href",
       "/products/bo-hong-do",
@@ -100,15 +100,14 @@ describe("ProductCard", () => {
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("states missing ratings and out-of-stock products explicitly", () => {
+  it("marks only out-of-stock products and leaves out a missing rating", () => {
     renderCard({
       product: { ...product, averageRating: null, reviewCount: 0, isInStock: false },
       headingLevel: "h3",
     });
     expect(screen.getByRole("heading", { level: 3, name: "Bó hồng đỏ" })).toBeVisible();
-    expect(screen.getByText("Chưa có đánh giá")).toBeVisible();
+    expect(screen.queryByText(/đánh giá/)).not.toBeInTheDocument();
     expect(screen.getByText("Hết hàng")).toBeVisible();
-    expect(screen.queryByText("Còn hàng")).not.toBeInTheDocument();
   });
 });
 

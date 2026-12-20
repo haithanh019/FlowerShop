@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import ProductCardSkeleton from "@/components/common/product-card-skeleton";
 import ProductCard from "@/features/products/product-card";
 import { useProducts } from "@/features/products/use-products";
+import SectionHeading from "@/features/home/section-heading";
 
 const COUNT = 4;
 
@@ -13,19 +13,14 @@ export default function HomeNewProducts() {
   if (!isPending && !data?.items.length) return null;
 
   return (
-    <section aria-labelledby="new-products-title" className="mt-10 sm:mt-14">
-      <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
-        <h2 id="new-products-title" className="font-display text-3xl font-semibold text-foreground">
-          Hoa mới về
-        </h2>
-        <Link
-          href="/products"
-          className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-        >
-          Xem tất cả hoa
-        </Link>
-      </div>
-      <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <section aria-labelledby="new-products-title">
+      <SectionHeading
+        id="new-products-title"
+        title="Hoa mới về"
+        href="/products"
+        linkLabel="Xem tất cả hoa"
+      />
+      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
         {isPending
           ? Array.from({ length: COUNT }, (_, index) => (
               <li key={index}>

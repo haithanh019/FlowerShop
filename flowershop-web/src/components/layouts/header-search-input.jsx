@@ -31,7 +31,7 @@ export default function HeaderSearchInput() {
         aria-label="Từ khóa sản phẩm"
         placeholder="Tìm kiếm hoa..."
         maxLength={250}
-        className="min-w-0"
+        className="rounded-full! border-border! bg-background! pr-12! pl-5!"
       />
       <Suspense>
         <KeywordSync inputRef={inputRef} />

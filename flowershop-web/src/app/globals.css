@@ -44,6 +44,13 @@
   --storefront-nav-clearance: 0px;
 }
 
+/* The buy button stays above the fixed navigation; the page end must clear both. */
+@media (width < 48rem) {
+  .storefront-shell:has([data-buy-bar]:not(:empty)) {
+    padding-bottom: calc(var(--storefront-nav-clearance) + 5rem);
+  }
+}
+
 @media (width < 48rem) {
   :root:has(.storefront-shell) {
     --storefront-nav-clearance: calc(

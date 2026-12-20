@@ -7,9 +7,11 @@ for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
-    await expect(main(page).getByRole("heading", { level: 1, name: "FlowerShop" })).toBeVisible();
+    await expect(
+      main(page).getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" }),
+    ).toBeVisible();
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveCount(1);
-    const image = main(page).locator('img[src="/images/home-bouquet.svg"]');
+    const image = main(page).locator('img[src*="home-hero.jpg"]');
     await expect(image).toBeVisible();
     await expect
       .poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0))
@@ -35,8 +37,8 @@ for (const width of [320, 768, 1440]) {
 
 test("homepage shopping links navigate to the existing public pages", async ({ page }) => {
   await page.goto("/");
-  const hero = main(page).getByRole("region", { name: "FlowerShop" });
-  await hero.getByRole("link", { name: "Khám phá sản phẩm" }).click();
+  const hero = main(page).getByRole("region", { name: "Trao hoa, gửi yêu thương" });
+  await hero.getByRole("link", { name: "Chọn hoa ngay" }).click();
   await expect(page).toHaveURL("/products");
   await expect(main(page).getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
   await page.goto("/");

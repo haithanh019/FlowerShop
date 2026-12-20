@@ -15,7 +15,13 @@ test("renders product content, metadata and structured data on the server", asyn
 
   const lookups = [];
   page.on("request", (item) => {
-    if (item.url().includes("/api/bff/products.list")) lookups.push(item.url());
+    const url = new URL(item.url());
+    const filter = url.searchParams.get("$filter") ?? "";
+    // Other flowers of the category are a separate question.
+    if (url.pathname === "/api/bff/products.list" && !filter.startsWith("CategoryId")) {
+      lookups.push(item.url());
+    }
+    if (url.pathname.startsWith("/api/bff/products.detail")) lookups.push(item.url());
   });
   await page.goto(productPath);
   await expect(page).toHaveTitle("Bó hồng SEO | FlowerShop");

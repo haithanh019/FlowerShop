@@ -5,11 +5,11 @@ test("form controls use compiled semantic tokens and native disabled state", asy
   const preview = page.getByRole("region", { name: "Mẫu thành phần giao diện" });
   await expect(preview.getByRole("button", { name: "Kiểm tra mẫu" })).toHaveCSS(
     "background-color",
-    "rgb(70, 99, 79)",
+    "rgb(143, 47, 74)",
   );
   const input = preview.getByRole("textbox", { name: "Tên" });
   await expect(input).toHaveCSS("border-radius", "10px");
-  await expect(input).toHaveCSS("border-top-color", "rgb(125, 137, 127)");
+  await expect(input).toHaveCSS("border-top-color", "rgb(141, 122, 128)");
   await expect(preview.getByRole("button", { name: "Không khả dụng" })).toBeDisabled();
   const busy = preview.getByRole("button", { name: "Đang xử lý" });
   await expect(busy).toBeDisabled();
@@ -24,7 +24,7 @@ test("form preview supports validation, correction and reset", async ({ page }) 
   await submit.click();
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toHaveAccessibleDescription(/Vui lòng nhập tên/);
-  await expect(name).toHaveCSS("border-top-color", "rgb(158, 52, 64)");
+  await expect(name).toHaveCSS("border-top-color", "rgb(179, 38, 30)");
   await name.fill("An");
   await preview.getByRole("combobox", { name: "Dịp tặng hoa" }).selectOption("birthday");
   await submit.click();

@@ -40,7 +40,7 @@ function ReviewSummary({ productId, rating, onRatingChange }) {
   if (reviewCount === 0) return null;
 
   return (
-    <div className="grid gap-4 rounded-panel border border-border bg-surface p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:p-6">
+    <div className="grid gap-4 rounded-panel bg-blush/50 p-4 sm:max-w-2xl sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:px-6 sm:py-4">
       <div className="text-center">
         <p className="text-4xl font-semibold text-primary">
           {averageRating.toLocaleString(DISPLAY.locale)}
@@ -58,7 +58,7 @@ function ReviewSummary({ productId, rating, onRatingChange }) {
               disabled={count === 0}
               onClick={() => onRatingChange(rating === star ? null : star)}
               className={cn(
-                "flex min-h-11 w-full items-center gap-3 rounded-control px-2 text-sm text-foreground enabled:hover:bg-background disabled:text-muted",
+                "flex min-h-9 w-full items-center gap-3 rounded-control px-2 text-sm text-foreground enabled:hover:bg-background disabled:text-muted",
                 rating === star && "bg-background font-semibold",
               )}
             >
@@ -80,7 +80,7 @@ function ReviewSummary({ productId, rating, onRatingChange }) {
 
 function ReviewItem({ review }) {
   return (
-    <li className="min-w-0 rounded-panel border border-border bg-surface p-4">
+    <li className="min-w-0 border-b border-border py-5 last:border-0">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <p className="font-semibold text-foreground">Khách hàng</p>
         <p className="text-muted">
@@ -138,7 +138,7 @@ function ReviewList({ productId, rating, page, onPageChange }) {
 
   return (
     <>
-      <ul aria-label="Danh sách đánh giá" className="grid gap-3">
+      <ul aria-label="Danh sách đánh giá" className="grid">
         {items.map((review) => (
           <ReviewItem key={review.id} review={review} />
         ))}
@@ -164,10 +164,10 @@ export default function ProductReviews({ productId }) {
   }
 
   return (
-    <section aria-labelledby="product-reviews-title" className="mt-12">
+    <section aria-labelledby="product-reviews-title" className="mt-16 sm:mt-20">
       <h2
         id="product-reviews-title"
-        className="font-display text-2xl font-semibold text-primary sm:text-3xl"
+        className="font-display text-2xl font-semibold text-foreground sm:text-3xl"
       >
         Đánh giá sản phẩm
       </h2>

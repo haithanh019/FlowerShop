@@ -70,7 +70,7 @@ export default function MobileNavigation() {
               className={cn(
                 "flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-control px-1 text-center text-xs leading-tight wrap-break-word focus-visible:-outline-offset-2",
                 isActivePath(pathname, href)
-                  ? "bg-background font-semibold text-primary"
+                  ? "bg-blush font-semibold text-primary"
                   : "font-medium text-muted hover:bg-background hover:text-primary",
               )}
             >

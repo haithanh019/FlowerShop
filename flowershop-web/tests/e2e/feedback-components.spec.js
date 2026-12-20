@@ -45,8 +45,8 @@ test("toast uses semantic colors and provides a localized dismiss action", async
   const message = page.getByText("Lỗi mẫu.", { exact: true });
   await expect(message).toBeVisible();
   const toast = page.locator("[data-sonner-toast]").filter({ has: message });
-  await expect(toast).toHaveCSS("background-color", "rgb(252, 233, 235)");
-  await expect(toast).toHaveCSS("color", "rgb(158, 52, 64)");
+  await expect(toast).toHaveCSS("background-color", "rgb(253, 236, 234)");
+  await expect(toast).toHaveCSS("color", "rgb(179, 38, 30)");
   await toast.getByRole("button", { name: "Đóng thông báo" }).click();
   await expect(message).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import { Playfair_Display } from "next/font/google";
+import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import { SITE } from "@/constants/site";
 import SessionRouteBoundary from "@/features/auth/session-route-boundary";
 import AuthProvider from "@/providers/auth-provider";
@@ -13,6 +13,13 @@ const displayFont = Playfair_Display({
   variable: "--font-playfair",
 });
 
+const textFont = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-be-vietnam",
+});
+
 export const metadata = {
   title: {
     default: SITE.name,
@@ -25,7 +32,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang={SITE.locale} className={displayFont.variable}>
+    <html lang={SITE.locale} className={`${displayFont.variable} ${textFont.variable}`}>
       <body>
         <QueryProvider>
           <AuthProvider>

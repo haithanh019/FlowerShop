@@ -65,7 +65,7 @@ function HeaderIcon({ name }) {
 }
 
 const actionClasses =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-primary hover:bg-background";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-foreground hover:bg-blush hover:text-primary";
 
 function AccountMenu() {
   const { status, session, refreshSession } = useAuth();
@@ -90,7 +90,6 @@ function AccountMenu() {
         className={cn(actionClasses, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
       >
         <HeaderIcon name="user" />
-        <span className="hidden sm:inline">Tài khoản</span>
       </summary>
       <div className="absolute top-full right-0 z-20 mt-2 w-40 rounded-control border border-border bg-surface p-1 shadow-panel">
         {status === "unavailable" && (
@@ -131,7 +130,7 @@ export default function CustomerHeader() {
   const { session } = useAuth();
 
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="z-20 border-b border-border bg-surface/95 backdrop-blur md:sticky md:top-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-control focus:bg-surface focus:p-3 focus:text-primary"
@@ -139,16 +138,33 @@ export default function CustomerHeader() {
         Đến nội dung chính
       </a>
       <div className="mx-auto max-w-content px-4 sm:px-6">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 py-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 py-3 md:gap-x-8">
           <Link
             href="/"
             aria-label={`${SITE.name} – Trang chủ`}
-            className="flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold text-primary sm:text-2xl"
+            className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold text-primary sm:text-2xl"
           >
             <HeaderIcon name="flower" />
             <span>{SITE.name}</span>
           </Link>
-          <div className="flex items-center gap-1 lg:col-start-3 lg:row-start-1">
+          <nav aria-label="Điều hướng cửa hàng" className="hidden gap-x-7 md:flex">
+            {STOREFRONT_LINKS.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:text-primary",
+                  isActivePath(pathname, href)
+                    ? "border-primary text-primary"
+                    : "border-transparent text-foreground",
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-1 lg:order-last">
             <AccountMenu />
             {session?.role === "Customer" && (
               <Link
@@ -157,13 +173,13 @@ export default function CustomerHeader() {
                 className={cn(actionClasses, "max-sm:hidden")}
               >
                 <HeaderIcon name="bell" />
-                <span className="max-lg:sr-only">Thông báo</span>
+                <span className="sr-only">Thông báo</span>
                 <UnreadCount accountId={session.accountId} />
               </Link>
             )}
             <Link href="/cart" prefetch={false} className={actionClasses}>
               <HeaderIcon name="cart" />
-              <span className="max-sm:sr-only">Giỏ hàng</span>
+              <span className="sr-only">Giỏ hàng</span>
               {session?.role === "Customer" && <CartCount accountId={session.accountId} />}
             </Link>
           </div>
@@ -172,35 +188,19 @@ export default function CustomerHeader() {
             method="get"
             role="search"
             aria-label="Tìm kiếm sản phẩm"
-            className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-1"
+            className="relative w-full min-w-0 lg:w-72"
           >
             <HeaderSearchInput />
-            <Button type="submit" aria-label="Tìm kiếm" className="shrink-0">
+            <Button
+              type="submit"
+              variant="ghost"
+              aria-label="Tìm kiếm"
+              className="absolute inset-y-0 right-0 w-12 rounded-full! px-0!"
+            >
               <HeaderIcon name="search" />
-              <span className="hidden sm:inline">Tìm kiếm</span>
             </Button>
           </form>
         </div>
-        <nav
-          aria-label="Điều hướng cửa hàng"
-          className="flex flex-wrap gap-x-5 gap-y-1 border-t border-border"
-        >
-          {STOREFRONT_LINKS.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={pathname === href ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:text-primary",
-                isActivePath(pathname, href)
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted",
-              )}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
       </div>
     </header>
   );

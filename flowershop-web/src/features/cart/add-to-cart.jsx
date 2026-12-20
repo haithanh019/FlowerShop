@@ -9,7 +9,7 @@ import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { useAuth } from "@/providers/auth-provider";
 
 const linkClasses =
-  "inline-flex min-h-11 items-center justify-center rounded-control px-4 text-sm font-semibold";
+  "inline-flex min-h-12 items-center justify-center rounded-control px-4 text-sm font-semibold";
 
 function AddToCartControls({ accountId, productId }) {
   const [quantity, setQuantity] = useState(1);
@@ -37,7 +37,7 @@ function AddToCartControls({ accountId, productId }) {
           onChange={setQuantity}
           disabled={busy}
         />
-        <Button loading={busy} onClick={() => void add()}>
+        <Button loading={busy} className="flex-1" onClick={() => void add()}>
           Thêm vào giỏ hàng
         </Button>
       </div>
@@ -77,15 +77,17 @@ export default function AddToCart({ product }) {
       <Link
         href={`/login?next=${encodeURIComponent(`/products/${encodeURIComponent(product.slug)}`)}`}
         prefetch={false}
-        className={`${linkClasses} justify-self-start self-start bg-primary text-on-primary hover:bg-primary-hover`}
+        className={`${linkClasses} w-full bg-primary text-on-primary hover:bg-primary-hover`}
       >
         Đăng nhập để mua hàng
       </Link>
     );
   }
   return (
-    <div className="grid justify-items-start gap-2">
-      <Button disabled>Thêm vào giỏ hàng</Button>
+    <div className="grid gap-2">
+      <Button disabled size="lg">
+        Thêm vào giỏ hàng
+      </Button>
       {status === "unavailable" && (
         <p className="text-sm text-muted">Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại.</p>
       )}

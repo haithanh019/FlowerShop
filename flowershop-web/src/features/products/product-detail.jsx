@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ShopPromises from "@/components/common/shop-promises";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import { ProductNotFound } from "@/features/catalog/catalog-not-found";
@@ -8,6 +9,7 @@ import AddToCart from "@/features/cart/add-to-cart";
 import { useCategoryById } from "@/features/categories/use-categories";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
 import ProductGallery from "@/features/products/product-gallery";
+import RelatedProducts from "@/features/products/related-products";
 import { useProductBySlug } from "@/features/products/use-products";
 import ProductReviews from "@/features/reviews/product-reviews";
 import { formatCurrency } from "@/utils/currency";
@@ -63,12 +65,12 @@ export default function ProductDetail({ slug, initialProduct }) {
           {product.name}
         </span>
       </nav>
-      <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-10">
-        <div className="min-w-0 rounded-panel border border-border bg-surface p-3 shadow-panel">
+      <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <div className="min-w-0">
           <ProductGallery key={product.id} productId={product.id} productName={product.name} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="font-display text-3xl font-semibold text-primary sm:text-4xl wrap-break-word">
+        <div className="flex min-w-0 flex-col gap-4 md:sticky md:top-24 md:self-start">
+          <h1 className="font-display text-3xl font-semibold text-foreground sm:text-5xl sm:leading-tight wrap-break-word">
             {product.name}
           </h1>
           <ProductRating product={product} className="text-sm text-muted" />
@@ -76,7 +78,12 @@ export default function ProductDetail({ slug, initialProduct }) {
             {formatCurrency(product.price)}
           </p>
           <ProductStock product={product} className="self-start" />
-          <AddToCart product={product} />
+          <div
+            data-buy-bar
+            className="empty:hidden max-md:fixed max-md:inset-x-0 max-md:bottom-(--storefront-nav-clearance) max-md:z-20 max-md:border-t max-md:border-border max-md:bg-surface max-md:px-4 max-md:py-3"
+          >
+            <AddToCart product={product} />
+          </div>
           <ProductCategory categoryId={product.categoryId} />
           <section aria-labelledby="product-description-title" className="mt-2">
             <h2 id="product-description-title" className="font-semibold text-foreground">
@@ -86,8 +93,10 @@ export default function ProductDetail({ slug, initialProduct }) {
               {product.description?.trim() || "Sản phẩm chưa có mô tả."}
             </p>
           </section>
+          <ShopPromises className="mt-2 gap-4 border-t border-border pt-6" />
         </div>
       </div>
+      <RelatedProducts product={product} />
       <ProductReviews key={product.id} productId={product.id} />
     </article>
   );

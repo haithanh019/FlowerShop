@@ -40,7 +40,7 @@ for (const width of [767, 768, 1023, 1024]) {
   }) => {
     await setTestSession(context, "Admin");
     await page.setViewportSize({ width, height: 800 });
-    await expectPageStructure(page, "/", "FlowerShop");
+    await expectPageStructure(page, "/", "Trao hoa, gửi yêu thương");
     if (width < 768) {
       await expect(customerMobile(page)).toBeVisible();
     } else {
@@ -68,7 +68,7 @@ test("all six storefront routes expose meaningful landmarks and named controls o
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 800 });
   for (const [path, title] of [
-    ["/", "FlowerShop"],
+    ["/", "Trao hoa, gửi yêu thương"],
     ["/products", "Sản phẩm"],
     ["/categories", "Danh mục"],
     ["/cart", "Giỏ hàng"],
@@ -151,7 +151,9 @@ test("auth placeholders and global not-found page retain their own accessible co
   await expectNoOverflow(page);
   await page.getByRole("link", { name: "Về trang chủ" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { level: 1, name: "FlowerShop" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" }),
+  ).toBeVisible();
 });
 
 test("confirmation remains usable in a short landscape viewport", async ({ page }) => {

@@ -3,7 +3,7 @@ export default function ProductArtwork() {
   return (
     <div
       aria-hidden="true"
-      className="grid aspect-square w-full place-items-center rounded-control bg-background text-accent"
+      className="grid aspect-4/5 w-full place-items-center rounded-control bg-blush text-accent"
     >
       <svg
         viewBox="0 0 24 24"

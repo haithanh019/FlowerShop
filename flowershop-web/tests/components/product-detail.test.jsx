@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ProductDetail from "@/features/products/product-detail";
 import { createQueryClient } from "@/lib/query/query-client";
@@ -78,6 +78,19 @@ it("loads a product and links back to its list and category", async () => {
   expect(await screen.findByRole("link", { name: "Hoa hồng" })).toHaveAttribute(
     "href",
     "/categories/hoa-hong",
+  );
+});
+
+it("offers other flowers of the category but not the product itself", async () => {
+  const other = { ...product, Id: categoryId, Name: "Bó hồng trắng", Slug: "bo-hong-trang" };
+  const list = { value: [product, other], "@odata.count": 2 };
+  responses["/api/bff/products.list"] = () => Response.json(list);
+  renderDetail();
+  const related = await screen.findByRole("region", { name: "Hoa cùng danh mục" });
+  expect(within(related).getAllByRole("listitem")).toHaveLength(1);
+  expect(within(related).getByRole("link", { name: "Bó hồng trắng" })).toHaveAttribute(
+    "href",
+    "/products/bo-hong-trang",
   );
 });
 

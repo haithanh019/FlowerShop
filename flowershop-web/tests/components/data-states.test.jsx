@@ -36,7 +36,7 @@ describe("decorative loading indicators", () => {
   it("renders a decorative product card without fake product actions", () => {
     const { container } = render(<ProductCardSkeleton />);
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    expect(container.querySelectorAll(".bg-border")).toHaveLength(5);
+    expect(container.querySelectorAll(".bg-border")).toHaveLength(4);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });

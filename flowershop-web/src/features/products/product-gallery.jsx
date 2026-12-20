@@ -8,7 +8,8 @@ import ProductArtwork from "@/features/products/product-artwork";
 import { useProductImages } from "@/features/products/use-products";
 import { cn } from "@/utils/cn";
 
-const MAIN_SIZE = 800;
+const MAIN_WIDTH = 800;
+const MAIN_HEIGHT = 1000;
 const THUMBNAIL_SIZE = 80;
 
 export default function ProductGallery({ productId, productName }) {
@@ -20,7 +21,7 @@ export default function ProductGallery({ productId, productName }) {
     return (
       <div role="status">
         <span className="sr-only">Đang tải ảnh sản phẩm...</span>
-        <Skeleton className="aspect-square w-full" />
+        <Skeleton className="aspect-4/5 w-full" />
       </div>
     );
   }
@@ -65,12 +66,12 @@ export default function ProductGallery({ productId, productName }) {
           key={current.id}
           src={current.url}
           alt={images.length > 1 ? `${productName} – ảnh ${position}` : productName}
-          width={MAIN_SIZE}
-          height={MAIN_SIZE}
+          width={MAIN_WIDTH}
+          height={MAIN_HEIGHT}
           unoptimized
           loading="eager"
           onError={() => setBrokenIds((ids) => [...ids, current.id])}
-          className="aspect-square w-full rounded-control bg-background object-contain"
+          className="aspect-4/5 w-full rounded-control bg-blush object-cover"
         />
       )}
       {images.length > 1 && (

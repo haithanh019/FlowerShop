@@ -37,9 +37,8 @@ test("lists backend products with price, rating and stock", async ({ page }) => 
   await expect(cards.nth(0)).toContainText("Bó hồng đỏ");
   await expect(cards.nth(0)).toContainText("4,5/5 (2 đánh giá)");
   await expect(cards.nth(0)).toContainText(/450\.000\s*₫/);
-  await expect(cards.nth(0)).toContainText("Còn hàng");
+  await expect(cards.nth(0)).not.toContainText("Hết hàng");
   await expect(cards.nth(1)).toContainText(/1\.250\.000\s*₫/);
-  await expect(cards.nth(1)).toContainText("Chưa có đánh giá");
   await expect(cards.nth(1)).toContainText("Hết hàng");
   await expect(page.getByText("Hiển thị 1–2 trên 41 sản phẩm")).toBeVisible();
 });
@@ -235,7 +234,7 @@ test("switches product images by keyboard and fits 320px", async ({ page }) => {
   const first = main.getByRole("img", { name: "Sản phẩm 1 – ảnh 1/6" });
   await expect(first).toBeVisible();
   const box = await first.boundingBox();
-  expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+  expect(Math.abs(box.width * 1.25 - box.height)).toBeLessThan(1);
   await main.getByRole("button", { name: "Xem ảnh 2" }).focus();
   await page.keyboard.press("Enter");
   await expect(main.getByRole("img", { name: "Sản phẩm 1 – ảnh 2/6" })).toBeVisible();

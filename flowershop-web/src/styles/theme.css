@@ -1,31 +1,35 @@
 /* FlowerShop semantic design tokens. Keep Tailwind's spacing and breakpoint scales. */
 @theme static {
-  --color-primary: #46634f;
-  --color-primary-hover: #36503e;
+  --color-primary: #8f2f4a;
+  --color-primary-hover: #74233a;
   --color-on-primary: #ffffff;
-  --color-accent: #c98793;
-  --color-on-accent: #26332b;
-  --color-background: #f8f5f0;
+  --color-accent: #e3a3b1;
+  --color-on-accent: #3b1522;
+  --color-leaf: #46634f;
+  --color-blush: #f7e4e4;
+  --color-deep: #3b1522;
+  --color-on-deep: #f7e4e4;
+  --color-background: #fffaf7;
   --color-surface: #ffffff;
-  --color-foreground: #26332b;
-  --color-muted: #58655c;
-  --color-border: #dcddd5;
-  --color-control-border: #7d897f;
-  --color-focus: #36503e;
+  --color-foreground: #2b1d22;
+  --color-muted: #6b5960;
+  --color-border: #eaddda;
+  --color-control-border: #8d7a80;
+  --color-focus: #74233a;
   --color-success: #28623b;
   --color-success-soft: #e7f3e9;
   --color-warning: #805414;
   --color-warning-soft: #fff3d7;
-  --color-danger: #9e3440;
-  --color-danger-soft: #fce9eb;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
   --color-info: #285977;
   --color-info-soft: #e7f1f7;
 
-  --font-sans: system-ui, "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-be-vietnam), system-ui, "Segoe UI", Arial, sans-serif;
   --font-display: var(--font-playfair), "Times New Roman", serif;
   --radius-control: 0.625rem;
   --radius-panel: 1rem;
-  --shadow-panel: 0 8px 32px rgb(38 51 43 / 0.08);
+  --shadow-panel: 0 8px 32px rgb(59 21 34 / 0.08);
   --container-content: 80rem;
   --ease-brand: cubic-bezier(0.2, 0, 0, 1);
 }

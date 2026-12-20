@@ -59,10 +59,10 @@ public sealed class OnlinePaymentLifecycleTests
             await MoveAsync(s, checkout.OrderId, OrderStatus.Delivered);
             Assert.Equal(8, await StockAsync(s));
             // Confirming and preparing are shown on the website only.
-            Assert.Equal([OutboxMessageKind.OrderPlaced, OutboxMessageKind.PaymentReceived,
-                    OutboxMessageKind.OrderShipping, OutboxMessageKind.OrderDelivered],
-                await s.Db.OutboxMessages.Where(x => x.SubjectId == checkout.OrderId).OrderBy(x => x.Kind)
-                    .Select(x => x.Kind).ToArrayAsync());
+            await ExpectMessagesAsync(s, checkout.OrderId, OutboxMessageKind.OrderPlaced, OutboxMessageKind.PaymentReceived,
+                OutboxMessageKind.OrderShipping, OutboxMessageKind.OrderDelivered,
+                OutboxMessageKind.ShopOrderPlaced, OutboxMessageKind.ShopPaymentReceived);
+            await ExpectMessagesAsync(s, s.Product.Id);
         });
     }
 
@@ -90,6 +90,23 @@ public sealed class OnlinePaymentLifecycleTests
             Assert.Equal(OrderStatus.Cancelled, await s.Db.Orders.Where(x => x.Id == orderId).Select(x => x.Status).SingleAsync());
             Assert.Equal(1, await EventsAsync(s, orderId, NotificationEventKind.RefundPending));
             Assert.Equal(10, await StockAsync(s));
+            Assert.Equal([OutboxMessageKind.ShopOrderCancelled, OutboxMessageKind.ShopRefundNeeded],
+                (await MessagesAsync(s, orderId)).Where(x => x > OutboxMessageKind.ShopPaymentReceived));
+        });
+    }
+
+    [Theory]
+    [InlineData(8, false)]
+    [InlineData(7, true)]
+    [InlineData(5, false)]
+    public async Task Checkout_ShouldTellTheShopOnceWhenStockBecomesLow(int stock, bool expected)
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            await s.Db.Products.Where(x => x.Id == s.Product.Id)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.StockQuantity, stock));
+            await CheckoutAsync(s);
+            await ExpectMessagesAsync(s, s.Product.Id, expected ? [OutboxMessageKind.ShopLowStock] : []);
         });
     }
 
@@ -103,6 +120,7 @@ public sealed class OnlinePaymentLifecycleTests
             Assert.Equal(OnlinePaymentResult.AmountMismatch, await RecordAsync(s, reference, Total - 1000m));
             var payment = await PaymentAsync(s, orderId);
             Assert.Equal((PaymentStatus.Pending, "AMOUNT_MISMATCH"), (payment.Status, payment.FailureReason));
+            Assert.Contains(OutboxMessageKind.ShopRefundNeeded, await MessagesAsync(s, orderId));
             await ExpectConflictAsync("ONLINE_PAYMENT_NOT_RECEIVED", () => MoveAsync(s, orderId, OrderStatus.Confirmed));
             await CancelAsync(s, orderId);
             Assert.Equal(PaymentStatus.RefundPending, (await PaymentAsync(s, orderId)).Status);
@@ -422,6 +440,10 @@ public sealed class OnlinePaymentLifecycleTests
         s.Db.Payments.AsNoTracking().SingleAsync(x => x.OrderId == orderId);
     private static Task<int> StockAsync(State s) =>
         s.Db.Products.Where(x => x.Id == s.Product.Id).Select(x => x.StockQuantity).SingleAsync();
+    private static Task<OutboxMessageKind[]> MessagesAsync(State s, Guid subjectId) =>
+        s.Db.OutboxMessages.Where(x => x.SubjectId == subjectId).OrderBy(x => x.Kind).Select(x => x.Kind).ToArrayAsync();
+    private static async Task ExpectMessagesAsync(State s, Guid subjectId, params OutboxMessageKind[] expected) =>
+        Assert.Equal(expected, await MessagesAsync(s, subjectId));
     private static Task<int> EventsAsync(State s, Guid orderId, NotificationEventKind kind) =>
         s.Db.Notifications.CountAsync(x => x.OrderId == orderId && x.EventKind == kind);
 
@@ -466,7 +488,7 @@ public sealed class OnlinePaymentLifecycleTests
             await db.OrderItems.Where(x => orderIds.Contains(x.OrderId)).ExecuteDeleteAsync();
             await db.Notifications.Where(x => x.UserId == customer.Id).ExecuteDeleteAsync();
             await db.Orders.Where(x => orderIds.Contains(x.Id)).ExecuteDeleteAsync();
-            await db.OutboxMessages.Where(x => orderIds.Contains(x.SubjectId)).ExecuteDeleteAsync();
+            await db.OutboxMessages.Where(x => orderIds.Contains(x.SubjectId) || x.SubjectId == product.Id).ExecuteDeleteAsync();
             await db.CartItems.Where(x => x.CartId == cart.Id).ExecuteDeleteAsync();
             await db.Carts.Where(x => x.Id == cart.Id).ExecuteDeleteAsync();
             await db.UserAddresses.Where(x => x.UserId == customer.Id).ExecuteDeleteAsync();

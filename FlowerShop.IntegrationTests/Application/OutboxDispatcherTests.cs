@@ -7,6 +7,7 @@ using FlowerShop.Domain.Enums;
 using FlowerShop.Domain.Interfaces;
 using FlowerShop.Infrastructure.Data;
 using FlowerShop.Infrastructure.Email;
+using FlowerShop.Infrastructure.Telegram;
 using FlowerShop.IntegrationTests.Helpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -94,6 +95,55 @@ public sealed class OutboxDispatcherTests
         });
     }
 
+    [Fact]
+    public async Task ShopNotices_ShouldBeSlowAndHoldNoPersonalData()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            await QueueAsync(s, OutboxMessageKind.ShopOrderPlaced);
+            await QueueAsync(s, OutboxMessageKind.ShopOrderCancelled);
+            await QueueAsync(s, OutboxMessageKind.ShopLowStock, s.ProductId);
+            await QueueAsync(s, OutboxMessageKind.ShopRefundNeeded);
+            await RunAsync(s);
+            Assert.Equal(3, s.Notifier.Sent.Count);
+            await RunAsync(s);
+            Assert.Equal(4, s.Notifier.Sent.Count);
+            Assert.Empty(s.Sender.Sent);
+            Assert.Contains(string.Join('\n', "🌸 Đơn hàng mới", s.Order.OrderCode, "Tổng tiền: 1.280.000 ₫", "Trạng thái: Chờ xác nhận",
+                "Thanh toán: Chờ thanh toán", $"https://shop.example.invalid/admin/orders/{s.Order.Id:D}"), s.Notifier.Sent);
+            Assert.Contains(string.Join('\n', "📦 Sắp hết hàng", "Rose", "Còn lại: 0",
+                $"https://shop.example.invalid/admin/products/{s.ProductId:D}"), s.Notifier.Sent);
+            Assert.All(s.Notifier.Sent, text =>
+            {
+                foreach (var secret in new[] { s.Order.RecipientPhone, s.Order.RecipientName, s.Order.ShippingAddressLine, s.Customer.Email })
+                    Assert.DoesNotContain(secret, text);
+            });
+
+            // A group that refuses the bot stops neither mails nor later tries.
+            s.Notifier.Failure = new HttpRequestException("text", null, System.Net.HttpStatusCode.Forbidden);
+            var refused = await QueueAsync(s, OutboxMessageKind.ShopOrderPlaced);
+            await QueueAsync(s, OutboxMessageKind.OrderPlaced);
+            await RunAsync(s);
+            Assert.Equal((OutboxMessageStatus.Pending, "HTTP_403"), await ResultAsync(s, refused));
+            Assert.Single(s.Sender.Sent);
+        });
+    }
+
+    [Fact]
+    public async Task Telegram_ShouldPostPlainTextAndReportRefusal()
+    {
+        var handler = new FakeTelegram();
+        using var notifier = new TelegramNotifier(new TelegramSettings("1:test-only", "-1001"), handler);
+        await notifier.SendAsync("Đơn <b>mới</b>");
+        Assert.Equal("https://api.telegram.org/bot1:test-only/sendMessage", handler.Address);
+        using var body = System.Text.Json.JsonDocument.Parse(handler.Body!);
+        Assert.Equal(("-1001", "Đơn <b>mới</b>"), (body.RootElement.GetProperty("chat_id").GetString(), body.RootElement.GetProperty("text").GetString()));
+        Assert.False(body.RootElement.TryGetProperty("parse_mode", out _));
+        handler.Status = System.Net.HttpStatusCode.TooManyRequests;
+        var refused = await Assert.ThrowsAsync<HttpRequestException>(() => notifier.SendAsync("again"));
+        Assert.DoesNotContain("test-only", refused.ToString());
+    }
+
     [Theory]
     [InlineData("qa.an@flowershop.example")]
     [InlineData("not an address")]
@@ -134,8 +184,9 @@ public sealed class OutboxDispatcherTests
             ?? throw new InvalidOperationException("Missing FLOWERSHOP_TEST_CONNECTION_STRING.");
         using var factory = new TestApiFactory(connection);
         var sender = new FakeSender();
+        var notifier = new FakeNotifier();
         using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services
-            .AddSingleton<IEmailSender>(sender).AddSingleton(new ShopSite(new Uri("https://shop.example.invalid")))));
+            .AddSingleton<IEmailSender>(sender).AddSingleton<IShopNotifier>(notifier).AddSingleton(new ShopSite(new Uri("https://shop.example.invalid")))));
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FlowerShopDbContext>();
         // Other tests leave messages behind, and this test sends everything that waits.
@@ -157,7 +208,7 @@ public sealed class OutboxDispatcherTests
                     ExpiresAt = new DateTime(2026, 12, 20, 10, 15, 0, DateTimeKind.Utc) });
             await db.SaveChangesAsync();
             db.ChangeTracker.Clear();
-            await action(new State(host, db, sender, customer, order));
+            await action(new State(host, db, sender, notifier, customer, order, product.Id));
         }
         finally
         {
@@ -185,6 +236,33 @@ public sealed class OutboxDispatcherTests
         }
     }
 
+    private sealed class FakeNotifier : IShopNotifier
+    {
+        public ConcurrentBag<string> Sent { get; } = [];
+        public Exception? Failure { get; set; }
+
+        public Task SendAsync(string text, CancellationToken cancellationToken = default)
+        {
+            if (Failure is not null) throw Failure;
+            Sent.Add(text);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeTelegram : HttpMessageHandler
+    {
+        public string? Address { get; private set; }
+        public string? Body { get; private set; }
+        public System.Net.HttpStatusCode Status { get; set; } = System.Net.HttpStatusCode.OK;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Address = request.RequestUri!.AbsoluteUri;
+            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(Status);
+        }
+    }
+
     private sealed record State(WebApplicationFactory<FlowerShop.API.Program> Host, FlowerShopDbContext Db, FakeSender Sender,
-        User Customer, Order Order);
+        FakeNotifier Notifier, User Customer, Order Order, Guid ProductId);
 }

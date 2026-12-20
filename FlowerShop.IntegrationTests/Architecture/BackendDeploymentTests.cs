@@ -26,6 +26,7 @@ public sealed class BackendDeploymentTests
         Assert.Null(settings.Shipping);
         Assert.Null(settings.PayOS);
         Assert.Null(settings.Email);
+        Assert.Null(settings.Telegram);
         var policy = settings.CreateCorsPolicy();
         Assert.False(policy.AllowAnyOrigin);
         Assert.False(policy.IsOriginAllowed("https://untrusted.example.invalid"));
@@ -67,6 +68,9 @@ public sealed class BackendDeploymentTests
     [InlineData("EmailSettings:SmtpPass", null)]
     [InlineData("EmailSettings:SmtpPort", "0")]
     [InlineData("EmailSettings:SmtpUser", "not-an-address")]
+    [InlineData("Telegram:ChatId", "")]
+    [InlineData("Telegram:ChatId", "my group")]
+    [InlineData("Telegram:BotToken", "1/../2")]
     [InlineData("WebApp:BaseUrl", null)]
     [InlineData("WebApp:BaseUrl", "http://shop.example.invalid")]
     [InlineData("WebApp:BaseUrl", "https://shop.example.invalid/orders")]
@@ -158,6 +162,8 @@ public sealed class BackendDeploymentTests
             ["EmailSettings:SmtpPort"] = "587",
             ["EmailSettings:SmtpUser"] = "shop@example.invalid",
             ["EmailSettings:SmtpPass"] = "test-only",
+            ["Telegram:BotToken"] = "1:test-only",
+            ["Telegram:ChatId"] = "-1001",
             ["Shipping:Fee"] = "30000",
             ["Shipping:FreeFrom"] = "500000",
             ["Cloudinary:CloudName"] = "test-only",

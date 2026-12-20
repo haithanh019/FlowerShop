@@ -58,6 +58,7 @@ public sealed class OnlinePaymentSettlementService(
                     {
                         payment.FailureReason = "AMOUNT_MISMATCH";
                         payment.UpdatedAt = now;
+                        await OrderNotificationWriter.QueueAsync(unitOfWork, OutboxMessageKind.ShopRefundNeeded, orderId, now, ct);
                         return OnlinePaymentResult.AmountMismatch;
                     }
                     Complete(attempt, payment, PaymentStatus.Paid, now);
@@ -81,6 +82,7 @@ public sealed class OnlinePaymentSettlementService(
                 attempt.CompletedAt = now;
                 payment.FailureReason = "DUPLICATE_PAYMENT";
                 payment.UpdatedAt = now;
+                await OrderNotificationWriter.QueueAsync(unitOfWork, OutboxMessageKind.ShopRefundNeeded, orderId, now, ct);
                 return OnlinePaymentResult.RefundRequired;
             }, cancellationToken);
     }

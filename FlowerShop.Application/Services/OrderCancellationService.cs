@@ -100,6 +100,8 @@ public sealed class OrderCancellationService(
                 payment.Status = hasMoney ? PaymentStatus.RefundPending : PaymentStatus.Cancelled;
                 payment.UpdatedAt = now;
                 await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, now, ct);
+                if (actorUserId is not null && actorRole == UserRole.Customer)
+                    await OrderNotificationWriter.QueueAsync(unitOfWork, OutboxMessageKind.ShopOrderCancelled, order.Id, now, ct);
                 if (hasMoney || actorUserId is null)
                     await OrderNotificationWriter.StagePaymentAsync(unitOfWork, order,
                         hasMoney ? NotificationEventKind.RefundPending : NotificationEventKind.PaymentFailed, now, ct);

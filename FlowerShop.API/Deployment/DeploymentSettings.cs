@@ -2,6 +2,7 @@ using System.Globalization;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Infrastructure.Email;
 using FlowerShop.Infrastructure.Payments;
+using FlowerShop.Infrastructure.Telegram;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Data.SqlClient;
 
@@ -18,9 +19,10 @@ public sealed class DeploymentSettings
     public Uri? WebAppUrl { get; }
     public PayOSSettings? PayOS { get; }
     public EmailSettings? Email { get; }
+    public TelegramSettings? Telegram { get; }
 
     private DeploymentSettings(string connectionString, string[] origins, bool? voucherEnabled,
-        ShippingPolicy? shipping, Uri? webAppUrl, PayOSSettings? payOS, EmailSettings? email)
+        ShippingPolicy? shipping, Uri? webAppUrl, PayOSSettings? payOS, EmailSettings? email, TelegramSettings? telegram)
     {
         ConnectionString = connectionString;
         AllowedOrigins = origins;
@@ -29,6 +31,7 @@ public sealed class DeploymentSettings
         WebAppUrl = webAppUrl;
         PayOS = payOS;
         Email = email;
+        Telegram = telegram;
     }
 
     public static DeploymentSettings Load(IConfiguration configuration, bool deployed)
@@ -71,6 +74,7 @@ public sealed class DeploymentSettings
         var webAppUrl = ReadBaseUrl(configuration, "WebApp:BaseUrl", deployed);
         var payOS = ReadPayOS(configuration, webAppUrl);
         var email = ReadEmail(configuration, webAppUrl);
+        var telegram = ReadTelegram(configuration, webAppUrl);
 
         if (deployed)
         {
@@ -95,7 +99,7 @@ public sealed class DeploymentSettings
                 if (string.IsNullOrWhiteSpace(configuration[$"Cloudinary:{field}"]))
                     throw new InvalidOperationException($"Cloudinary:{field} is required for deployment.");
         }
-        return new DeploymentSettings(connection, origins, voucherEnabled, shipping, webAppUrl, payOS, email);
+        return new DeploymentSettings(connection, origins, voucherEnabled, shipping, webAppUrl, payOS, email, telegram);
     }
 
     // Without any key the shop offers COD only. A half-filled section is a mistake.
@@ -118,7 +122,19 @@ public sealed class DeploymentSettings
         return new EmailSettings(values[0], port, values[2], values[3], from);
     }
 
-    // All values or none. Both features send customers to the website, so its address is needed too.
+    // Without it the shop gets no notices. The group must be private: anyone in it sees the orders.
+    private static TelegramSettings? ReadTelegram(IConfiguration configuration, Uri? webAppUrl)
+    {
+        if (ReadTogether(configuration, "Telegram", webAppUrl, "BotToken", "ChatId") is not { } values) return null;
+        // The token becomes part of an address.
+        if (!System.Text.RegularExpressions.Regex.IsMatch(values[0], @"\A[0-9]+:[A-Za-z0-9_-]+\z"))
+            throw new InvalidOperationException("Telegram:BotToken must be the token given by BotFather.");
+        if (!long.TryParse(values[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _))
+            throw new InvalidOperationException("Telegram:ChatId must be the number of the group, e.g. -1001234567890.");
+        return new TelegramSettings(values[0], values[1]);
+    }
+
+    // All values or none. These features link to the website, so its address is needed too.
     private static string[]? ReadTogether(
         IConfiguration configuration, string section, Uri? webAppUrl, params string[] names)
     {
@@ -127,7 +143,7 @@ public sealed class DeploymentSettings
         if (values.Any(string.IsNullOrWhiteSpace))
             throw new InvalidOperationException($"{section}: {string.Join(", ", names)} are required together.");
         if (webAppUrl is null)
-            throw new InvalidOperationException($"WebApp:BaseUrl is required with {section}: customers are sent to that address.");
+            throw new InvalidOperationException($"WebApp:BaseUrl is required with {section}: messages and payments link to that address.");
         return values!;
     }
 

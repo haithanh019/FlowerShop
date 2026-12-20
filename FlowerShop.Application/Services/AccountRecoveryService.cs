@@ -77,10 +77,7 @@ public sealed class AccountRecoveryService(
             var now = Now;
             var recent = await outbox.GetCreationTimesAsync(kind, userId, now.AddHours(-1), ct);
             if (recent.Count >= MailsPerHour || recent.Any(x => x > now.AddMinutes(-1))) return false;
-            await unitOfWork.GetRepository<OutboxMessage>().AddAsync(new OutboxMessage
-            {
-                Kind = kind, SubjectId = userId, CreatedAt = now, NextAttemptAt = now
-            }, ct);
+            await unitOfWork.GetRepository<OutboxMessage>().AddAsync(OutboxMessage.Create(kind, userId, now), ct);
             return true;
         }, cancellationToken);
 

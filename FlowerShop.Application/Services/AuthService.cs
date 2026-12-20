@@ -98,13 +98,8 @@ public sealed class AuthService(
             cancellationToken);
 
         // The verification mail is queued together with the account.
-        await unitOfWork.GetRepository<OutboxMessage>().AddAsync(new OutboxMessage
-        {
-            Kind = OutboxMessageKind.EmailVerification,
-            SubjectId = user.Id,
-            CreatedAt = user.CreatedAt,
-            NextAttemptAt = user.CreatedAt
-        }, cancellationToken);
+        await unitOfWork.GetRepository<OutboxMessage>().AddAsync(
+            OutboxMessage.Create(OutboxMessageKind.EmailVerification, user.Id, user.CreatedAt), cancellationToken);
 
         await unitOfWork.SaveChangesAsync(
             cancellationToken);

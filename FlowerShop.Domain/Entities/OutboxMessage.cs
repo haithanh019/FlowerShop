@@ -7,9 +7,17 @@ namespace FlowerShop.Domain.Entities;
 // so this table holds no names, addresses or secrets.
 public class OutboxMessage : BaseEntity
 {
+    public static OutboxMessage Create(OutboxMessageKind kind, Guid subjectId, DateTime nowUtc) => new()
+    {
+        Kind = kind,
+        SubjectId = subjectId,
+        CreatedAt = nowUtc,
+        NextAttemptAt = nowUtc
+    };
+
     public OutboxMessageKind Kind { get; set; }
 
-    // What the message is about, for example an order. Not a foreign key: the queue must never
+    // What the message is about, an order, a user or a product. Not a foreign key: the queue must never
     // block a change of other data.
     public Guid SubjectId { get; set; }
 

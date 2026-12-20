@@ -23,9 +23,9 @@ public sealed class OutboxRepository(FlowerShopDbContext db) : IOutboxRepository
                 .SetProperty(x => x.LastError, x => x.LastError ?? "EXPIRED"), cancellationToken);
 
     public async Task<IReadOnlyList<OutboxMessage>> GetDueAsync(
-        DateTime nowUtc, int take, CancellationToken cancellationToken = default)
+        IReadOnlyCollection<OutboxMessageKind> kinds, DateTime nowUtc, int take, CancellationToken cancellationToken = default)
         => await db.OutboxMessages.AsNoTracking()
-            .Where(x => x.Status == OutboxMessageStatus.Pending && x.NextAttemptAt <= nowUtc)
+            .Where(x => x.Status == OutboxMessageStatus.Pending && x.NextAttemptAt <= nowUtc && kinds.Contains(x.Kind))
             .OrderBy(x => x.NextAttemptAt).ThenBy(x => x.Id)
             .Take(take)
             .ToListAsync(cancellationToken);

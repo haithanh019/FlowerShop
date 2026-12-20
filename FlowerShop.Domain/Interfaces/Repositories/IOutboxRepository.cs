@@ -17,6 +17,7 @@ public interface IOutboxRepository
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<OutboxMessage>> GetDueAsync(
+        IReadOnlyCollection<OutboxMessageKind> kinds,
         DateTime nowUtc,
         int take,
         CancellationToken cancellationToken = default);

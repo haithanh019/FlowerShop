@@ -28,9 +28,10 @@ Reviewed baseline: develop, 2026-12-01. Scope: application startup, browser inte
 | Checkout__VoucherRedemptionEnabled | true or false (explicit); choose false for conservative initial deployment if not yet approved |
 | PayOS__ClientId, PayOS__ApiKey, PayOS__ChecksumKey | payOS keys, all three or none. Without them customers can only pay COD |
 | PayOS__BaseUrl | optional, defaults to https://api-merchant.payos.vn |
-| WebApp__BaseUrl | address of the website, e.g. https://shop.example.invalid. Customers return there after paying and open it from mails. appsettings.json has the local address; deployment with payOS or mail needs an HTTPS one |
+| WebApp__BaseUrl | address of the website, e.g. https://shop.example.invalid. Customers return there after paying and open it from mails. appsettings.json has the local address; deployment with payOS, mail or Telegram needs an HTTPS one |
 | EmailSettings__SmtpHost, EmailSettings__SmtpPort, EmailSettings__SmtpUser, EmailSettings__SmtpPass | mail server, all four or none. TLS is always used (465 from the start, other ports with STARTTLS). Gmail needs an app password. Without them mails wait in OutboxMessages for up to two days |
 | EmailSettings__FromAddress | optional sender, defaults to SmtpUser |
+| Telegram__BotToken, Telegram__ChatId | notices for the shop's staff, both or none: token from BotFather and the number of one private group with the bot in it. Notices hold the order code, total, status and an admin link, never names, phone numbers or addresses |
 | Shipping__Fee | delivery fee for every order, whole VND, e.g. 30000; 0 for free delivery. Required for deployment; Development defaults to 0 |
 | Shipping__FreeFrom | optional: free delivery from this subtotal before the discount, whole VND, e.g. 500000 |
 | Cors__AllowedOrigins__0 | https://shop.example.invalid (optional for same-origin) |

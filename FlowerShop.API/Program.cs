@@ -13,6 +13,7 @@ using FlowerShop.Infrastructure.Cloudinary;
 using FlowerShop.Infrastructure.DependencyInjection;
 using FlowerShop.Infrastructure.Email;
 using FlowerShop.Infrastructure.Payments;
+using FlowerShop.Infrastructure.Telegram;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -56,11 +57,12 @@ public class Program
                 provider, TimeSpan.FromMinutes(1), (service, token) => service.RunAsync(token)));
         }
         if (deployment.Email is { } email)
-        {
             builder.Services.AddEmail(email);
+        if (deployment.Telegram is { } telegram)
+            builder.Services.AddTelegram(telegram);
+        if (deployment.Email is not null || deployment.Telegram is not null)
             builder.Services.AddHostedService(provider => new PeriodicWorker<IOutboxDispatcher>(
                 provider, TimeSpan.FromSeconds(10), (service, token) => service.RunAsync(token)));
-        }
         if (deployment.WebAppUrl is { } webAppUrl)
             builder.Services.AddSingleton(new ShopSite(webAppUrl));
         builder.Services.AddCors(options => options.AddPolicy(DeploymentSettings.CorsPolicyName, deployment.CreateCorsPolicy()));

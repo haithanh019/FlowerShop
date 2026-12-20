@@ -5,7 +5,7 @@ using FlowerShop.Domain.Interfaces;
 namespace FlowerShop.Application.Common.Notifications;
 
 // Internal, stage-only writer. The calling business service owns the transaction,
-// locks, validation and commit. Mails are only queued here, in the same transaction.
+// locks, validation and commit. Mails and shop notices are only queued here, in the same transaction.
 internal static class OrderNotificationWriter
 {
     internal static Task StageStatusAsync(IUnitOfWork unitOfWork, Order order,
@@ -41,16 +41,22 @@ internal static class OrderNotificationWriter
         => kind >= NotificationEventKind.CodPaymentCollected;
 
     // The other events are shown on the website only.
-    private static OutboxMessageKind? MailFor(NotificationEventKind kind) => kind switch
+    private static OutboxMessageKind[] MessagesFor(NotificationEventKind kind) => kind switch
     {
-        NotificationEventKind.OrderPlaced => OutboxMessageKind.OrderPlaced,
-        NotificationEventKind.PaymentReceived => OutboxMessageKind.PaymentReceived,
-        NotificationEventKind.OrderShipping => OutboxMessageKind.OrderShipping,
-        NotificationEventKind.OrderDelivered => OutboxMessageKind.OrderDelivered,
-        NotificationEventKind.OrderCancelled => OutboxMessageKind.OrderCancelled,
-        NotificationEventKind.PaymentRefunded => OutboxMessageKind.PaymentRefunded,
-        _ => null
+        NotificationEventKind.OrderPlaced => [OutboxMessageKind.OrderPlaced, OutboxMessageKind.ShopOrderPlaced],
+        NotificationEventKind.PaymentReceived => [OutboxMessageKind.PaymentReceived, OutboxMessageKind.ShopPaymentReceived],
+        NotificationEventKind.OrderShipping => [OutboxMessageKind.OrderShipping],
+        NotificationEventKind.OrderDelivered => [OutboxMessageKind.OrderDelivered],
+        NotificationEventKind.OrderCancelled => [OutboxMessageKind.OrderCancelled],
+        NotificationEventKind.RefundPending => [OutboxMessageKind.ShopRefundNeeded],
+        NotificationEventKind.PaymentRefunded => [OutboxMessageKind.PaymentRefunded],
+        _ => []
     };
+
+    internal static Task QueueAsync(IUnitOfWork unitOfWork, OutboxMessageKind kind, Guid subjectId,
+        DateTime nowUtc, CancellationToken cancellationToken)
+        => unitOfWork.GetRepository<OutboxMessage>()
+            .AddAsync(OutboxMessage.Create(kind, subjectId, nowUtc), cancellationToken);
 
     private static async Task StageAsync(IUnitOfWork unitOfWork, Order order,
         NotificationEventKind kind, DateTime occurredAtUtc, CancellationToken cancellationToken)
@@ -78,14 +84,8 @@ internal static class OrderNotificationWriter
         // SQL datetime2(3) stores UTC values without their DateTime.Kind.
         var ticks = Math.Max(occurredAtUtc.Ticks, order.CreatedAt.Ticks);
         var createdAt = new DateTime(ticks - ticks % TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
-        if (MailFor(kind) is { } mail)
-            await unitOfWork.GetRepository<OutboxMessage>().AddAsync(new OutboxMessage
-            {
-                Kind = mail,
-                SubjectId = order.Id,
-                NextAttemptAt = createdAt,
-                CreatedAt = createdAt
-            }, cancellationToken);
+        foreach (var message in MessagesFor(kind))
+            await QueueAsync(unitOfWork, message, order.Id, createdAt, cancellationToken);
         await unitOfWork.GetRepository<Notification>().AddAsync(new Notification
         {
             UserId = order.UserId,

@@ -226,6 +226,14 @@ public sealed class CheckoutService(
                 await unitOfWork.GetRepository<Order>().AddAsync(order, ct);
                 await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, order.CreatedAt, ct);
 
+                // This transaction holds the product rows, so the quantities are final.
+                // Only the order that crosses the limit tells the shop.
+                var left = await unitOfWork.GetRepository<Product>().FindAsync(
+                    x => productIds.Contains(x.Id) && x.StockQuantity <= StockPolicy.LowQuantity, cancellationToken: ct);
+                foreach (var product in left.Where(x =>
+                    x.StockQuantity + orderItems.Where(i => i.ProductId == x.Id).Sum(i => i.Quantity) > StockPolicy.LowQuantity))
+                    await OrderNotificationWriter.QueueAsync(unitOfWork, OutboxMessageKind.ShopLowStock, product.Id, order.CreatedAt, ct);
+
                 // 10. Clear checked-out CartItems.
                 foreach (var cartItem in cartItems)
                     itemRepository.Delete(cartItem);

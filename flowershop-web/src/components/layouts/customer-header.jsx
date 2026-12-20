@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CartCount from "@/features/cart/cart-count";
+import UnreadCount from "@/features/notifications/unread-count";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -31,6 +32,12 @@ function HeaderIcon({ name }) {
         <path d="M3 4h2l2.5 12h11l3-9H6" />
         <circle cx="9" cy="20" r="1" />
         <circle cx="18" cy="20" r="1" />
+      </>
+    ),
+    bell: (
+      <>
+        <path d="M6 17V10a6 6 0 0 1 12 0v7l1.5 1.5h-15L6 17Z" />
+        <path d="M10 21h4" />
       </>
     ),
     search: (
@@ -143,6 +150,17 @@ export default function CustomerHeader() {
           </Link>
           <div className="flex items-center gap-1 lg:col-start-3 lg:row-start-1">
             <AccountMenu />
+            {session?.role === "Customer" && (
+              <Link
+                href="/notifications"
+                prefetch={false}
+                className={cn(actionClasses, "max-sm:hidden")}
+              >
+                <HeaderIcon name="bell" />
+                <span className="max-lg:sr-only">Thông báo</span>
+                <UnreadCount accountId={session.accountId} />
+              </Link>
+            )}
             <Link href="/cart" prefetch={false} className={actionClasses}>
               <HeaderIcon name="cart" />
               <span className="max-sm:sr-only">Giỏ hàng</span>

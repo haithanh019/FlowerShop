@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePrivateMutation } from "@/features/auth/use-private-mutation";
 import { useSessionRecovery } from "@/features/auth/use-session-recovery";
+import { notificationsKey } from "@/features/notifications/notification-service";
 import {
   cancelOrder,
   getOrderQueryOptions,
@@ -25,6 +26,6 @@ export function useOrder(accountId, orderId) {
 export function useCancelOrder(accountId) {
   return usePrivateMutation(accountId, "orders.cancel", {
     mutationFn: cancelOrder,
-    refreshKeys: [ordersKey(accountId)],
+    refreshKeys: [ordersKey(accountId), notificationsKey(accountId)],
   });
 }

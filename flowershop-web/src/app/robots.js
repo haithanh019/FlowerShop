@@ -8,7 +8,16 @@ export default async function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/", "/account", "/cart", "/checkout", "/orders", "/reviews"],
+      disallow: [
+        "/admin",
+        "/api/",
+        "/account",
+        "/cart",
+        "/checkout",
+        "/orders",
+        "/reviews",
+        "/notifications",
+      ],
     },
     ...(origin && { sitemap: `${origin}/sitemap.xml` }),
   };

@@ -1,5 +1,6 @@
 import OrderList from "@/features/orders/order-list";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
+import { parsePage } from "@/utils/pagination";
 
 export const metadata = { title: "Đơn hàng của tôi", robots: { index: false, follow: false } };
 
@@ -15,7 +16,7 @@ export default async function OrdersPage({ searchParams }) {
       <h1 className="mb-8 font-display text-3xl font-semibold text-primary sm:text-4xl">
         Đơn hàng của tôi
       </h1>
-      <OrderList accountId={accountId} page={/^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1} />
+      <OrderList accountId={accountId} page={parsePage(page)} />
     </main>
   );
 }

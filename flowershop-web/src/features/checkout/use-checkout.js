@@ -9,6 +9,7 @@ import {
   placeOrder,
   previewVoucher,
 } from "@/features/checkout/checkout-service";
+import { notificationsKey } from "@/features/notifications/notification-service";
 import { ordersKey } from "@/features/orders/order-service";
 
 export function useVouchers(accountId) {
@@ -32,6 +33,7 @@ export function usePlaceOrder(accountId) {
       getCartQueryOptions(accountId).queryKey,
       getVouchersQueryOptions(accountId).queryKey,
       ordersKey(accountId),
+      notificationsKey(accountId),
     ],
   });
 }

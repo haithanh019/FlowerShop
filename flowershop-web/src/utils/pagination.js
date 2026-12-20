@@ -1,3 +1,8 @@
+// Page number from the URL. Anything unusable means the first page.
+export function parsePage(value) {
+  return typeof value === "string" && /^[1-9]\d{0,5}$/.test(value) ? Number(value) : 1;
+}
+
 // Display metadata only. Endpoint-specific limits remain in the API/query layer.
 export function getPagination({ page = 1, pageSize = 20, totalCount = null } = {}) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1) {

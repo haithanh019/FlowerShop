@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import FormError from "@/components/forms/form-error";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
 import Textarea from "@/components/ui/textarea";
@@ -76,11 +77,7 @@ export default function ReviewForm({ accountId, item, review, onSaved, onCancel 
         <FormField label="Nhận xét" description="Không bắt buộc." error={errors.comment?.message}>
           {(field) => <Textarea {...register("comment")} {...field} />}
         </FormField>
-        {errors.root?.server && (
-          <p role="alert" className="rounded-control bg-danger-soft p-3 text-sm text-danger">
-            {errors.root.server.message}
-          </p>
-        )}
+        <FormError error={errors.root?.server} />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" loading={isSubmitting}>
             {review ? "Lưu đánh giá" : "Gửi đánh giá"}

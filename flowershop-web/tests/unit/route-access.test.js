@@ -19,7 +19,7 @@ describe("protected route decisions", () => {
     const path = "/admin/orders/60000001-0000-4000-8000-000000000001";
     expect(routeRedirect(path, { role: "Admin" })).toBeNull();
     expect(routeRedirect(path, { role: "Customer" })).toBe("/forbidden");
-    expect(safeReturnTo(path.replace("orders", "reviews"))).toBeNull();
+    expect(safeReturnTo(path.replace("orders", "categories"))).toBeNull();
   });
   it("rejects external, encoded, malformed and unknown destinations", () => {
     for (const value of [

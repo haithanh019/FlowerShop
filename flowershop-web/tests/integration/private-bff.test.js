@@ -94,6 +94,13 @@ it("exposes only the enabled private endpoints", async () => {
     "adminOrders.updateStatus",
     "adminOrders.confirmCod",
     "adminOrders.cancel",
+    "adminVouchers.list",
+    "adminVouchers.detail",
+    "adminVouchers.create",
+    "adminVouchers.update",
+    "adminVouchers.updateStatus",
+    "adminReviews.list",
+    "adminReviews.updateStatus",
   ];
   for (const key of Object.keys(API_ENDPOINTS).filter((name) => !enabled.includes(name))) {
     await expectRejected(await send(key), 404, "ENDPOINT_NOT_AVAILABLE");

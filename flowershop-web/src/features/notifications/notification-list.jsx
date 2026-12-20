@@ -3,9 +3,8 @@
 import { useRef } from "react";
 import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
-import ErrorState from "@/components/common/error-state";
-import LoadingState from "@/components/common/loading-state";
 import Pager from "@/components/common/pager";
+import QueryState from "@/components/common/query-state";
 import Button from "@/components/ui/button";
 import { useMarkRead, useNotifications } from "@/features/notifications/use-notifications";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
@@ -32,18 +31,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
     titleRef.current?.focus();
   }
 
-  function renderList() {
-    if (query.isPending) return <LoadingState label="Đang tải thông báo..." />;
-    if (!query.data) {
-      return (
-        <ErrorState
-          error={query.error}
-          onRetry={() => void query.refetch()}
-          retrying={query.isFetching}
-        />
-      );
-    }
-    const { items, totalPages } = query.data;
+  function renderList({ items, totalPages }) {
     if (!items.length) {
       return (
         <EmptyState
@@ -159,7 +147,9 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
           Đánh dấu tất cả đã đọc
         </Button>
       </div>
-      {renderList()}
+      <QueryState query={query} label="Đang tải thông báo...">
+        {renderList}
+      </QueryState>
     </>
   );
 }

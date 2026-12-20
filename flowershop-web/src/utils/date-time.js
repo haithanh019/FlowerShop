@@ -41,6 +41,18 @@ export function parseApiDateTime(value) {
   return date;
 }
 
+// For <input type="datetime-local">, always in Vietnam time (UTC+7, no daylight saving).
+const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+export function toLocalInput(value) {
+  const local = new Date(parseApiDateTime(value).getTime() + VIETNAM_OFFSET_MS);
+  return local.toISOString().slice(0, 16);
+}
+
+export function fromLocalInput(text) {
+  return parseApiDateTime(`${text.slice(0, 16)}:00+07:00`).toISOString();
+}
+
 export function formatDateTime(value) {
   if (value === null || value === undefined) return DISPLAY.missingValue;
   return formatter.format(parseApiDateTime(value));

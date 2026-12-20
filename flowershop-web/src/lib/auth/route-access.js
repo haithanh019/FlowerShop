@@ -11,12 +11,13 @@ export const ROUTE_ROLES = Object.freeze({
   "/admin/products": "Admin",
   "/admin/orders": "Admin",
   "/admin/vouchers": "Admin",
+  "/admin/vouchers/new": "Admin",
   "/admin/reviews": "Admin",
 });
 
 // Protected pages with one record id. The exact form keeps the return path local.
 const DETAIL_PATH =
-  /^(\/orders|\/admin\/orders)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  /^(\/orders|\/admin\/orders|\/admin\/vouchers)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function detailPath(base, id) {
   const path = `${base}/${id}`;

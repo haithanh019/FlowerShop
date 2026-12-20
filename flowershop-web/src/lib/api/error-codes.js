@@ -26,6 +26,15 @@ export const ERROR_CODES = Object.freeze({
   COD_PAYMENT_NOT_SETTLED: "Cần ghi nhận đã thu tiền trước khi xác nhận đã giao.",
   COD_PAYMENT_NOT_SETTLEABLE: "Đơn hàng này không thể ghi nhận thu tiền.",
   ORDER_PAYMENT_STATE_INVALID: "Trạng thái thanh toán của đơn hàng không phù hợp.",
+  VOUCHER_CODE_EXISTS: "Mã giảm giá này đã tồn tại.",
+  VOUCHER_TERMS_LOCKED:
+    "Mã đã được dùng nên không thể đổi mức giảm, điều kiện hoặc thời gian bắt đầu.",
+  VOUCHER_USAGE_INCONSISTENT:
+    "Số lượt đã dùng của mã không khớp với đơn hàng. Vui lòng kiểm tra dữ liệu.",
+  VOUCHER_USAGE_LIMIT_BELOW_USED_COUNT: "Tổng số lượt không được thấp hơn số lượt đã dùng.",
+  VOUCHER_PER_USER_LIMIT_BELOW_USAGE: "Có khách hàng đã dùng nhiều hơn số lượt này.",
+  INVALID_REVIEW_STATUS_TRANSITION:
+    "Đánh giá đã thay đổi trạng thái nên không thể thực hiện thao tác này.",
   ORDER_NOT_FOUND: "Không tìm thấy đơn hàng này.",
   INVALID_ORDER_STATUS_TRANSITION: "Đơn hàng đã được xử lý nên không thể thực hiện thao tác này.",
   PAYMENT_NOT_CANCELLABLE: "Đơn hàng đã được thanh toán nên không thể hủy.",
@@ -95,6 +104,12 @@ const BACKEND_CODE_STATUS = Object.freeze({
   COD_PAYMENT_NOT_SETTLED: 409,
   COD_PAYMENT_NOT_SETTLEABLE: 409,
   ORDER_PAYMENT_STATE_INVALID: 409,
+  VOUCHER_CODE_EXISTS: 409,
+  VOUCHER_TERMS_LOCKED: 409,
+  VOUCHER_USAGE_INCONSISTENT: 409,
+  VOUCHER_USAGE_LIMIT_BELOW_USED_COUNT: 409,
+  VOUCHER_PER_USER_LIMIT_BELOW_USAGE: 409,
+  INVALID_REVIEW_STATUS_TRANSITION: 409,
   ORDER_NOT_FOUND: 404,
   INVALID_ORDER_STATUS_TRANSITION: 409,
   PAYMENT_NOT_CANCELLABLE: 409,

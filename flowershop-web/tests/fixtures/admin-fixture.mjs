@@ -57,7 +57,56 @@ function handleOrders({ method, action, body, query }) {
   return [200, { items, totalPages: items.length }];
 }
 
-const handlers = { orders: handleOrders };
+const vouchers = [];
+
+function handleVouchers({ method, id, action, body }) {
+  const view = (voucher) => ({ voucher, status: voucher.isActive ? 2 : 0 });
+  const voucher = vouchers.find(({ voucherId }) => voucherId === id);
+  if (method === "POST") {
+    if (vouchers.some(({ code }) => code === body.code)) {
+      return [409, { detail: "VOUCHER_CODE_EXISTS" }];
+    }
+    const { startAt, endAt, ...terms } = body;
+    const created = {
+      voucherId: "62000000-0000-4000-8000-000000000001",
+      ...terms,
+      usedCount: 0,
+      startAtUtc: startAt,
+      endAtUtc: endAt,
+    };
+    vouchers.unshift(created);
+    return [201, created];
+  }
+  if (!id) return [200, { items: vouchers.map(view), totalPages: vouchers.length }];
+  if (!voucher) return [404, { detail: "VOUCHER_NOT_FOUND" }];
+  if (method === "GET") return [200, view(voucher)];
+  if (action === "status") voucher.isActive = body.isActive;
+  else Object.assign(voucher, body);
+  return [200, voucher];
+}
+
+const review = {
+  reviewId: "63000000-0000-4000-8000-000000000001",
+  orderItemId: "70000000-0000-4000-8000-000000000009",
+  orderId: order.orderId,
+  orderCode: order.orderCode,
+  productName: "Hoa quản trị",
+  rating: 2,
+  comment: "Gọi số 0900000000 để mua rẻ hơn.",
+  status: 0,
+  moderationReason: null,
+  createdAtUtc: "2026-12-20T10:08:39Z",
+};
+
+function handleReviews({ method, body }) {
+  if (method === "PATCH") {
+    Object.assign(review, body);
+    return [200, review];
+  }
+  return [200, { items: [review], totalPages: 1 }];
+}
+
+const handlers = { orders: handleOrders, vouchers: handleVouchers, reviews: handleReviews };
 
 export async function handleAdminFixture(request, response, url) {
   const token = request.headers.authorization?.replace(/^Bearer /, "") ?? "";

@@ -2,18 +2,16 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import ConfirmAction from "@/components/common/confirm-action";
 import EmptyState from "@/components/common/empty-state";
-import ErrorState from "@/components/common/error-state";
-import LoadingState from "@/components/common/loading-state";
 import Pager from "@/components/common/pager";
+import QueryState from "@/components/common/query-state";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
-import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { REVIEW_STATUS } from "@/constants/enums";
 import ReviewForm from "@/features/reviews/review-form";
 import StarRating from "@/features/reviews/star-rating";
 import { useEligibleItems, useMyReviews, useRemoveReview } from "@/features/reviews/use-my-reviews";
-import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
 import { formatDateTime } from "@/utils/date-time";
 
@@ -24,18 +22,7 @@ const STATUS = {
 };
 
 function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, renderItem }) {
-  function renderList() {
-    if (query.isPending) return <LoadingState label="Đang tải..." />;
-    if (!query.data) {
-      return (
-        <ErrorState
-          error={query.error}
-          onRetry={() => void query.refetch()}
-          retrying={query.isFetching}
-        />
-      );
-    }
-    const { items, totalPages } = query.data;
+  function renderList({ items, totalPages }) {
     if (!items.length) {
       return page > 1 ? (
         <EmptyState
@@ -86,7 +73,9 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
       >
         {title}
       </h2>
-      {renderList()}
+      <QueryState query={query} label="Đang tải...">
+        {renderList}
+      </QueryState>
     </section>
   );
 }
@@ -115,10 +104,7 @@ export default function MyReviews({ accountId }) {
   const reviewsTitle = useRef(null);
   // The order item whose form is open. It identifies both a new and an existing review.
   const [editing, setEditing] = useState(null);
-  const [removing, setRemoving] = useState(null);
-  // Set in the click itself: the mutation state arrives a moment later, after a fast second click.
-  const [busy, setBusy] = useState(false);
-  const locked = busy || editing !== null;
+  const locked = editing !== null;
 
   function closeForm(titleRef) {
     setEditing(null);
@@ -128,19 +114,6 @@ export default function MyReviews({ accountId }) {
   function handleSaved() {
     closeForm(reviewsTitle);
     notify("success", "Đã lưu đánh giá.");
-  }
-
-  async function handleRemove() {
-    setBusy(true);
-    try {
-      await remove.mutateAsync(removing.id);
-      notify("success", "Đã xóa đánh giá.");
-    } catch (error) {
-      notify("error", getSafeErrorMessage(error));
-    }
-    setBusy(false);
-    setRemoving(null);
-    reviewsTitle.current?.focus();
   }
 
   function renderEligible(item) {
@@ -216,9 +189,18 @@ export default function MyReviews({ accountId }) {
             >
               Sửa
             </Button>
-            <Button size="sm" variant="ghost" disabled={locked} onClick={() => setRemoving(review)}>
-              Xóa
-            </Button>
+            <ConfirmAction
+              label="Xóa"
+              variant="danger"
+              size="sm"
+              disabled={locked}
+              title="Xóa đánh giá?"
+              description={`Đánh giá ${review.productName} sẽ bị xóa. Bạn không thể viết lại đánh giá cho lần mua này.`}
+              confirmLabel="Xóa đánh giá"
+              successMessage="Đã xóa đánh giá."
+              onConfirm={() => remove.mutateAsync(review.id)}
+              onDone={() => reviewsTitle.current?.focus()}
+            />
           </div>
         )}
       </div>
@@ -249,21 +231,6 @@ export default function MyReviews({ accountId }) {
         onPageChange={setReviewPage}
         empty={{ title: "Bạn chưa viết đánh giá nào", description: null }}
         renderItem={renderReview}
-      />
-      <ConfirmDialog
-        open={removing !== null}
-        onOpenChange={(open) => {
-          if (!open) setRemoving(null);
-        }}
-        onConfirm={() => void handleRemove()}
-        title="Xóa đánh giá?"
-        description={
-          removing &&
-          `Đánh giá ${removing.productName} sẽ bị xóa. Bạn không thể viết lại đánh giá cho lần mua này.`
-        }
-        confirmLabel="Xóa đánh giá"
-        destructive
-        busy={busy}
       />
     </>
   );

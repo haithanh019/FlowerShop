@@ -1,22 +1,9 @@
 "use client";
 
 import Button from "@/components/ui/button";
-import { DISCOUNT_TYPE } from "@/constants/enums";
 import { useVouchers } from "@/features/checkout/use-checkout";
-import { formatCurrency } from "@/utils/currency";
+import { describeVoucher } from "@/features/checkout/voucher-text";
 import { formatDateTime } from "@/utils/date-time";
-
-function describe({ discountType, discountValue, maxDiscountAmount, minOrderAmount }) {
-  return [
-    discountType === DISCOUNT_TYPE.Percentage
-      ? `Giảm ${discountValue}%`
-      : `Giảm ${formatCurrency(discountValue)}`,
-    maxDiscountAmount !== null && `tối đa ${formatCurrency(maxDiscountAmount)}`,
-    minOrderAmount > 0 && `cho đơn từ ${formatCurrency(minOrderAmount)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
 
 // Optional help: a failure hides the list, and a code can still be typed.
 export default function VoucherList({ accountId, disabled, onUse }) {
@@ -32,7 +19,7 @@ export default function VoucherList({ accountId, disabled, onUse }) {
           <li key={voucher.code} className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1 wrap-break-word text-muted">
               <p className="font-semibold text-foreground">{voucher.code}</p>
-              <p>{describe(voucher)}</p>
+              <p>{describeVoucher(voucher)}</p>
               {voucher.description && <p>{voucher.description}</p>}
               <p>Hết hạn: {formatDateTime(voucher.endAtUtc)}</p>
             </div>

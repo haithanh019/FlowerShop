@@ -12,6 +12,14 @@ import {
 } from "@/features/reviews/my-review-service";
 import { publicEndpointKey } from "@/lib/query/public-query";
 
+// Product pages show the same reviews and averages.
+export const PUBLIC_REVIEW_KEYS = [
+  "products.reviews",
+  "products.reviewSummary",
+  "products.list",
+  "products.detail",
+].map(publicEndpointKey);
+
 export function useEligibleItems(accountId, page) {
   const query = useQuery(getEligibleItemsQueryOptions(accountId, page));
   useSessionRecovery(query.error);
@@ -27,13 +35,7 @@ export function useMyReviews(accountId, page) {
 function useReviewMutation(accountId, name, mutationFn) {
   return usePrivateMutation(accountId, name, {
     mutationFn,
-    // Product pages show the same reviews and averages.
-    refreshKeys: [
-      myReviewsKey(accountId),
-      ...["products.reviews", "products.reviewSummary", "products.list", "products.detail"].map(
-        publicEndpointKey,
-      ),
-    ],
+    refreshKeys: [myReviewsKey(accountId), ...PUBLIC_REVIEW_KEYS],
   });
 }
 

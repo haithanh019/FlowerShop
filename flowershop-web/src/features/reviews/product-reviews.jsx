@@ -4,8 +4,10 @@ import { useRef, useState } from "react";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import Pager from "@/components/common/pager";
 import Button from "@/components/ui/button";
 import { DISPLAY } from "@/constants/display";
+import StarRating from "@/features/reviews/star-rating";
 import { useProductReviews, useReviewSummary } from "@/features/reviews/use-reviews";
 import { cn } from "@/utils/cn";
 import { formatDateTime } from "@/utils/date-time";
@@ -86,10 +88,9 @@ function ReviewItem({ review }) {
           {review.updatedAt && " · Đã chỉnh sửa"}
         </p>
       </div>
-      <p className="mt-1 text-sm text-primary">
-        <span aria-hidden="true">{"★".repeat(review.rating) + "☆".repeat(5 - review.rating)}</span>
-        <span className="sr-only">{review.rating}/5 sao</span>
-      </p>
+      <div className="mt-1">
+        <StarRating rating={review.rating} />
+      </div>
       {review.comment?.trim() && (
         <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-foreground wrap-break-word">
           {review.comment}
@@ -142,26 +143,12 @@ function ReviewList({ productId, rating, page, onPageChange }) {
           <ReviewItem key={review.id} review={review} />
         ))}
       </ul>
-      {totalPages > 1 && (
-        <nav
-          aria-label="Phân trang đánh giá"
-          className="mt-6 flex flex-wrap items-center justify-center gap-3"
-        >
-          {page > 1 && (
-            <Button variant="secondary" onClick={() => onPageChange(page - 1)}>
-              Trang trước
-            </Button>
-          )}
-          <span className="text-sm text-muted">
-            Trang {page} / {totalPages}
-          </span>
-          {page < totalPages && (
-            <Button variant="secondary" onClick={() => onPageChange(page + 1)}>
-              Trang tiếp theo
-            </Button>
-          )}
-        </nav>
-      )}
+      <Pager
+        label="Phân trang đánh giá"
+        page={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
     </>
   );
 }

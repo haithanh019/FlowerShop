@@ -4,6 +4,7 @@ export const ROUTE_ROLES = Object.freeze({
   "/cart": "Customer",
   "/checkout": "Customer",
   "/orders": "Customer",
+  "/reviews": "Customer",
   "/admin": "Admin",
   "/admin/categories": "Admin",
   "/admin/products": "Admin",

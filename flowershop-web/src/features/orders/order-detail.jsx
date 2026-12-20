@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import { ORDER_STATUS } from "@/constants/enums";
 import AddressDetails from "@/features/addresses/address-details";
 import PriceSummary from "@/features/checkout/price-summary";
 import OrderItems from "@/features/orders/order-items";
@@ -101,6 +103,15 @@ export default function OrderDetail({ accountId, orderId }) {
             </p>
           </div>
         </Section>
+        {order.status === ORDER_STATUS.Delivered && (
+          <Link
+            href="/reviews"
+            prefetch={false}
+            className="inline-flex min-h-11 items-center justify-self-start rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+          >
+            Đánh giá sản phẩm
+          </Link>
+        )}
         {canCancelOrder(order) && (
           <div className="grid justify-items-start gap-2">
             <Button variant="danger" disabled={busy} onClick={() => setConfirming(true)}>

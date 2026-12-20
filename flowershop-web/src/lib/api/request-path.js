@@ -29,6 +29,11 @@ const PRIVATE_KEYS = new Set([
   "orders.list",
   "orders.detail",
   "orders.cancel",
+  "reviews.mine",
+  "reviews.eligibleItems",
+  "reviews.create",
+  "reviews.update",
+  "reviews.remove",
 ]);
 
 export const ACCOUNT_HEADER = "X-FlowerShop-Account";

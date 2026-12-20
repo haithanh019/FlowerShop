@@ -4,6 +4,7 @@ import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import Pager from "@/components/common/pager";
 import OrderStatusBadge from "@/features/orders/order-status-badge";
 import { useOrders } from "@/features/orders/use-orders";
 import { formatCurrency } from "@/utils/currency";
@@ -70,26 +71,7 @@ export default function OrderList({ accountId, page }) {
           </li>
         ))}
       </ul>
-      {totalPages > 1 && (
-        <nav
-          aria-label="Phân trang đơn hàng"
-          className="mt-6 flex flex-wrap items-center justify-center gap-3"
-        >
-          {page > 1 && (
-            <Link href={pageHref(page - 1)} prefetch={false} className={LINK_CLASSES}>
-              Trang trước
-            </Link>
-          )}
-          <span className="text-sm text-muted">
-            Trang {page} / {totalPages}
-          </span>
-          {page < totalPages && (
-            <Link href={pageHref(page + 1)} prefetch={false} className={LINK_CLASSES}>
-              Trang tiếp theo
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pager label="Phân trang đơn hàng" page={page} totalPages={totalPages} hrefFor={pageHref} />
     </>
   );
 }

@@ -35,7 +35,8 @@ const SECTIONS = [
   },
   {
     title: "Đặt hàng",
-    content: "Giỏ hàng và đặt hàng trực tuyến đang được hoàn thiện, hiện chưa thể sử dụng.",
+    content:
+      "Đăng nhập, thêm hoa vào giỏ hàng, sau đó chọn địa chỉ nhận hoa và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Cửa hàng nhận thanh toán bằng tiền mặt khi nhận hoa.",
   },
   {
     title: "Liên hệ",

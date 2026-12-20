@@ -54,13 +54,14 @@ export default function AddressForm({ accountId, address, onSaved, onCancel }) {
 
   async function submit(values) {
     if (isSubmitting) return;
+    let saved;
     try {
-      await mutateAsync({ id: address?.id, values });
+      saved = await mutateAsync({ id: address?.id, values });
     } catch (error) {
       setFormErrors(setError, error, ADDRESS_FIELDS);
       return;
     }
-    onSaved();
+    onSaved(saved);
   }
 
   return (

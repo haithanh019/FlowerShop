@@ -12,4 +12,4 @@ The cart lives in the Backend and belongs to a signed-in Customer. There is no g
 
 - Product page: quantity and "Thêm vào giỏ hàng" for customers, a login link for guests, nothing for administrators or products out of stock.
 - Header: total quantity for customers. If it cannot be read, the cart link stays without a number.
-- `/cart`: items, quantities, removal and the subtotal. The order button is added with checkout in 6.8.
+- `/cart`: items, quantities, removal and the subtotal. The order button leads to [checkout](checkout.md).

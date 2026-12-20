@@ -174,6 +174,13 @@ export default function CartView({ accountId }) {
               Tạm tính không gồm các sản phẩm chưa thể đặt mua.
             </p>
           )}
+          <Link
+            href="/checkout"
+            prefetch={false}
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
+          >
+            Tiến hành đặt hàng
+          </Link>
         </section>
       </div>
     );

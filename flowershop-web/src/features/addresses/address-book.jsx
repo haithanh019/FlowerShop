@@ -6,6 +6,7 @@ import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import AddressDetails from "@/features/addresses/address-details";
 import AddressForm from "@/features/addresses/address-form";
 import {
   useAddresses,
@@ -14,28 +15,6 @@ import {
 } from "@/features/addresses/use-addresses";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
-
-function AddressDetails({ address }) {
-  const { addressLine, ward, district, province, postalCode, countryCode } = address;
-  return (
-    <div className="min-w-0 text-sm wrap-break-word text-muted">
-      <p className="font-semibold text-foreground">
-        {address.recipientName}
-        {address.isDefault && (
-          <span className="ml-2 inline-block rounded-control bg-success-soft px-2 py-0.5 text-xs text-success">
-            Mặc định
-          </span>
-        )}
-      </p>
-      <p className="mt-1">{address.recipientPhone}</p>
-      <p>
-        {[addressLine, ward, district, province, postalCode, countryCode]
-          .filter(Boolean)
-          .join(", ")}
-      </p>
-    </div>
-  );
-}
 
 export default function AddressBook({ accountId }) {
   const query = useAddresses(accountId);

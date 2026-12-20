@@ -30,7 +30,7 @@ The sitemap lists the static pages and every category and product. It reads the 
 
 ## Static pages
 
-`/support` and `/policies` describe only what the website does today. Contact details and the delivery and return policies are not published until the shop owner supplies them. Update the "Đặt hàng" section of `/support` when checkout ships (6.8).
+`/support` and `/policies` describe only what the website does today. Contact details and the delivery and return policies are not published until the shop owner supplies them.
 
 ## Storefront audit
 

@@ -1,0 +1,337 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useForm, useWatch } from "react-hook-form";
+import EmptyState from "@/components/common/empty-state";
+import ErrorState from "@/components/common/error-state";
+import LoadingState from "@/components/common/loading-state";
+import FormField from "@/components/forms/form-field";
+import Button from "@/components/ui/button";
+import Input from "@/components/ui/input";
+import Textarea from "@/components/ui/textarea";
+import { PAYMENT_METHOD } from "@/constants/enums";
+import { useAddresses } from "@/features/addresses/use-addresses";
+import { useCart } from "@/features/cart/use-cart";
+import { isOrderRefused, isOrderUncertain } from "@/features/checkout/checkout-service";
+import { checkoutSchema } from "@/features/checkout/checkout.schema";
+import OrderSuccess from "@/features/checkout/order-success";
+import PriceSummary from "@/features/checkout/price-summary";
+import ShippingAddress from "@/features/checkout/shipping-address";
+import { usePlaceOrder, usePreviewVoucher } from "@/features/checkout/use-checkout";
+import VoucherList from "@/features/checkout/voucher-list";
+import { getSafeErrorMessage } from "@/lib/ui/form-errors";
+import { formatCurrency } from "@/utils/currency";
+
+const FORM_ID = "checkout-form";
+const LINK_CLASSES =
+  "inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover";
+const PANEL_CLASSES = "rounded-panel border border-border bg-surface p-5";
+
+function Panel({ id, title, children }) {
+  return (
+    <section aria-labelledby={id} className={PANEL_CLASSES}>
+      <h2 id={id} className="mb-4 text-lg font-semibold text-foreground">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
+  const addresses = useAddresses(accountId);
+  const preview = usePreviewVoucher(accountId);
+  const [chosenId, setChosenId] = useState(null);
+  const [quote, setQuote] = useState(null);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    setError,
+    clearErrors,
+    trigger,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: { note: "", voucherCode: "" },
+  });
+  const typedCode = useWatch({ control, name: "voucherCode" }).trim().toUpperCase();
+  // A quote is only valid for the typed code and for the cart it was calculated from.
+  const applied =
+    quote?.voucherCode === typedCode && quote.subtotal === cart.subtotal ? quote : null;
+  const locked = busy || preview.isPending;
+  const unavailable = cart.items.some(({ isAvailable }) => !isAvailable);
+  const address =
+    addresses.data?.find(({ id }) => id === chosenId) ??
+    addresses.data?.find(({ isDefault }) => isDefault) ??
+    addresses.data?.[0];
+
+  async function applyVoucher(code) {
+    if (locked) return;
+    if (!code) {
+      setError("voucherCode", { message: "Vui lòng nhập mã giảm giá." });
+      return;
+    }
+    if (!(await trigger("voucherCode"))) return;
+    try {
+      setQuote(await preview.mutateAsync(code));
+    } catch (failure) {
+      setError("voucherCode", { message: getSafeErrorMessage(failure) });
+    }
+  }
+
+  function changeVoucher(code) {
+    setValue("voucherCode", code);
+    clearErrors("voucherCode");
+  }
+
+  function submit({ note, voucherCode }) {
+    if (locked || unavailable || !address) return;
+    // Otherwise the order would silently be placed without the discount.
+    if (voucherCode && !applied) {
+      setError(
+        "voucherCode",
+        { message: "Hãy bấm “Áp dụng” để kiểm tra mã, hoặc xóa mã này." },
+        { shouldFocus: true },
+      );
+      return;
+    }
+    onOrder({
+      shippingAddressId: address.id,
+      paymentMethod: PAYMENT_METHOD.CashOnDelivery,
+      note: note || null,
+      voucherCode: voucherCode || null,
+    });
+  }
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid min-w-0 gap-6">
+        <Panel id="checkout-address" title="Địa chỉ nhận hoa">
+          <ShippingAddress
+            accountId={accountId}
+            query={addresses}
+            selectedId={address?.id}
+            onSelect={setChosenId}
+            disabled={busy}
+          />
+        </Panel>
+        <form
+          id={FORM_ID}
+          noValidate
+          onSubmit={(event) => handleSubmit(submit)(event)}
+          className="grid min-w-0 gap-6"
+        >
+          <Panel id="checkout-voucher" title="Mã giảm giá">
+            <div className="grid gap-4">
+              <FormField
+                label="Nhập mã"
+                description="Không bắt buộc."
+                error={errors.voucherCode?.message}
+              >
+                {(field) => (
+                  <div className="flex flex-wrap gap-2">
+                    <Input
+                      {...register("voucherCode", { onChange: () => clearErrors("voucherCode") })}
+                      {...field}
+                      autoComplete="off"
+                      disabled={locked}
+                      className="min-w-0 flex-1 basis-40 uppercase"
+                      onKeyDown={(event) => {
+                        // Enter checks the code here; it must not place the order.
+                        if (event.key !== "Enter") return;
+                        event.preventDefault();
+                        void applyVoucher(typedCode);
+                      }}
+                    />
+                    {applied ? (
+                      <Button
+                        variant="secondary"
+                        disabled={locked}
+                        onClick={() => changeVoucher("")}
+                      >
+                        Bỏ mã
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        loading={preview.isPending}
+                        disabled={locked}
+                        onClick={() => void applyVoucher(typedCode)}
+                      >
+                        Áp dụng
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </FormField>
+              {applied && (
+                <p role="status" className="text-sm font-medium text-success">
+                  Đã áp dụng mã {applied.voucherCode}, giảm {formatCurrency(applied.discountAmount)}
+                  .
+                </p>
+              )}
+              <VoucherList
+                accountId={accountId}
+                disabled={locked}
+                onUse={(code) => {
+                  changeVoucher(code);
+                  void applyVoucher(code);
+                }}
+              />
+            </div>
+          </Panel>
+          <Panel id="checkout-payment" title="Thanh toán và ghi chú">
+            <p className="mb-4 text-sm text-foreground">
+              Thanh toán bằng tiền mặt khi nhận hoa (COD).
+            </p>
+            <FormField
+              label="Ghi chú cho cửa hàng"
+              description="Không bắt buộc."
+              error={errors.note?.message}
+            >
+              {(field) => <Textarea {...register("note")} {...field} disabled={busy} />}
+            </FormField>
+          </Panel>
+        </form>
+      </div>
+      <Panel id="checkout-summary" title="Đơn hàng của bạn">
+        <ul className="mb-4 grid gap-2 border-b border-border pb-4 text-sm">
+          {cart.items.map((item) => (
+            <li key={item.id} className="flex justify-between gap-4">
+              <span className="min-w-0 wrap-break-word">
+                {item.productName} × {item.quantity}
+              </span>
+              <span className="shrink-0">{formatCurrency(item.lineTotal)}</span>
+            </li>
+          ))}
+        </ul>
+        <PriceSummary price={applied ?? { subtotal: cart.subtotal }} />
+        {!applied && (
+          <p className="mt-3 text-sm text-muted">
+            Phí giao hàng (nếu có) và tổng thanh toán được xác nhận khi đặt hàng.
+          </p>
+        )}
+        {unavailable && (
+          <p className="mt-4 rounded-control bg-warning-soft p-3 text-sm text-warning">
+            Giỏ hàng có sản phẩm đã ngừng bán hoặc không đủ số lượng. Hãy{" "}
+            <Link href="/cart" prefetch={false} className="font-semibold underline">
+              sửa giỏ hàng
+            </Link>{" "}
+            trước khi đặt.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-4 rounded-control bg-danger-soft p-3 text-sm text-danger">
+            {getSafeErrorMessage(error)}
+          </p>
+        )}
+        <Button
+          type="submit"
+          form={FORM_ID}
+          size="lg"
+          loading={busy}
+          disabled={locked || unavailable || !address}
+          className="mt-5 w-full"
+        >
+          Đặt hàng
+        </Button>
+        {addresses.data && !address && (
+          <p className="mt-2 text-sm text-muted">Hãy thêm địa chỉ nhận hoa để đặt hàng.</p>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+export default function CheckoutView({ accountId }) {
+  const query = useCart(accountId);
+  const placeOrder = usePlaceOrder(accountId);
+  const [busy, setBusy] = useState(false);
+  // The form validates asynchronously, so a fast second click gets past the disabled button.
+  const sending = useRef(false);
+  const [order, setOrder] = useState(null);
+  // A request whose result never arrived. Sending exactly the same request again is safe: the
+  // Backend returns the existing order for its checkoutRequestId instead of creating another one.
+  const [unresolved, setUnresolved] = useState(null);
+
+  async function send(request) {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    try {
+      setOrder(await placeOrder.mutateAsync(request));
+    } catch (error) {
+      if (isOrderUncertain(error)) setUnresolved(request);
+      else if (isOrderRefused(error)) setUnresolved(null);
+    }
+    sending.current = false;
+    setBusy(false);
+  }
+
+  function renderContent() {
+    if (unresolved) {
+      return (
+        <section role="alert" className={`grid max-w-2xl gap-4 ${PANEL_CLASSES}`}>
+          <h2 className="text-lg font-semibold text-foreground">Chưa nhận được kết quả đặt hàng</h2>
+          <p className="text-sm text-muted">
+            Đơn hàng có thể đã được tạo. Vui lòng không đóng trang này. Khi bạn bấm “Kiểm tra lại”,
+            hệ thống hiển thị đơn đã tạo, hoặc đặt đơn nếu chưa có, và không tạo đơn thứ hai.
+          </p>
+          <Button
+            loading={busy}
+            onClick={() => void send(unresolved)}
+            className="justify-self-start"
+          >
+            Kiểm tra lại
+          </Button>
+        </section>
+      );
+    }
+    if (query.isPending) return <LoadingState label="Đang tải giỏ hàng..." />;
+    if (!query.data) {
+      return (
+        <ErrorState
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          retrying={query.isFetching}
+        />
+      );
+    }
+    if (!query.data.items.length && !busy) {
+      return (
+        <EmptyState
+          title="Giỏ hàng trống"
+          description="Hãy thêm hoa vào giỏ trước khi đặt hàng."
+          action={
+            <Link href="/products" className={LINK_CLASSES}>
+              Xem sản phẩm
+            </Link>
+          }
+        />
+      );
+    }
+    return (
+      <CheckoutFields
+        accountId={accountId}
+        cart={query.data}
+        busy={busy}
+        error={placeOrder.error}
+        onOrder={(values) => void send({ checkoutRequestId: crypto.randomUUID(), ...values })}
+      />
+    );
+  }
+
+  if (order) return <OrderSuccess order={order} />;
+  return (
+    <>
+      <h1 className="mb-8 font-display text-3xl font-semibold text-primary sm:text-4xl">
+        Thanh toán
+      </h1>
+      {renderContent()}
+    </>
+  );
+}

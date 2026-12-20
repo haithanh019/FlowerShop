@@ -1,5 +1,17 @@
 // Exact codes verified in the backend handoff, plus frontend-owned codes.
 export const ERROR_CODES = Object.freeze({
+  CART_EMPTY: "Giỏ hàng đang trống.",
+  CART_PRODUCT_UNAVAILABLE: "Giỏ hàng có sản phẩm không còn bán. Vui lòng kiểm tra lại giỏ hàng.",
+  SHIPPING_ADDRESS_NOT_FOUND: "Địa chỉ nhận hoa không còn tồn tại. Vui lòng chọn địa chỉ khác.",
+  CHECKOUT_VOUCHER_NOT_ENABLED: "Cửa hàng đang tạm ngừng nhận mã giảm giá.",
+  VOUCHER_NOT_FOUND: "Không tìm thấy mã giảm giá này.",
+  VOUCHER_INACTIVE: "Mã giảm giá đang tạm ngừng.",
+  VOUCHER_NOT_STARTED: "Mã giảm giá chưa đến thời gian sử dụng.",
+  VOUCHER_EXPIRED: "Mã giảm giá đã hết hạn.",
+  VOUCHER_USAGE_LIMIT_REACHED: "Mã giảm giá đã hết lượt sử dụng.",
+  VOUCHER_PER_USER_LIMIT_REACHED: "Bạn đã dùng hết số lượt của mã giảm giá này.",
+  VOUCHER_MIN_ORDER_NOT_MET: "Đơn hàng chưa đạt giá trị tối thiểu của mã giảm giá.",
+  VOUCHER_DISCOUNT_ZERO: "Mã giảm giá không làm giảm giá trị đơn hàng này.",
   CART_ITEM_NOT_FOUND: "Sản phẩm này không còn trong giỏ hàng.",
   PRODUCT_NOT_FOUND: "Sản phẩm này không còn tồn tại.",
   PRODUCT_INACTIVE: "Sản phẩm này đã ngừng bán.",
@@ -45,6 +57,18 @@ const STATUS_MESSAGES = Object.freeze({
 
 // A code is trusted only for its documented HTTP status.
 const BACKEND_CODE_STATUS = Object.freeze({
+  CART_EMPTY: 409,
+  CART_PRODUCT_UNAVAILABLE: 409,
+  SHIPPING_ADDRESS_NOT_FOUND: 404,
+  CHECKOUT_VOUCHER_NOT_ENABLED: 409,
+  VOUCHER_NOT_FOUND: 404,
+  VOUCHER_INACTIVE: 409,
+  VOUCHER_NOT_STARTED: 409,
+  VOUCHER_EXPIRED: 409,
+  VOUCHER_USAGE_LIMIT_REACHED: 409,
+  VOUCHER_PER_USER_LIMIT_REACHED: 409,
+  VOUCHER_MIN_ORDER_NOT_MET: 409,
+  VOUCHER_DISCOUNT_ZERO: 409,
   CART_ITEM_NOT_FOUND: 404,
   PRODUCT_NOT_FOUND: 404,
   PRODUCT_INACTIVE: 409,

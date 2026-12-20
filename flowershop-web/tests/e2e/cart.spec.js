@@ -54,3 +54,60 @@ test("guests are sent to login and administrators cannot buy", async ({ page, co
   await expect(page.getByRole("button", { name: "Thêm vào giỏ hàng" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveCount(0);
 });
+
+// Stays in this file: Playwright runs one file in order, and the cart fixture is shared.
+test("a customer orders with a voucher and recovers a lost answer without a second order", async ({
+  page,
+  context,
+}) => {
+  await setTestSession(context, "Customer");
+  // The address fixture belongs to addresses.spec.js.
+  await page.route("**/api/private/addresses.list", (route) =>
+    route.fulfill({
+      json: [
+        {
+          addressId: "20000001-0000-4000-8000-000000000001",
+          recipientName: "Người Nhận",
+          recipientPhone: "0912345678",
+          addressLine: "1 Lê Lợi",
+          ward: "Bến Nghé",
+          district: "Quận 1",
+          province: "TP. Hồ Chí Minh",
+          countryCode: "VN",
+          postalCode: null,
+          isDefault: true,
+        },
+      ],
+    }),
+  );
+  // The Backend stores the order, but the first answer is lost on the way back.
+  const requests = [];
+  await page.route("**/api/private/orders.checkout", async (route) => {
+    requests.push(route.request().postData());
+    const response = await route.fetch();
+    if (requests.length === 1) await route.abort();
+    else await route.fulfill({ response });
+  });
+
+  await page.goto(productPath);
+  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
+  await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
+  await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
+  await expect(page).toHaveURL("/checkout");
+  await page.getByText("Mã giảm giá của bạn (1)").click();
+  await page.getByRole("button", { name: "Dùng mã HOA50" }).click();
+  const summary = page.getByRole("region", { name: "Đơn hàng của bạn" });
+  await expect(summary).toContainText(/Tổng thanh toán400\.000\s*₫/);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.getByRole("button", { name: "Đặt hàng" }).click();
+  await page.getByRole("button", { name: "Kiểm tra lại" }).click();
+  await expect(page.getByRole("heading", { name: "Đặt hàng thành công" })).toBeVisible();
+  await expect(page.getByText(/^Mã đơn hàng: FS-/)).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toBe(requests[0]);
+  await page.goto("/checkout");
+  await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
+});

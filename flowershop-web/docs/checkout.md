@@ -1,0 +1,17 @@
+# Checkout and Voucher — 6.8
+
+`/checkout` places one order from the whole cart: address, optional voucher, optional note, cash on delivery (the only method the Backend accepts).
+
+## No duplicate orders
+
+- Every press of "Đặt hàng" sends a new `checkoutRequestId`. The Backend uses it to recognise a repeated request. Nothing is retried automatically.
+- If no usable answer arrives (timeout, lost connection, 5xx, unreadable response), the order may exist. The page then keeps the exact request and only offers "Kiểm tra lại", which sends the same ID and the same content: the Backend returns the existing order, or creates it once.
+- A 400, 404 or 409 means that no order was created, so the form is available again.
+- The request is kept in the page only. After a reload the customer sees an empty cart if the order was created; order history arrives in 6.9.
+
+## Amounts
+
+- All amounts come from the Backend. With a voucher, `vouchers.preview` gives the shipping fee, discount and total. Without one the API has no quote, so only the subtotal is shown and the page says that the fee and total are confirmed when ordering. The success view shows the stored amounts.
+- A quote is used only while the typed code and the cart subtotal are the ones it was made for. A typed code that has not been applied blocks the order, so a discount is never silently lost.
+- A quote reserves nothing. Checkout checks the voucher again and can refuse it.
+- Up to 50 available vouchers are listed; other codes can be typed.

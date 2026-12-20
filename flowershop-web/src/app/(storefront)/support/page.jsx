@@ -1,13 +1,55 @@
-import RoutePlaceholder from "@/components/layouts/route-placeholder";
+import Link from "next/link";
+import InfoPage from "@/components/layouts/info-page";
+import { canonicalUrl } from "@/lib/seo/site-url";
 
-export const metadata = { title: "Hỗ trợ khách hàng" };
+export const metadata = {
+  title: "Hỗ trợ khách hàng",
+  description: "Hướng dẫn tìm hoa, xem đánh giá và sử dụng tài khoản tại FlowerShop.",
+  alternates: canonicalUrl("/support"),
+};
+
+const LINK_CLASSES = "font-semibold text-primary underline underline-offset-4";
+
+// Describe only what the storefront does today. Contact details wait for the shop owner.
+const SECTIONS = [
+  {
+    title: "Tìm hoa phù hợp",
+    content: (
+      <>
+        Nhập tên hoa vào ô tìm kiếm ở đầu trang, hoặc mở{" "}
+        <Link href="/products" className={LINK_CLASSES}>
+          trang sản phẩm
+        </Link>{" "}
+        để lọc theo danh mục, khoảng giá và tình trạng còn hàng. Bạn cũng có thể xem hoa theo{" "}
+        <Link href="/categories" className={LINK_CLASSES}>
+          danh mục
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    title: "Giá và tình trạng hàng",
+    content:
+      "Giá hiển thị bằng đồng Việt Nam. Nhãn “Còn hàng” hoặc “Hết hàng” trên từng sản phẩm cho biết cửa hàng hiện có sẵn sản phẩm hay không.",
+  },
+  {
+    title: "Đặt hàng",
+    content:
+      "Đăng nhập, thêm hoa vào giỏ hàng, sau đó chọn địa chỉ nhận hoa và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Cửa hàng nhận thanh toán bằng tiền mặt khi nhận hoa. Đơn đã đặt nằm trong mục “Đơn hàng của tôi” và có thể hủy khi cửa hàng chưa xác nhận.",
+  },
+  {
+    title: "Liên hệ",
+    content: "Thông tin liên hệ chính thức của cửa hàng chưa được công bố.",
+  },
+];
 
 export default function SupportPage() {
   return (
-    <RoutePlaceholder title="Hỗ trợ khách hàng">
-      <p className="mt-3 text-sm text-muted">
-        Thông tin liên hệ chính thức của cửa hàng chưa được công bố.
-      </p>
-    </RoutePlaceholder>
+    <InfoPage
+      title="Hỗ trợ khách hàng"
+      intro="Một số hướng dẫn để bạn sử dụng FlowerShop dễ dàng hơn."
+      sections={SECTIONS}
+    />
   );
 }

@@ -4,7 +4,7 @@ Baseline: develop-FE `57792e321af11184a5a543678a1c8460c1910ade`.
 
 ## Scope
 
-The admin shell has a dedicated header, a desktop sidebar from `lg` (1024px at the default font size), a native mobile disclosure below `lg`, and a single focusable main landmark. All routes are placeholders; the dashboard displays no metrics, user data or fabricated records. Root providers and storefront layouts are unchanged. No new dependencies or API calls.
+The admin shell has a dedicated header, a desktop sidebar from `lg` (1024px at the default font size), a native mobile disclosure below `lg`, and a single focusable main landmark. The dashboard displays no metrics, user data or fabricated records. Root providers and storefront layouts are unchanged. No new dependencies or API calls.
 
 | Route               | Purpose                                                 |
 | ------------------- | ------------------------------------------------------- |
@@ -15,9 +15,11 @@ The admin shell has a dedicated header, a desktop sidebar from `lg` (1024px at t
 | `/admin/vouchers`   | Voucher management foundation                           |
 | `/admin/reviews`    | Review moderation foundation                            |
 
+The table shows the state at 6.3.7. All features are implemented since 6.12; see [orders](admin-orders.md), [vouchers and reviews](admin-vouchers-reviews.md) and [catalog](admin-catalog.md).
+
 ## Security boundary
 
-These read-only layout fixtures are intentionally public for local development. `robots: { index: false, follow: false }` is indexing guidance, not access control. Do not deploy them as a secured admin portal. Phase 6.4 must add server-side session and Admin authorization checks before any protected feature or backend data is exposed. Backend authorization remains authoritative; no protected BFF endpoint is enabled by this change. There is no fabricated account, role or logout state.
+At 6.3.7 these read-only layout fixtures were intentionally public for local development. `robots: { index: false, follow: false }` is indexing guidance, not access control. Do not deploy them as a secured admin portal. Phase 6.4 added server-side session and Admin authorization checks before any protected feature or backend data is exposed. Backend authorization remains authoritative; no protected BFF endpoint is enabled by this change. There is no fabricated account, role or logout state.
 
 ## Navigation and accessibility
 
@@ -33,3 +35,7 @@ npm run verify
 ```
 
 New tests: 3 unit, 7 component, 5 Playwright. Expected totals: 291 Vitest, 36 Playwright, 8 separate previously accepted live tests. The tests use no backend data. Full execution is required on the project environment before acceptance.
+
+## Overview (added after 6.14)
+
+`/admin` counts the orders that wait for the shop (`adminOrders.list` with `pageSize=1` for each open status) and lists up to five products for sale with a stock of five or less. There are no revenue figures, because the Backend offers no report for them.

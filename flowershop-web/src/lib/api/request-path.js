@@ -10,6 +10,70 @@ const PUBLIC_READ_KEYS = new Set([
   "categories.detail",
 ]);
 
+// Enabled one feature at a time. Everything else stays unreachable from the browser.
+const PRIVATE_KEYS = new Set([
+  "profile.get",
+  "profile.update",
+  "addresses.list",
+  "addresses.create",
+  "addresses.update",
+  "addresses.remove",
+  "addresses.setDefault",
+  "cart.get",
+  "cart.addItem",
+  "cart.updateItem",
+  "cart.removeItem",
+  "vouchers.available",
+  "vouchers.preview",
+  "orders.checkout",
+  "orders.list",
+  "orders.detail",
+  "orders.cancel",
+  "reviews.mine",
+  "reviews.eligibleItems",
+  "reviews.create",
+  "reviews.update",
+  "reviews.remove",
+  "notifications.list",
+  "notifications.unreadCount",
+  "notifications.markRead",
+  "notifications.markAllRead",
+  "adminOrders.list",
+  "adminOrders.detail",
+  "adminOrders.updateStatus",
+  "adminOrders.confirmCod",
+  "adminOrders.cancel",
+  "adminVouchers.list",
+  "adminVouchers.detail",
+  "adminVouchers.create",
+  "adminVouchers.update",
+  "adminVouchers.updateStatus",
+  "adminReviews.list",
+  "adminReviews.updateStatus",
+  "adminProducts.list",
+  "adminProducts.detail",
+  "adminProducts.create",
+  "adminProducts.update",
+  "adminProducts.increaseStock",
+  "adminProducts.decreaseStock",
+  "adminProducts.images",
+  "adminProducts.uploadImage",
+  "adminProducts.setPrimaryImage",
+  "adminProducts.reorderImages",
+  "adminProducts.removeImage",
+  "adminCategories.create",
+  "adminCategories.update",
+  "adminCategories.remove",
+]);
+
+export const ACCOUNT_HEADER = "X-FlowerShop-Account";
+// The Backend stores an image with an outside service before it answers.
+export const UPLOAD_TIMEOUT_MS = 60000;
+
+export function isPrivateEndpoint(key) {
+  return PRIVATE_KEYS.has(key) && getEndpoint(key).role !== "Public";
+}
+
 export function isPublicReadEndpoint(key) {
   if (!PUBLIC_READ_KEYS.has(key)) return false;
   const { role, method } = getEndpoint(key);
@@ -53,18 +117,29 @@ export function buildBackendUrl(origin, key, params = {}, query = {}) {
   return url;
 }
 
+function buildBffPath(prefix, key, params, query) {
+  buildEndpointPath(key, params);
+  const segments = [key, ...routeNames(key).map((name) => params[name])];
+  const search = buildQuery(key, query);
+  return `${prefix}/${segments.join("/")}${search ? `?${search}` : ""}`;
+}
+
 export function buildPublicBffPath(key, params = {}, query = {}) {
   if (!isPublicReadEndpoint(key)) {
     throw new Error("Endpoint is not enabled in the public BFF");
   }
-  buildEndpointPath(key, params);
-  const segments = [key, ...routeNames(key).map((name) => params[name])];
-  const search = buildQuery(key, query);
-  return `/api/bff/${segments.join("/")}${search ? `?${search}` : ""}`;
+  return buildBffPath("/api/bff", key, params, query);
 }
 
-export function parsePublicBffSegments(segments) {
-  if (!Array.isArray(segments) || !isPublicReadEndpoint(segments[0])) {
+export function buildPrivateBffPath(key, params = {}, query = {}) {
+  if (!isPrivateEndpoint(key)) {
+    throw new Error("Endpoint is not enabled in the private BFF");
+  }
+  return buildBffPath("/api/private", key, params, query);
+}
+
+function parseBffSegments(segments, isEnabled) {
+  if (!Array.isArray(segments) || !isEnabled(segments[0])) {
     return null;
   }
   const [key, ...values] = segments;
@@ -75,4 +150,12 @@ export function parsePublicBffSegments(segments) {
   const params = Object.fromEntries(names.map((name, index) => [name, values[index]]));
   buildEndpointPath(key, params);
   return { key, params };
+}
+
+export function parsePublicBffSegments(segments) {
+  return parseBffSegments(segments, isPublicReadEndpoint);
+}
+
+export function parsePrivateBffSegments(segments) {
+  return parseBffSegments(segments, isPrivateEndpoint);
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
-const customerPaths = ["/account", "/cart", "/checkout"];
+const customerPaths = ["/account", "/cart", "/checkout", "/orders", "/reviews", "/notifications"];
 const adminPaths = [
   "/admin",
   "/admin/categories",
@@ -78,6 +78,7 @@ test("client session claims cannot authorize a server page", async ({ page }) =>
     route.fulfill({
       json: {
         authenticated: true,
+        accountId: "10000000-0000-4000-8000-000000000002",
         role: "Admin",
         expiresAtUtc: new Date(Date.now() + 600_000).toISOString(),
       },
@@ -105,13 +106,10 @@ test("login offers only an allowlisted continuation and the destination rechecks
     await page.getByLabel(/^Email\s*\*?$/).fill("test@example.com");
     await page.getByLabel(/^Mật khẩu\s*\*?$/).fill(" Pass1234 ");
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-    await expect(page.getByRole("main").getByRole("status")).toHaveText("Đăng nhập thành công.");
   }
   await login("//evil.example");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("Đăng nhập thành công.");
   await expect(page.getByRole("link", { name: "Tiếp tục đến trang yêu cầu" })).toHaveCount(0);
   await login("/admin/orders");
-  const continuation = page.getByRole("link", { name: "Tiếp tục đến trang yêu cầu" });
-  await expect(continuation).toHaveAttribute("href", "/admin/orders");
-  await continuation.click();
   await expect(page).toHaveURL("/forbidden");
 });

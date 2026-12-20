@@ -5,6 +5,7 @@ const endpoint = "**/api/auth/session";
 const header = (page) => page.getByRole("banner");
 const active = (role) => ({
   authenticated: true,
+  accountId: "10000000-0000-4000-8000-000000000001",
   role,
   expiresAtUtc: new Date(Date.now() + 600_000).toISOString(),
 });
@@ -84,6 +85,7 @@ test("the UI drops an expired session without renewing its token", async ({ page
       status: 200,
       json: {
         authenticated: true,
+        accountId: "10000000-0000-4000-8000-000000000002",
         role: "Admin",
         expiresAtUtc: new Date(now.getTime() + 600_000).toISOString(),
       },

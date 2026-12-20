@@ -1,0 +1,86 @@
+"use client";
+
+import { useRef } from "react";
+import Link from "next/link";
+import ConfirmAction from "@/components/common/confirm-action";
+import QueryState from "@/components/common/query-state";
+import {
+  canAdminCancel,
+  getNextStep,
+  needsCodCollection,
+} from "@/features/admin-orders/admin-order-service";
+import { useAdminOrder, useChangeOrder } from "@/features/admin-orders/use-admin-orders";
+import OrderContent from "@/features/orders/order-content";
+import { ORDER_STATUS_LABELS } from "@/features/orders/order-labels";
+import { formatCurrency } from "@/utils/currency";
+
+export default function AdminOrderDetail({ accountId, orderId }) {
+  const query = useAdminOrder(accountId, orderId);
+  const { mutateAsync } = useChangeOrder(accountId);
+  const titleRef = useRef(null);
+  const focusTitle = () => titleRef.current?.focus();
+
+  function renderActions(order) {
+    const next = getNextStep(order);
+    return (
+      <div className="flex flex-wrap gap-3">
+        {needsCodCollection(order) && (
+          <ConfirmAction
+            key="cod"
+            label="Đã thu tiền COD"
+            title="Xác nhận đã thu tiền?"
+            description={`Ghi nhận đã thu ${formatCurrency(order.totalAmount)} tiền mặt. Thao tác này không thể hoàn tác.`}
+            confirmLabel="Đã thu đủ tiền"
+            successMessage="Đã ghi nhận thanh toán."
+            onConfirm={() => mutateAsync({ action: "confirmCod", orderId })}
+            onDone={focusTitle}
+          />
+        )}
+        {next && (
+          <ConfirmAction
+            key={next.status}
+            label={next.label}
+            title={`${next.label}?`}
+            description={`Đơn hàng sẽ chuyển sang "${ORDER_STATUS_LABELS[next.status].label}" và khách hàng nhận được thông báo. Không thể quay lại trạng thái trước.`}
+            successMessage="Đã cập nhật trạng thái đơn hàng."
+            onConfirm={() => mutateAsync({ action: "updateStatus", orderId, status: next.status })}
+            onDone={focusTitle}
+          />
+        )}
+        {canAdminCancel(order) && (
+          <ConfirmAction
+            key="cancel"
+            label="Hủy đơn hàng"
+            variant="danger"
+            title="Hủy đơn hàng?"
+            description="Sản phẩm được trả lại kho và khách hàng nhận được thông báo. Đơn đã hủy không thể khôi phục."
+            confirmLabel="Xác nhận hủy"
+            cancelLabel="Giữ đơn hàng"
+            successMessage="Đã hủy đơn hàng."
+            onConfirm={() => mutateAsync({ action: "cancel", orderId })}
+            onDone={focusTitle}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Link
+        href="/admin/orders"
+        prefetch={false}
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+      >
+        Tất cả đơn hàng
+      </Link>
+      <QueryState query={query} label="Đang tải đơn hàng...">
+        {({ customerEmail, order }) => (
+          <OrderContent order={order} customerEmail={customerEmail} titleRef={titleRef}>
+            {renderActions(order)}
+          </OrderContent>
+        )}
+      </QueryState>
+    </>
+  );
+}

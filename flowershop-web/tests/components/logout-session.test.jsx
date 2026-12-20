@@ -20,6 +20,7 @@ beforeEach(() => {
 
 const active = () => ({
   authenticated: true,
+  accountId: "10000000-0000-4000-8000-000000000001",
   role: "Admin",
   expiresAtUtc: new Date(Date.now() + 600_000).toISOString(),
 });

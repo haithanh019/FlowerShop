@@ -10,3 +10,7 @@
 ## Verification
 
 Run `npm run format`, `npm run check`, then `npm run test -- tests/unit/session-cookie.test.js tests/integration/login-bff.test.js tests/integration/login-client.test.js tests/components/login-form.test.jsx` and `npm run verify`. E2E success is mocked; real BFF rejection tests do not contact backend. For manual live login use local development backend and an existing test account, `NODE_USE_SYSTEM_CA=1`, and `BACKEND_API_URL=https://localhost:7221`. Inspect Network response status/body and Application > Cookies for HttpOnly, SameSite, max age and correct cookie name. Do not share cookie values or credentials. Check invalid credentials return 401 without Set-Cookie. Clear test cookies through DevTools after testing until logout is implemented. No production database.
+
+Since 6.14 the sign-in link of a product page carries `next=/products/{slug}`. `loginReturnTo` accepts protected pages and product pages only.
+
+After a sign-in that carries a valid `next` address the browser continues there by itself.

@@ -5,7 +5,10 @@ import CustomerFooter from "@/components/layouts/customer-footer";
 import MobileNavigation from "@/components/layouts/mobile-navigation";
 import StorefrontLayout from "@/app/(storefront)/layout";
 
-vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("q=hoa+lan"),
+  usePathname: vi.fn(),
+}));
 beforeEach(() => {
   vi.mocked(usePathname).mockReturnValue("/");
 });

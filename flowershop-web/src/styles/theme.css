@@ -22,7 +22,7 @@
   --color-info-soft: #e7f1f7;
 
   --font-sans: system-ui, "Segoe UI", Arial, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-display: var(--font-playfair), "Times New Roman", serif;
   --radius-control: 0.625rem;
   --radius-panel: 1rem;
   --shadow-panel: 0 8px 32px rgb(38 51 43 / 0.08);

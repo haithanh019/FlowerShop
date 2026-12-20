@@ -83,7 +83,10 @@ test("admin and customer layouts remain isolated", async ({ page }) => {
   ).toHaveCount(0);
   await expect(page.getByRole("searchbox", { name: "Từ khóa sản phẩm" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Tổng quan quản trị" })).toBeVisible();
-  await expect(page.getByText("Chưa triển khai", { exact: true })).toHaveCount(5);
+  await expect(page.getByRole("region", { name: "Đơn hàng cần xử lý" })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("heading", { level: 2, name: "Voucher" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Về cửa hàng" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("contentinfo")).toBeVisible();

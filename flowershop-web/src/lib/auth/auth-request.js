@@ -32,39 +32,63 @@ export function isAllowedAuthOrigin(request, configuredOrigin) {
 }
 
 // Limit actual bytes, not only Content-Length (which can be missing).
-export async function readAuthJson(request) {
+async function readBody(request, mediaType, maxBytes) {
   const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  if (type !== "application/json" || new URL(request.url).search) {
-    return { status: 400, code: "INVALID_API_REQUEST" };
-  }
   const length = request.headers.get("content-length");
-  if (length !== null && !/^\d+$/.test(length)) {
+  if (
+    type !== mediaType ||
+    new URL(request.url).search ||
+    (length !== null && !/^\d+$/.test(length)) ||
+    !request.body
+  ) {
     return { status: 400, code: "INVALID_API_REQUEST" };
   }
-  if (length !== null && Number(length) > MAX_BODY_BYTES) {
-    return { status: 413, code: "AUTH_BODY_TOO_LARGE" };
-  }
-  if (!request.body) return { status: 400, code: "INVALID_API_REQUEST" };
+  if (Number(length) > maxBytes) return { status: 413, code: "AUTH_BODY_TOO_LARGE" };
   const reader = request.body.getReader();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let bytes = 0;
-  let body = "";
+  const chunks = [];
+  let size = 0;
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      bytes += value.byteLength;
-      if (bytes > MAX_BODY_BYTES) {
+      size += value.byteLength;
+      if (size > maxBytes) {
         void reader.cancel().catch(() => {});
         return { status: 413, code: "AUTH_BODY_TOO_LARGE" };
       }
-      body += decoder.decode(value, { stream: true });
+      chunks.push(value);
     }
-    body += decoder.decode();
-    return { data: JSON.parse(body) };
+    return { blob: new Blob(chunks) };
   } catch {
     return { status: 400, code: "INVALID_API_REQUEST" };
   } finally {
     reader.releaseLock();
+  }
+}
+
+export async function readAuthJson(request, maxBytes = MAX_BODY_BYTES) {
+  const { blob, ...failure } = await readBody(request, "application/json", maxBytes);
+  if (!blob) return failure;
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(await blob.arrayBuffer());
+    return { data: JSON.parse(text) };
+  } catch {
+    return { status: 400, code: "INVALID_API_REQUEST" };
+  }
+}
+
+// Only the field "file" is passed on.
+export async function readUpload(request, maxBytes) {
+  const { blob, ...failure } = await readBody(request, "multipart/form-data", maxBytes);
+  if (!blob) return failure;
+  try {
+    const headers = { "Content-Type": request.headers.get("content-type") };
+    const file = (await new Response(blob, { headers }).formData()).get("file");
+    if (!(file instanceof File)) return { status: 400, code: "INVALID_API_REQUEST" };
+    const data = new FormData();
+    data.set("file", file);
+    return { data };
+  } catch {
+    return { status: 400, code: "INVALID_API_REQUEST" };
   }
 }

@@ -108,7 +108,13 @@ test("applies global body styles and semantic Tailwind utilities", async ({ page
   );
   const heading = page.getByRole("heading", { level: 1, name: "FlowerShop" });
   await expect(heading).toHaveCSS("color", "rgb(70, 99, 79)");
-  await expect(heading).toHaveCSS("font-family", /Georgia/);
+  await expect(heading).toHaveCSS("font-family", /Playfair Display/);
+  // Stacked Vietnamese diacritics must come from the display font, not a system fallback.
+  const loaded = await page.evaluate(async () => {
+    const faces = await document.fonts.load('600 36px "Playfair Display"', "ầồấ");
+    return faces.map(({ status }) => status);
+  });
+  expect(loaded).toContain("loaded");
 });
 
 for (const width of [320, 1440]) {
@@ -144,14 +150,16 @@ test("respects reduced motion tokens and keeps the initial light theme", async (
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  // Production CSS minification may serialize 150ms as .15s, so compare milliseconds.
   const durations = () =>
     page.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
-      return ["fast", "normal"].map((name) =>
-        style.getPropertyValue(`--motion-duration-${name}`).trim(),
-      );
+      return ["fast", "normal"].map((name) => {
+        const value = style.getPropertyValue(`--motion-duration-${name}`).trim();
+        return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+      });
     });
-  expect(await durations()).toEqual(["0ms", "0ms"]);
+  expect(await durations()).toEqual([0, 0]);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(durations).toEqual(["150ms", "250ms"]);
+  await expect.poll(durations).toEqual([150, 250]);
 });

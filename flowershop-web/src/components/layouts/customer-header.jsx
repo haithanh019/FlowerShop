@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import CartCount from "@/features/cart/cart-count";
+import UnreadCount from "@/features/notifications/unread-count";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
-import { ACCOUNT_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
+import HeaderSearchInput from "@/components/layouts/header-search-input";
+import { ACCOUNT_LINKS, CUSTOMER_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
 import { cn } from "@/utils/cn";
@@ -30,6 +32,12 @@ function HeaderIcon({ name }) {
         <path d="M3 4h2l2.5 12h11l3-9H6" />
         <circle cx="9" cy="20" r="1" />
         <circle cx="18" cy="20" r="1" />
+      </>
+    ),
+    bell: (
+      <>
+        <path d="M6 17V10a6 6 0 0 1 12 0v7l1.5 1.5h-15L6 17Z" />
+        <path d="M10 21h4" />
       </>
     ),
     search: (
@@ -65,7 +73,7 @@ function AccountMenu() {
     session?.role === "Admin"
       ? [{ href: "/admin", label: "Quản trị cửa hàng" }]
       : session?.role === "Customer"
-        ? [{ href: "/account", label: "Tài khoản khách hàng" }]
+        ? CUSTOMER_LINKS
         : ACCOUNT_LINKS;
   function closeOnEscape(event) {
     if (event.key === "Escape" && event.currentTarget.open) {
@@ -120,6 +128,7 @@ function AccountMenu() {
 
 export default function CustomerHeader() {
   const pathname = usePathname();
+  const { session } = useAuth();
 
   return (
     <header className="border-b border-border bg-surface">
@@ -141,9 +150,21 @@ export default function CustomerHeader() {
           </Link>
           <div className="flex items-center gap-1 lg:col-start-3 lg:row-start-1">
             <AccountMenu />
-            <Link href="/cart" prefetch={false} aria-label="Giỏ hàng" className={actionClasses}>
+            {session?.role === "Customer" && (
+              <Link
+                href="/notifications"
+                prefetch={false}
+                className={cn(actionClasses, "max-sm:hidden")}
+              >
+                <HeaderIcon name="bell" />
+                <span className="max-lg:sr-only">Thông báo</span>
+                <UnreadCount accountId={session.accountId} />
+              </Link>
+            )}
+            <Link href="/cart" prefetch={false} className={actionClasses}>
               <HeaderIcon name="cart" />
-              <span className="hidden sm:inline">Giỏ hàng</span>
+              <span className="max-sm:sr-only">Giỏ hàng</span>
+              {session?.role === "Customer" && <CartCount accountId={session.accountId} />}
             </Link>
           </div>
           <form
@@ -153,14 +174,7 @@ export default function CustomerHeader() {
             aria-label="Tìm kiếm sản phẩm"
             className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-1"
           >
-            <Input
-              type="search"
-              name="q"
-              aria-label="Từ khóa sản phẩm"
-              placeholder="Tìm kiếm hoa..."
-              maxLength={250}
-              className="min-w-0"
-            />
+            <HeaderSearchInput />
             <Button type="submit" aria-label="Tìm kiếm" className="shrink-0">
               <HeaderIcon name="search" />
               <span className="hidden sm:inline">Tìm kiếm</span>

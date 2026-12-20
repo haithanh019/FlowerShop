@@ -67,6 +67,7 @@ test("an expired client session leaves the open admin page without renewing the 
     route.fulfill({
       json: {
         authenticated: true,
+        accountId: "10000000-0000-4000-8000-000000000002",
         role: "Admin",
         expiresAtUtc: new Date(now + 60_000).toISOString(),
       },

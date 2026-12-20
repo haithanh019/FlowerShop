@@ -2,6 +2,8 @@
 import { expect, it, vi } from "vitest";
 import { requestSession } from "@/features/auth/session-client";
 
+const accountId = "10000000-0000-4000-8000-000000000001";
+
 it("fetches only the same-origin session route and returns guest", async () => {
   const fetchImpl = vi.fn(async () => Response.json({ authenticated: false }));
   expect(await requestSession({}, { fetchImpl })).toEqual({ authenticated: false });
@@ -11,14 +13,25 @@ it("fetches only the same-origin session route and returns guest", async () => {
   expect(init.cache).toBe("no-store");
 });
 it("returns only a verified public session projection", async () => {
-  const data = { authenticated: true, role: "Customer", expiresAtUtc: "2026-12-07T00:15:00.000Z" };
+  const data = {
+    authenticated: true,
+    accountId,
+    role: "Customer",
+    expiresAtUtc: "2026-12-07T00:15:00.000Z",
+  };
   expect(await requestSession({}, { fetchImpl: async () => Response.json(data) })).toEqual(data);
 });
 it("rejects leaked token fields, invalid roles and invalid timestamps", async () => {
-  const valid = { authenticated: true, role: "Admin", expiresAtUtc: "2026-12-07T00:15:00.000Z" };
+  const valid = {
+    authenticated: true,
+    accountId,
+    role: "Admin",
+    expiresAtUtc: "2026-12-07T00:15:00.000Z",
+  };
   for (const data of [
     { ...valid, accessToken: "private" },
     { ...valid, role: "Unknown" },
+    { ...valid, accountId: "1" },
     { ...valid, expiresAtUtc: "invalid" },
   ]) {
     await expect(

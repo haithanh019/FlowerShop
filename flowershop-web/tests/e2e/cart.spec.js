@@ -1,0 +1,125 @@
+import { expect, test } from "@playwright/test";
+import { setTestSession } from "../fixtures/auth-fixture.mjs";
+
+const productPath = "/products/seo-san-pham-2";
+
+test("a customer adds a product, changes its quantity and removes it", async ({
+  page,
+  context,
+}) => {
+  await setTestSession(context, "Customer");
+  await page.goto(productPath);
+  const cartLink = page.getByRole("banner").getByRole("link", { name: /^Giỏ hàng/ });
+  const buy = page.getByRole("group", { name: "Số lượng mua" });
+  await buy.getByRole("button", { name: "Tăng số lượng" }).click();
+  await expect(buy.getByLabel("Số lượng", { exact: true })).toHaveValue("2");
+  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
+  await expect(page.getByText("Đã thêm vào giỏ hàng.")).toBeVisible();
+  await expect(cartLink).toHaveAccessibleName(/2 sản phẩm/);
+
+  await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
+  await expect(page).toHaveURL("/cart");
+  const items = page.getByRole("main").getByRole("listitem");
+  const summary = page.getByRole("region", { name: "Tóm tắt giỏ hàng" });
+  await expect(items).toHaveCount(1);
+  await expect(summary).toContainText(/900\.000\s*₫/);
+
+  const quantity = items.getByLabel("Số lượng", { exact: true });
+  await quantity.fill("4");
+  await quantity.press("Enter");
+  await expect(summary).toContainText(/1\.800\.000\s*₫/);
+  await quantity.fill("9");
+  await quantity.press("Enter");
+  await expect(page.getByText(/trong kho không đủ/)).toBeVisible();
+  await expect(quantity).toHaveValue("4");
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await items.getByRole("button", { name: /^Xóa/ }).click();
+  await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
+  await expect(cartLink).toHaveAccessibleName("Giỏ hàng");
+});
+
+test("guests are sent to login and administrators cannot buy", async ({ page, context }) => {
+  await page.goto(productPath);
+  await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveAttribute(
+    "href",
+    /^\/login\?next=%2Fproducts%2F/,
+  );
+  await setTestSession(context, "Admin");
+  await page.goto(productPath);
+  await page.getByRole("banner").locator("summary").click();
+  await expect(page.getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thêm vào giỏ hàng" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveCount(0);
+});
+
+// Stays in this file: Playwright runs one file in order, and the cart fixture is shared.
+test("a customer orders with a voucher and recovers a lost answer without a second order", async ({
+  page,
+  context,
+}) => {
+  await setTestSession(context, "Customer");
+  // The address fixture belongs to addresses.spec.js.
+  await page.route("**/api/private/addresses.list", (route) =>
+    route.fulfill({
+      json: [
+        {
+          addressId: "20000001-0000-4000-8000-000000000001",
+          recipientName: "Người Nhận",
+          recipientPhone: "0912345678",
+          addressLine: "1 Lê Lợi",
+          ward: "Bến Nghé",
+          district: "Quận 1",
+          province: "TP. Hồ Chí Minh",
+          countryCode: "VN",
+          postalCode: null,
+          isDefault: true,
+        },
+      ],
+    }),
+  );
+  // The Backend stores the order, but the first answer is lost on the way back.
+  const requests = [];
+  await page.route("**/api/private/orders.checkout", async (route) => {
+    requests.push(route.request().postData());
+    const response = await route.fetch();
+    if (requests.length === 1) await route.abort();
+    else await route.fulfill({ response });
+  });
+
+  await page.goto(productPath);
+  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
+  await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
+  await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
+  await expect(page).toHaveURL("/checkout");
+  await page.getByText("Mã giảm giá của bạn (1)").click();
+  await page.getByRole("button", { name: "Dùng mã HOA50" }).click();
+  const summary = page.getByRole("region", { name: "Đơn hàng của bạn" });
+  await expect(summary).toContainText(/Tổng thanh toán400\.000\s*₫/);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.getByRole("button", { name: "Đặt hàng" }).click();
+  await page.getByRole("button", { name: "Kiểm tra lại" }).click();
+  await expect(page.getByRole("heading", { name: "Đặt hàng thành công" })).toBeVisible();
+  await expect(page.getByText(/^Mã đơn hàng: FS-/)).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toBe(requests[0]);
+  await page.goto("/checkout");
+  await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
+
+  await page.goto("/orders");
+  await page.getByRole("main").getByRole("listitem").getByRole("link").click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+  await expect(page.getByText("Chờ xác nhận")).toBeVisible();
+  // 10:08 UTC is 17:08 in Vietnam.
+  await expect(page.getByText(/17:08/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Hủy đơn hàng" }).click();
+  await page.getByRole("button", { name: "Xác nhận hủy" }).click();
+  await expect(page.getByText("Đã hủy", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hủy đơn hàng" })).toHaveCount(0);
+});

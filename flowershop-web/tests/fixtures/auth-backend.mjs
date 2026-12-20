@@ -45,7 +45,7 @@ const server = createServer(
       void handleAddressFixture(request, response, url);
       return;
     }
-    if (/^\/api\/(cart|vouchers|orders\/checkout)/.test(url.pathname)) {
+    if (/^\/api\/(cart|vouchers|orders)/.test(url.pathname)) {
       void handleCartFixture(request, response, url);
       return;
     }

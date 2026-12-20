@@ -7,7 +7,7 @@
 - Every press of "Đặt hàng" sends a new `checkoutRequestId`. The Backend uses it to recognise a repeated request. Nothing is retried automatically.
 - If no usable answer arrives (timeout, lost connection, 5xx, unreadable response), the order may exist. The page then keeps the exact request and only offers "Kiểm tra lại", which sends the same ID and the same content: the Backend returns the existing order, or creates it once.
 - A 400, 404 or 409 means that no order was created, so the form is available again.
-- The request is kept in the page only. After a reload the customer sees an empty cart if the order was created; order history arrives in 6.9.
+- The request is kept in the page only. After a reload the customer can look in [order history](orders.md).
 
 ## Amounts
 

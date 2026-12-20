@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import OrderDetail from "@/features/orders/order-detail";
+import { orderPath } from "@/lib/auth/route-access";
+import { requireRouteRole } from "@/lib/auth/server-route-guard";
+
+export const metadata = { title: "Chi tiết đơn hàng", robots: { index: false, follow: false } };
+
+export default async function OrderDetailPage({ params }) {
+  const { orderId } = await params;
+  const path = orderPath(orderId);
+  if (!path) notFound();
+  const accountId = await requireRouteRole(path);
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
+    >
+      <Link
+        href="/orders"
+        prefetch={false}
+        className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+      >
+        Đơn hàng của tôi
+      </Link>
+      <OrderDetail accountId={accountId} orderId={orderId} />
+    </main>
+  );
+}

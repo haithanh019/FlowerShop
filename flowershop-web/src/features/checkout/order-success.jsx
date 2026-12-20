@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import PriceSummary from "@/features/checkout/price-summary";
-import { formatCurrency } from "@/utils/currency";
+import OrderItems from "@/features/orders/order-items";
 
 export default function OrderSuccess({ order }) {
   const titleRef = useRef(null);
@@ -27,24 +27,24 @@ export default function OrderSuccess({ order }) {
       <p className="wrap-anywhere text-foreground">
         Mã đơn hàng: <strong>{order.orderCode}</strong>
       </p>
-      <ul className="grid gap-2 border-y border-border py-4 text-sm">
-        {order.items.map((item) => (
-          <li key={item.productId} className="flex justify-between gap-4">
-            <span className="min-w-0 wrap-break-word">
-              {item.productName} × {item.quantity}
-            </span>
-            <span className="shrink-0">{formatCurrency(item.lineTotal)}</span>
-          </li>
-        ))}
-      </ul>
+      <OrderItems items={order.items} />
       <PriceSummary price={order} />
       <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hoa.</p>
-      <Link
-        href="/products"
-        className="inline-flex min-h-11 items-center justify-self-start rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
-      >
-        Tiếp tục mua hoa
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href={`/orders/${order.orderId}`}
+          prefetch={false}
+          className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+        >
+          Xem đơn hàng
+        </Link>
+        <Link
+          href="/products"
+          className="inline-flex min-h-11 items-center rounded-control border border-primary bg-surface px-4 text-sm font-semibold text-primary hover:bg-background"
+        >
+          Tiếp tục mua hoa
+        </Link>
+      </div>
     </section>
   );
 }

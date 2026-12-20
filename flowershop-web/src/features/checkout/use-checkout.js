@@ -9,6 +9,7 @@ import {
   placeOrder,
   previewVoucher,
 } from "@/features/checkout/checkout-service";
+import { ordersKey } from "@/features/orders/order-service";
 
 export function useVouchers(accountId) {
   const query = useQuery(getVouchersQueryOptions(accountId));
@@ -18,14 +19,19 @@ export function useVouchers(accountId) {
 
 // The cart is read again because a refused voucher often means that the cart has changed.
 export function usePreviewVoucher(accountId) {
-  const refreshKey = getCartQueryOptions(accountId).queryKey;
   return usePrivateMutation(accountId, "vouchers.preview", {
     mutationFn: previewVoucher,
-    refreshKey,
+    refreshKeys: [getCartQueryOptions(accountId).queryKey],
   });
 }
 
 export function usePlaceOrder(accountId) {
-  const refreshKey = getCartQueryOptions(accountId).queryKey;
-  return usePrivateMutation(accountId, "orders.checkout", { mutationFn: placeOrder, refreshKey });
+  return usePrivateMutation(accountId, "orders.checkout", {
+    mutationFn: placeOrder,
+    refreshKeys: [
+      getCartQueryOptions(accountId).queryKey,
+      getVouchersQueryOptions(accountId).queryKey,
+      ordersKey(accountId),
+    ],
+  });
 }

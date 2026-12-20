@@ -60,10 +60,32 @@ export async function handleCartFixture(request, response, url) {
       orderCode: `FS-${body.checkoutRequestId.replaceAll("-", "")}`,
       items: items.map((item) => ({ ...item, lineTotal: PRICE * item.quantity })),
       ...price(body.voucherCode),
+      status: 0,
+      recipientName: "Người Nhận",
+      recipientPhone: "0912345678",
+      shippingAddressLine: "1 Lê Lợi",
+      shippingWard: "Bến Nghé",
+      shippingDistrict: "Quận 1",
+      shippingProvince: "TP. Hồ Chí Minh",
+      shippingCountryCode: "VN",
+      shippingPostalCode: null,
+      note: body.note,
+      payments: [{ method: 1, status: 0 }],
+      totalQuantity: total(items.map(({ quantity }) => quantity)),
+      // Like the Backend: UTC without the "Z".
+      createdAt: "2026-12-20T10:08:39.769",
     };
     orders.set(body.checkoutRequestId, order);
     items = [];
     return send(201, order);
+  }
+  if (url.pathname.startsWith("/api/orders")) {
+    const [, , , orderId, action] = url.pathname.split("/");
+    if (!orderId) return send(200, { items: [...orders.values()], totalPages: 1 });
+    const order = [...orders.values()].find((value) => value.orderId === orderId);
+    if (!order) return send(404, { detail: "ORDER_NOT_FOUND" });
+    if (action === "cancel") order.status = 5;
+    return send(200, order);
   }
   if (request.method === "GET") {
     return send(200, {

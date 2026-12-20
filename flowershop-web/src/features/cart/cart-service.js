@@ -1,6 +1,6 @@
 import { isHttpsUrl } from "@/features/products/product-image-service";
 import { requestPrivateApi } from "@/lib/api/private-client";
-import { isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
+import { isAmount, isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 
 // The Backend stores a 32-bit quantity; the real limit is the stock, which only it knows.
@@ -9,8 +9,6 @@ export const MAX_QUANTITY = 2147483647;
 export function isQuantity(value) {
   return Number.isInteger(value) && value >= 1 && value <= MAX_QUANTITY;
 }
-
-const isAmount = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
 
 function mapCartItem(value) {
   if (

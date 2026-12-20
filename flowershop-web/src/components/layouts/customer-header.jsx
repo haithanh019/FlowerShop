@@ -6,7 +6,7 @@ import CartCount from "@/features/cart/cart-count";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
-import { ACCOUNT_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
+import { ACCOUNT_LINKS, CUSTOMER_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
 import { cn } from "@/utils/cn";
@@ -66,7 +66,7 @@ function AccountMenu() {
     session?.role === "Admin"
       ? [{ href: "/admin", label: "Quản trị cửa hàng" }]
       : session?.role === "Customer"
-        ? [{ href: "/account", label: "Tài khoản khách hàng" }]
+        ? CUSTOMER_LINKS
         : ACCOUNT_LINKS;
   function closeOnEscape(event) {
     if (event.key === "Escape" && event.currentTarget.open) {

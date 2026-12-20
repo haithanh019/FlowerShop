@@ -1,0 +1,156 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import OrderDetail from "@/features/orders/order-detail";
+import OrderList from "@/features/orders/order-list";
+import { mapOrderDetail, mapOrderPage } from "@/features/orders/order-service";
+import { createQueryClient } from "@/lib/query/query-client";
+import { notify } from "@/lib/ui/notify";
+
+const accountId = "10000000-0000-4000-8000-000000000001";
+const orderId = "60000001-0000-4000-8000-000000000001";
+vi.mock("@/providers/auth-provider", () => ({ useAuth: () => ({ refreshSession: vi.fn() }) }));
+vi.mock("@/lib/ui/notify", () => ({ notify: vi.fn() }));
+
+const base = {
+  orderId,
+  orderCode: "FS-TEST",
+  status: 0,
+  totalAmount: 180000,
+  createdAt: "2026-12-20T20:30:00.1",
+};
+const summary = { ...base, paymentMethod: 1, paymentStatus: 0, totalQuantity: 2 };
+const detail = {
+  ...base,
+  recipientName: "Người Nhận",
+  recipientPhone: "0912345678",
+  shippingAddressLine: "1 Lê Lợi",
+  shippingWard: "Bến Nghé",
+  shippingDistrict: "Quận 1",
+  shippingProvince: "TP. Hồ Chí Minh",
+  shippingCountryCode: "VN",
+  shippingPostalCode: null,
+  note: null,
+  subtotal: 200000,
+  shippingFee: 0,
+  discountAmount: 20000,
+  items: [
+    {
+      productId: "50000001-0000-4000-8000-000000000001",
+      productName: "Bó hoa 1",
+      unitPrice: 100000,
+      quantity: 2,
+      lineTotal: 200000,
+    },
+  ],
+  payments: [{ method: 1, status: 0 }],
+};
+let responses;
+
+beforeEach(() => {
+  vi.mocked(notify).mockReset();
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+  };
+  responses = {
+    "orders.list": () => Response.json({ items: [summary], totalPages: 3 }),
+    "orders.detail": () => Response.json(detail),
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path) => responses[path.split(/[/?]/)[3]]()),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function show(ui) {
+  render(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>);
+}
+const cancelCalls = () => fetch.mock.calls.filter(([path]) => path.includes("orders.cancel"));
+async function confirmCancel() {
+  fireEvent.click(await screen.findByRole("button", { name: "Hủy đơn hàng" }));
+  const confirm = screen.getByRole("button", { name: "Xác nhận hủy" });
+  fireEvent.click(confirm);
+  fireEvent.click(confirm);
+}
+
+it("reads the time as UTC and rejects unknown statuses", () => {
+  expect(mapOrderDetail(detail).createdAt).toBe("2026-12-20T20:30:00.1Z");
+  expect(mapOrderDetail({ ...detail, createdAt: "2026-12-20T20:30:00Z" }).createdAt).toBe(
+    "2026-12-20T20:30:00Z",
+  );
+  expect(() => mapOrderDetail({ ...detail, status: 9 })).toThrow(TypeError);
+  expect(() => mapOrderPage({ items: [{ ...summary, createdAt: null }], totalPages: 1 })).toThrow(
+    TypeError,
+  );
+  expect(mapOrderDetail({ ...detail, payments: [] }).payment).toBeNull();
+});
+
+it("lists orders in Vietnam time with links for every page", async () => {
+  show(<OrderList accountId={accountId} page={2} />);
+  expect(await screen.findByRole("link", { name: "FS-TEST" })).toHaveAttribute(
+    "href",
+    `/orders/${orderId}`,
+  );
+  expect(screen.getByText(/21\/12\/2026/)).toBeInTheDocument();
+  expect(screen.getByText("Chờ xác nhận")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Trang trước" })).toHaveAttribute("href", "/orders");
+  expect(screen.getByRole("link", { name: "Trang tiếp theo" })).toHaveAttribute(
+    "href",
+    "/orders?page=3",
+  );
+  expect(fetch.mock.calls[0][0]).toBe("/api/private/orders.list?page=2&pageSize=10");
+});
+
+it("offers the shop for an empty history", async () => {
+  responses["orders.list"] = () => Response.json({ items: [], totalPages: 0 });
+  show(<OrderList accountId={accountId} page={1} />);
+  expect(await screen.findByRole("link", { name: "Xem sản phẩm" })).toHaveAttribute(
+    "href",
+    "/products",
+  );
+});
+
+it("cancels a pending order once and shows the new status", async () => {
+  responses["orders.cancel"] = () => {
+    responses["orders.detail"] = () => Response.json({ ...detail, status: 5 });
+    return Response.json({ orderId });
+  };
+  show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText(/180\.000\s*₫/)).toBeInTheDocument();
+  await confirmCancel();
+  expect(await screen.findByText("Đã hủy")).toBeInTheDocument();
+  await waitFor(() => {
+    expect(notify).toHaveBeenCalledWith("success", "Đã hủy đơn hàng.");
+  });
+  expect(cancelCalls()).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Hủy đơn hàng" })).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+});
+
+it("shows the real status when the shop confirmed the order first", async () => {
+  responses["orders.cancel"] = () => {
+    responses["orders.detail"] = () => Response.json({ ...detail, status: 1 });
+    return Response.json({ status: 409, code: "INVALID_ORDER_STATUS_TRANSITION" }, { status: 409 });
+  };
+  show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  await confirmCancel();
+  expect(await screen.findByText("Đã xác nhận")).toBeInTheDocument();
+  await waitFor(() => {
+    expect(notify).toHaveBeenCalledWith("error", expect.stringContaining("đã được xử lý"));
+  });
+  expect(screen.queryByRole("button", { name: "Hủy đơn hàng" })).not.toBeInTheDocument();
+});
+
+it("explains an order that does not exist", async () => {
+  responses["orders.detail"] = () =>
+    Response.json({ status: 404, code: "ORDER_NOT_FOUND" }, { status: 404 });
+  show(<OrderDetail accountId={accountId} orderId={orderId} />);
+  expect(await screen.findByText("Không tìm thấy đơn hàng này.")).toBeInTheDocument();
+});

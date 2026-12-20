@@ -17,6 +17,10 @@ export function isNonBlankString(value) {
   return typeof value === "string" && value.trim() !== "";
 }
 
+export function isAmount(value) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
 export function mapODataCollection(payload, mapItem, entity) {
   if (
     !isRecord(payload) ||

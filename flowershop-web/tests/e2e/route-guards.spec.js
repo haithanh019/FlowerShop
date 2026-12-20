@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
-const customerPaths = ["/account", "/cart", "/checkout"];
+const customerPaths = ["/account", "/cart", "/checkout", "/orders"];
 const adminPaths = [
   "/admin",
   "/admin/categories",

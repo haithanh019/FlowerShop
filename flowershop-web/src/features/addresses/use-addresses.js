@@ -17,8 +17,8 @@ export function useAddresses(accountId) {
 }
 
 function useAddressMutation(accountId, name, mutationFn) {
-  const refreshKey = getAddressesQueryOptions(accountId).queryKey;
-  return usePrivateMutation(accountId, name, { mutationFn, refreshKey });
+  const refreshKeys = [getAddressesQueryOptions(accountId).queryKey];
+  return usePrivateMutation(accountId, name, { mutationFn, refreshKeys });
 }
 
 export function useSaveAddress(accountId) {

@@ -17,8 +17,8 @@ export function useCart(accountId) {
 }
 
 function useCartMutation(accountId, name, mutationFn) {
-  const refreshKey = getCartQueryOptions(accountId).queryKey;
-  return usePrivateMutation(accountId, name, { mutationFn, refreshKey });
+  const refreshKeys = [getCartQueryOptions(accountId).queryKey];
+  return usePrivateMutation(accountId, name, { mutationFn, refreshKeys });
 }
 
 export function useAddCartItem(accountId) {

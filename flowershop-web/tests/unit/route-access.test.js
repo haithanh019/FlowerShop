@@ -5,6 +5,16 @@ describe("protected route decisions", () => {
   it("preserves only exact protected paths", () => {
     for (const path of Object.keys(ROUTE_ROLES)) expect(safeReturnTo(path)).toBe(path);
   });
+  it("accepts an order page only with an exact order id", () => {
+    const path = "/orders/60000001-0000-4000-8000-000000000001";
+    expect(safeReturnTo(path)).toBe(path);
+    expect(routeRedirect(path, null)).toBe(`/login?next=${encodeURIComponent(path)}`);
+    expect(routeRedirect(path, { role: "Customer" })).toBeNull();
+    expect(routeRedirect(path, { role: "Admin" })).toBe("/forbidden");
+    for (const value of [`${path}/`, `${path}?x=1`, `${path}\n`, "/orders/1", "/orders/../admin"]) {
+      expect(safeReturnTo(value)).toBeNull();
+    }
+  });
   it("rejects external, encoded, malformed and unknown destinations", () => {
     for (const value of [
       "https://evil.example",

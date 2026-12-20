@@ -110,4 +110,16 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   expect(requests[1]).toBe(requests[0]);
   await page.goto("/checkout");
   await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
+
+  await page.goto("/orders");
+  await page.getByRole("main").getByRole("listitem").getByRole("link").click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+  await expect(page.getByText("Chờ xác nhận")).toBeVisible();
+  // 10:08 UTC is 17:08 in Vietnam.
+  await expect(page.getByText(/17:08/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Hủy đơn hàng" }).click();
+  await page.getByRole("button", { name: "Xác nhận hủy" }).click();
+  await expect(page.getByText("Đã hủy", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hủy đơn hàng" })).toHaveCount(0);
 });

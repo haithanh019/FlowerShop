@@ -1,19 +1,10 @@
 import { DISCOUNT_TYPE } from "@/constants/enums";
+import { mapOrderItems, mapPrice } from "@/features/orders/order-dto";
 import { ApiError } from "@/lib/api/api-error";
 import { requestPrivateApi } from "@/lib/api/private-client";
-import { isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
+import { isAmount, isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
-
-const isAmount = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
-
-function mapPrice(value) {
-  const { subtotal, shippingFee, discountAmount, totalAmount } = value;
-  if (![subtotal, shippingFee, discountAmount, totalAmount].every(isAmount)) {
-    throw new TypeError("Invalid price from the API");
-  }
-  return { subtotal, shippingFee, discountAmount, totalAmount };
-}
 
 export function mapVoucherQuote(value) {
   if (!isRecord(value) || !isNonBlankString(value.voucherCode)) {
@@ -54,30 +45,13 @@ export function mapVoucherPage(value) {
 }
 
 export function mapOrderResult(value) {
-  if (
-    !isRecord(value) ||
-    !isGuid(value.orderId) ||
-    !isNonBlankString(value.orderCode) ||
-    !Array.isArray(value.items) ||
-    !value.items.every(
-      (item) =>
-        isRecord(item) &&
-        isGuid(item.productId) &&
-        isNonBlankString(item.productName) &&
-        Number.isInteger(item.quantity) &&
-        isAmount(item.lineTotal),
-    )
-  ) {
+  if (!isRecord(value) || !isGuid(value.orderId) || !isNonBlankString(value.orderCode)) {
     throw new TypeError("Invalid checkout result from the API");
   }
   return Object.freeze({
+    orderId: value.orderId,
     orderCode: value.orderCode,
-    items: value.items.map(({ productId, productName, quantity, lineTotal }) => ({
-      productId,
-      productName,
-      quantity,
-      lineTotal,
-    })),
+    items: mapOrderItems(value.items),
     ...mapPrice(value),
   });
 }

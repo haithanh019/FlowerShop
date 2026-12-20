@@ -36,7 +36,7 @@ const SECTIONS = [
   {
     title: "Đặt hàng",
     content:
-      "Đăng nhập, thêm hoa vào giỏ hàng, sau đó chọn địa chỉ nhận hoa và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Cửa hàng nhận thanh toán bằng tiền mặt khi nhận hoa.",
+      "Đăng nhập, thêm hoa vào giỏ hàng, sau đó chọn địa chỉ nhận hoa và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Cửa hàng nhận thanh toán bằng tiền mặt khi nhận hoa. Đơn đã đặt nằm trong mục “Đơn hàng của tôi” và có thể hủy khi cửa hàng chưa xác nhận.",
   },
   {
     title: "Liên hệ",

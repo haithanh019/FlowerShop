@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import OrderDetail from "@/features/orders/order-detail";
 import OrderList from "@/features/orders/order-list";
-import { mapOrderDetail, mapOrderPage } from "@/features/orders/order-service";
+import { mapOrderDetail, mapOrderSummary } from "@/features/orders/order-service";
 import { createQueryClient } from "@/lib/query/query-client";
 import { notify } from "@/lib/ui/notify";
 
@@ -86,9 +86,7 @@ it("reads the time as UTC and rejects unknown statuses", () => {
     "2026-12-20T20:30:00Z",
   );
   expect(() => mapOrderDetail({ ...detail, status: 9 })).toThrow(TypeError);
-  expect(() => mapOrderPage({ items: [{ ...summary, createdAt: null }], totalPages: 1 })).toThrow(
-    TypeError,
-  );
+  expect(() => mapOrderSummary({ ...summary, createdAt: null })).toThrow(TypeError);
   expect(mapOrderDetail({ ...detail, payments: [] }).payment).toBeNull();
 });
 

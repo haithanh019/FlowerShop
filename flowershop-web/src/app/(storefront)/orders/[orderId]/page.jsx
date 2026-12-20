@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import OrderDetail from "@/features/orders/order-detail";
-import { orderPath } from "@/lib/auth/route-access";
+import { detailPath } from "@/lib/auth/route-access";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
 
 export const metadata = { title: "Chi tiết đơn hàng", robots: { index: false, follow: false } };
 
 export default async function OrderDetailPage({ params }) {
   const { orderId } = await params;
-  const path = orderPath(orderId);
+  const path = detailPath("/orders", orderId);
   if (!path) notFound();
   const accountId = await requireRouteRole(path);
   return (

@@ -14,18 +14,19 @@ export const ROUTE_ROLES = Object.freeze({
   "/admin/reviews": "Admin",
 });
 
-// The only protected pages with a parameter. The exact form keeps the return path local.
-const ORDER_PATH = /^\/orders\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Protected pages with one record id. The exact form keeps the return path local.
+const DETAIL_PATH =
+  /^(\/orders|\/admin\/orders)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function orderPath(orderId) {
-  const path = `/orders/${orderId}`;
-  return ORDER_PATH.test(path) ? path : null;
+export function detailPath(base, id) {
+  const path = `${base}/${id}`;
+  return DETAIL_PATH.test(path) ? path : null;
 }
 
 function routeRole(path) {
   if (typeof path !== "string") return null;
-  if (Object.hasOwn(ROUTE_ROLES, path)) return ROUTE_ROLES[path];
-  return ORDER_PATH.test(path) ? ROUTE_ROLES["/orders"] : null;
+  const base = DETAIL_PATH.exec(path)?.[1] ?? path;
+  return Object.hasOwn(ROUTE_ROLES, base) ? ROUTE_ROLES[base] : null;
 }
 
 export function safeReturnTo(value) {

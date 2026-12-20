@@ -1,24 +1,10 @@
 import { REVIEW_STATUS } from "@/constants/enums";
 import { REVIEW_PAGE_SIZE } from "@/features/reviews/review-service";
+import { mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
 import { isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
-
-function mapPage(value, mapItem) {
-  if (
-    !isRecord(value) ||
-    !Array.isArray(value.items) ||
-    !Number.isSafeInteger(value.totalPages) ||
-    value.totalPages < 0
-  ) {
-    throw new TypeError("Invalid review page from the API");
-  }
-  return Object.freeze({
-    items: Object.freeze(value.items.map(mapItem)),
-    totalPages: value.totalPages,
-  });
-}
 
 export function mapEligibleItem(value) {
   if (

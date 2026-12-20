@@ -5,6 +5,7 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
 } from "@/features/orders/order-labels";
+import { isCount, mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
 import { isAmount, isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
@@ -12,7 +13,6 @@ import { parseApiDateTime } from "@/utils/date-time";
 
 export const ORDER_PAGE_SIZE = 10;
 
-const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
 const isOptional = (value, labels) => value === null || Object.hasOwn(labels, value);
 
 // Orders are stored in UTC, but this API sends the time without the "Z".
@@ -40,7 +40,7 @@ function mapOrderHeader(value) {
   };
 }
 
-function mapOrderSummary(value) {
+export function mapOrderSummary(value) {
   const header = mapOrderHeader(value);
   if (!isCount(value.totalQuantity) || !isAmount(value.totalAmount)) {
     throw new TypeError("Invalid order summary from the API");
@@ -49,16 +49,6 @@ function mapOrderSummary(value) {
     ...header,
     totalQuantity: value.totalQuantity,
     totalAmount: value.totalAmount,
-  });
-}
-
-export function mapOrderPage(value) {
-  if (!isRecord(value) || !Array.isArray(value.items) || !isCount(value.totalPages)) {
-    throw new TypeError("Invalid order list from the API");
-  }
-  return Object.freeze({
-    items: Object.freeze(value.items.map(mapOrderSummary)),
-    totalPages: value.totalPages,
   });
 }
 
@@ -121,12 +111,13 @@ export function getOrdersQueryOptions(accountId, page) {
   return {
     queryKey: [...ordersKey(accountId), "list", page],
     queryFn: async ({ signal }) =>
-      mapOrderPage(
+      mapPage(
         await requestPrivateApi("orders.list", {
           accountId,
           query: { page, pageSize: ORDER_PAGE_SIZE },
           signal,
         }),
+        mapOrderSummary,
       ),
   };
 }

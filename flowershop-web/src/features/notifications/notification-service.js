@@ -1,21 +1,21 @@
+import { isCount, mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
-import { orderPath } from "@/lib/auth/route-access";
+import { detailPath } from "@/lib/auth/route-access";
 import { isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
 
 const NOTIFICATION_PAGE_SIZE = 10;
-const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
 
 // Links stay inside this website. Anything else is shown as text only.
 function mapTarget({ orderId, targetUrl }) {
-  if (isGuid(orderId)) return orderPath(orderId);
+  if (isGuid(orderId)) return detailPath("/orders", orderId);
   return typeof targetUrl === "string" && /^\/(?:[\w-]+(?:\/[\w-]+)*)?$/.test(targetUrl)
     ? targetUrl
     : null;
 }
 
-function mapNotification(value) {
+export function mapNotification(value) {
   if (
     !isRecord(value) ||
     !isGuid(value.notificationId) ||
@@ -36,16 +36,6 @@ function mapNotification(value) {
   });
 }
 
-export function mapNotificationPage(value) {
-  if (!isRecord(value) || !Array.isArray(value.items) || !isCount(value.totalPages)) {
-    throw new TypeError("Invalid notification list from the API");
-  }
-  return Object.freeze({
-    items: Object.freeze(value.items.map(mapNotification)),
-    totalPages: value.totalPages,
-  });
-}
-
 export function notificationsKey(accountId) {
   return privateQueryKey(accountId, "notifications");
 }
@@ -54,12 +44,13 @@ export function getNotificationsQueryOptions(accountId, { page, unreadOnly }) {
   return {
     queryKey: [...notificationsKey(accountId), "list", unreadOnly, page],
     queryFn: async ({ signal }) =>
-      mapNotificationPage(
+      mapPage(
         await requestPrivateApi("notifications.list", {
           accountId,
           query: { page, pageSize: NOTIFICATION_PAGE_SIZE, ...(unreadOnly && { isRead: false }) },
           signal,
         }),
+        mapNotification,
       ),
   };
 }

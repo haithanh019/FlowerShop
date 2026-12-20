@@ -5,6 +5,7 @@ import { handleAddressFixture } from "./address-fixture.mjs";
 import { handleCartFixture } from "./cart-fixture.mjs";
 import { handleReviewFixture } from "./review-fixture.mjs";
 import { handleNotificationFixture } from "./notification-fixture.mjs";
+import { handleAdminFixture } from "./admin-fixture.mjs";
 import { readCatalogFixture } from "./catalog-fixture.mjs";
 
 const profile = (userId, changes) => ({
@@ -49,6 +50,10 @@ const server = createServer(
     }
     if (/^\/api\/(cart|vouchers|orders)/.test(url.pathname)) {
       void handleCartFixture(request, response, url);
+      return;
+    }
+    if (url.pathname.startsWith("/api/admin/")) {
+      void handleAdminFixture(request, response, url);
       return;
     }
     if (url.pathname.startsWith("/api/notifications")) {

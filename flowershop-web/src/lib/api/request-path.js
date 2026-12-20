@@ -38,6 +38,11 @@ const PRIVATE_KEYS = new Set([
   "notifications.unreadCount",
   "notifications.markRead",
   "notifications.markAllRead",
+  "adminOrders.list",
+  "adminOrders.detail",
+  "adminOrders.updateStatus",
+  "adminOrders.confirmCod",
+  "adminOrders.cancel",
 ]);
 
 export const ACCOUNT_HEADER = "X-FlowerShop-Account";

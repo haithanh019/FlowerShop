@@ -1,0 +1,86 @@
+import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
+import { mapOrderDetail, mapOrderSummary, ORDER_PAGE_SIZE } from "@/features/orders/order-service";
+import { mapPage } from "@/lib/api/page-dto";
+import { requestPrivateApi } from "@/lib/api/private-client";
+import { isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
+import { privateQueryKey } from "@/lib/query/private-cache";
+
+// Same steps as OrderStatusTransitionPolicy. The Backend checks every change again.
+const NEXT_STEPS = Object.freeze({
+  [ORDER_STATUS.Pending]: { status: ORDER_STATUS.Confirmed, label: "Xác nhận đơn" },
+  [ORDER_STATUS.Confirmed]: { status: ORDER_STATUS.Preparing, label: "Bắt đầu chuẩn bị" },
+  [ORDER_STATUS.Preparing]: { status: ORDER_STATUS.Shipping, label: "Bắt đầu giao hàng" },
+  [ORDER_STATUS.Shipping]: { status: ORDER_STATUS.Delivered, label: "Xác nhận đã giao" },
+});
+
+// Cash is recorded while the order is on its way, and before it counts as delivered.
+export function needsCodCollection({ status, payment }) {
+  return status === ORDER_STATUS.Shipping && payment?.status === PAYMENT_STATUS.Pending;
+}
+
+export function getNextStep(order) {
+  return needsCodCollection(order) ? null : (NEXT_STEPS[order.status] ?? null);
+}
+
+export function canAdminCancel({ status }) {
+  return status === ORDER_STATUS.Pending || status === ORDER_STATUS.Confirmed;
+}
+
+function mapAdminSummary(value) {
+  const order = mapOrderSummary(value);
+  if (!isNonBlankString(value.customerEmail) || !isNonBlankString(value.recipientName)) {
+    throw new TypeError("Invalid admin order from the API");
+  }
+  const { customerEmail, recipientName } = value;
+  return Object.freeze({ ...order, customerEmail, recipientName });
+}
+
+export function mapAdminOrder(value) {
+  if (!isRecord(value) || !isNonBlankString(value.customerEmail)) {
+    throw new TypeError("Invalid admin order from the API");
+  }
+  return Object.freeze({ customerEmail: value.customerEmail, order: mapOrderDetail(value.order) });
+}
+
+export function adminOrdersKey(accountId) {
+  return privateQueryKey(accountId, "admin-orders");
+}
+
+export function getAdminOrdersQueryOptions(accountId, { status, code, page }) {
+  return {
+    queryKey: [...adminOrdersKey(accountId), "list", { status, code, page }],
+    queryFn: async ({ signal }) =>
+      mapPage(
+        await requestPrivateApi("adminOrders.list", {
+          accountId,
+          query: {
+            page,
+            pageSize: ORDER_PAGE_SIZE,
+            ...(status !== undefined && { status }),
+            ...(code && { orderCodeKeyword: code }),
+          },
+          signal,
+        }),
+        mapAdminSummary,
+      ),
+  };
+}
+
+export function getAdminOrderQueryOptions(accountId, orderId) {
+  return {
+    queryKey: [...adminOrdersKey(accountId), "detail", orderId],
+    queryFn: async ({ signal }) =>
+      mapAdminOrder(
+        await requestPrivateApi("adminOrders.detail", { accountId, params: { orderId }, signal }),
+      ),
+  };
+}
+
+// action: updateStatus (with the new status), confirmCod or cancel.
+export async function changeOrder(accountId, { action, orderId, status }) {
+  await requestPrivateApi(`adminOrders.${action}`, {
+    accountId,
+    params: { orderId },
+    ...(status !== undefined && { body: { status } }),
+  });
+}

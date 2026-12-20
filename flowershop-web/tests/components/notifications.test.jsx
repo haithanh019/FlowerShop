@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import NotificationList from "@/features/notifications/notification-list";
-import { mapNotificationPage } from "@/features/notifications/notification-service";
+import { mapNotification } from "@/features/notifications/notification-service";
 import { createQueryClient } from "@/lib/query/query-client";
 import { notify } from "@/lib/ui/notify";
 
@@ -49,16 +49,13 @@ function show(props) {
 const writes = () => fetch.mock.calls.filter(([, { method }]) => method !== "GET");
 
 it("keeps links inside the website", () => {
-  const href = (change) =>
-    mapNotificationPage({ items: [{ ...item, ...change }], totalPages: 1 }).items[0].href;
+  const href = (change) => mapNotification({ ...item, ...change }).href;
   expect(href({})).toBe(`/orders/${orderId}`);
   expect(href({ orderId: null, targetUrl: "/products" })).toBe("/products");
   for (const targetUrl of ["//evil.example", "https://evil.example", "/a?b", "/..", null]) {
     expect(href({ orderId: null, targetUrl })).toBeNull();
   }
-  expect(() => mapNotificationPage({ items: [{ ...item, isRead: 1 }], totalPages: 1 })).toThrow(
-    TypeError,
-  );
+  expect(() => mapNotification({ ...item, isRead: 1 })).toThrow(TypeError);
 });
 
 it("filters and pages through the URL", async () => {

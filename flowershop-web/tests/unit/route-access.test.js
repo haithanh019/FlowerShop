@@ -15,6 +15,12 @@ describe("protected route decisions", () => {
       expect(safeReturnTo(value)).toBeNull();
     }
   });
+  it("accepts an admin order page for administrators only", () => {
+    const path = "/admin/orders/60000001-0000-4000-8000-000000000001";
+    expect(routeRedirect(path, { role: "Admin" })).toBeNull();
+    expect(routeRedirect(path, { role: "Customer" })).toBe("/forbidden");
+    expect(safeReturnTo(path.replace("orders", "reviews"))).toBeNull();
+  });
   it("rejects external, encoded, malformed and unknown destinations", () => {
     for (const value of [
       "https://evil.example",

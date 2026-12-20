@@ -12,13 +12,10 @@ import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
 import { cn } from "@/utils/cn";
 import { formatDateTime } from "@/utils/date-time";
+import { buildListHref } from "@/utils/list-href";
 
-function listHref(unreadOnly, page = 1) {
-  const query = new URLSearchParams();
-  if (unreadOnly) query.set("unread", "1");
-  if (page > 1) query.set("page", String(page));
-  return query.size ? `/notifications?${query}` : "/notifications";
-}
+const listHref = (unreadOnly, page) =>
+  buildListHref("/notifications", { unread: unreadOnly ? "1" : undefined, page });
 
 export default function NotificationList({ accountId, page, unreadOnly }) {
   const query = useNotifications(accountId, { page, unreadOnly });

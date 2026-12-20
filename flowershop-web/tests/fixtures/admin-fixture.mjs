@@ -1,0 +1,81 @@
+import { Buffer } from "node:buffer";
+import { inspectFixtureToken } from "./auth-fixture.mjs";
+
+// In memory for one Playwright run. Only admin-*.spec.js files may change it.
+const order = {
+  orderId: "61000000-0000-4000-8000-000000000001",
+  orderCode: "FS-ADMIN",
+  status: 0,
+  recipientName: "Người Nhận",
+  recipientPhone: "0912345678",
+  shippingAddressLine: "1 Lê Lợi",
+  shippingWard: "Bến Nghé",
+  shippingDistrict: "Quận 1",
+  shippingProvince: "TP. Hồ Chí Minh",
+  shippingCountryCode: "VN",
+  shippingPostalCode: null,
+  note: null,
+  subtotal: 450000,
+  shippingFee: 0,
+  discountAmount: 0,
+  totalAmount: 450000,
+  items: [
+    {
+      productId: "30000000-0000-4000-8000-000000000002",
+      productName: "Hoa quản trị",
+      unitPrice: 450000,
+      quantity: 1,
+      lineTotal: 450000,
+    },
+  ],
+  payments: [{ method: 1, status: 0 }],
+  createdAt: "2026-12-20T10:08:39",
+};
+const customerEmail = "customer@example.test";
+
+function handleOrders({ method, action, body, query }) {
+  const [payment] = order.payments;
+  if (action === "status") {
+    if (body.status !== order.status + 1)
+      return [409, { detail: "INVALID_ORDER_STATUS_TRANSITION" }];
+    if (body.status === 4 && payment.status !== 2)
+      return [409, { detail: "COD_PAYMENT_NOT_SETTLED" }];
+    order.status = body.status;
+    return [200, {}];
+  }
+  if (action === "payments") {
+    payment.status = 2;
+    return [200, {}];
+  }
+  if (method !== "GET") return [404, {}];
+  if (action === "detail") return [200, { customerUserId: order.orderId, customerEmail, order }];
+  const status = query.get("status");
+  const items =
+    status === null || Number(status) === order.status
+      ? [{ ...order, customerEmail, totalQuantity: 1 }]
+      : [];
+  return [200, { items, totalPages: items.length }];
+}
+
+const handlers = { orders: handleOrders };
+
+export async function handleAdminFixture(request, response, url) {
+  const token = request.headers.authorization?.replace(/^Bearer /, "") ?? "";
+  const { status } = inspectFixtureToken(token, "Admin");
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
+  const [resource, id, action = id && "detail"] = url.pathname.split("/").slice(3);
+  const [code, data] =
+    status === 200
+      ? (handlers[resource]?.({
+          method: request.method,
+          id,
+          action,
+          body,
+          query: url.searchParams,
+        }) ?? [404, {}])
+      : [status, {}];
+  response.writeHead(code, { "Content-Type": "application/json" });
+  response.end(JSON.stringify(data));
+}

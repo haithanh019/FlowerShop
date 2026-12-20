@@ -8,7 +8,7 @@ namespace FlowerShop.IntegrationTests.Application;
 public sealed class OrderFinancialConsistencyTests
 {
     [Fact]
-    public void ValidCodPayment_RequiresExactlyOneMatchingPayment()
+    public void ValidPayment_RequiresExactlyOneMatchingPayment()
     {
         var order = new Order
         {
@@ -24,30 +24,33 @@ public sealed class OrderFinancialConsistencyTests
             Currency = "VND"
         };
 
-        Assert.True(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.True(OrderFinancialConsistency.HasValidPayment(
             order, [payment]));
-        Assert.False(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.False(OrderFinancialConsistency.HasValidPayment(
             order, []));
-        Assert.False(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.False(OrderFinancialConsistency.HasValidPayment(
             order, [payment, payment]));
 
         payment.Amount = 120000m;
-        Assert.False(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.False(OrderFinancialConsistency.HasValidPayment(
             order, [payment]));
         payment.Amount = order.TotalAmount;
 
         payment.Currency = "USD";
-        Assert.False(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.False(OrderFinancialConsistency.HasValidPayment(
             order, [payment]));
         payment.Currency = "VND";
 
         payment.OrderId = Guid.NewGuid();
-        Assert.False(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.False(OrderFinancialConsistency.HasValidPayment(
             order, [payment]));
         payment.OrderId = order.Id;
 
         payment.Method = PaymentMethod.BankTransfer;
-        Assert.False(OrderFinancialConsistency.HasValidCodPayment(
+        Assert.True(OrderFinancialConsistency.HasValidPayment(
+            order, [payment]));
+        payment.Method = PaymentMethod.VNPay;
+        Assert.False(OrderFinancialConsistency.HasValidPayment(
             order, [payment]));
     }
 

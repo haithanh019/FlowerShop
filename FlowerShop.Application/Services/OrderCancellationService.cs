@@ -58,9 +58,15 @@ public sealed class OrderCancellationService(
 
                 var payments = await unitOfWork.GetRepository<Payment>().FindAsync(
                     x => x.OrderId == orderId, trackChanges: true, cancellationToken: ct);
-                if (!OrderFinancialConsistency.HasValidCodPayment(order, payments) ||
-                    payments[0].Status != PaymentStatus.Pending || payments[0].PaidAt.HasValue)
+                if (!OrderFinancialConsistency.HasValidPayment(order, payments) ||
+                    !CanCancelPayment(payments[0]))
                     throw Conflict("PAYMENT_NOT_CANCELLABLE");
+                var payment = payments[0];
+                // A transfer of another amount never settles the payment, but it is still money to return.
+                var hasMoney = payment.Status == PaymentStatus.Paid ||
+                    (PaymentLifecyclePolicy.IsOnline(payment.Method) &&
+                     await unitOfWork.GetRepository<PaymentAttempt>().GetByAsync(
+                         x => x.PaymentId == payment.Id && x.ReceivedAmount > 0m, cancellationToken: ct) is not null);
 
                 var orderItems = await unitOfWork.GetRepository<OrderItem>().FindAsync(
                     x => x.OrderId == orderId, cancellationToken: ct);
@@ -81,9 +87,12 @@ public sealed class OrderCancellationService(
                 var previousStatus = order.Status;
                 order.Status = OrderStatus.Cancelled;
                 order.UpdatedAt = now;
-                payments[0].Status = PaymentStatus.Cancelled;
-                payments[0].UpdatedAt = now;
+                payment.Status = hasMoney ? PaymentStatus.RefundPending : PaymentStatus.Cancelled;
+                payment.UpdatedAt = now;
                 await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, now, ct);
+                if (hasMoney)
+                    await OrderNotificationWriter.StagePaymentAsync(unitOfWork, order,
+                        NotificationEventKind.RefundPending, now, ct);
 
                 // Keep VoucherId, fingerprint, monetary snapshots and cart unchanged.
                 // UnitOfWork saves and commits, or rolls back all writes on failure.
@@ -120,6 +129,14 @@ public sealed class OrderCancellationService(
         if (!await voucherUsageWrite.TryDecrementAsync(voucherId, voucher.UsedCount, ct))
             throw Conflict("VOUCHER_USAGE_RESTORATION_FAILED");
     }
+
+    // Collected COD stays with the shop's own process; received online money is returned instead.
+    private static bool CanCancelPayment(Payment payment) => payment.Status switch
+    {
+        PaymentStatus.Pending => !payment.PaidAt.HasValue,
+        PaymentStatus.Paid => PaymentLifecyclePolicy.IsOnline(payment.Method) && payment.PaidAt.HasValue,
+        _ => false
+    };
 
     private static BusinessException Conflict(string code) => new(BusinessErrorType.Conflict, code);
 }

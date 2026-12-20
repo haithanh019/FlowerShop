@@ -25,7 +25,7 @@ public sealed class PaymentConfiguration
 
             table.HasCheckConstraint(
                 "CK_Payments_Status_Valid",
-                "[Status] BETWEEN 0 AND 5");
+                "[Status] BETWEEN 0 AND 6");
         });
 
         // Payment Method
@@ -60,6 +60,9 @@ public sealed class PaymentConfiguration
         builder.Property(x => x.PaidAt)
             .HasPrecision(3);
 
+        builder.Property(x => x.ExpiresAt)
+            .HasPrecision(3);
+
         // Relationship: Order (1) -> Payment (N)
         builder.HasOne(x => x.Order)
             .WithMany(x => x.Payments)
@@ -88,11 +91,17 @@ public sealed class PaymentConfiguration
             .HasDatabaseName(
                 "UX_Payments_Method_TransactionId");
 
+        // Unpaid online orders by deadline
+        builder.HasIndex(x => x.ExpiresAt)
+            .HasFilter("[Status] = 0 AND [ExpiresAt] IS NOT NULL")
+            .HasDatabaseName(
+                "IX_Payments_Pending_ExpiresAt");
+
         // Only one settled Payment per Order
         builder.HasIndex(
                 x => x.OrderId,
                 "UX_Payments_OneSettledPerOrder")
             .IsUnique()
-            .HasFilter("[Status] IN (2, 5)");
+            .HasFilter("[Status] IN (2, 5, 6)");
     }
 }

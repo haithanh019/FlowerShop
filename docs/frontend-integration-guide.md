@@ -56,7 +56,7 @@ Address default is a separate PATCH, not an arbitrary field in address creation/
 |---|---|
 | OrderStatus | 0 Pending, 1 Confirmed, 2 Preparing, 3 Shipping, 4 Delivered, 5 Cancelled |
 | PaymentMethod | 0 Unknown, 1 CashOnDelivery, 2 BankTransfer, 3 VNPay, 4 MoMo; only 1 supported by checkout |
-| PaymentStatus | 0 Pending, 1 Processing, 2 Paid, 3 Failed, 4 Cancelled, 5 Refunded |
+| PaymentStatus | 0 Pending, 1 Processing, 2 Paid, 3 Failed, 4 Cancelled, 5 Refunded, 6 RefundPending |
 | DiscountType | 1 Percentage, 2 FixedAmount |
 | VoucherAvailabilityStatus | 0 Inactive, 1 Upcoming, 2 Available, 3 Expired, 4 Exhausted (derived) |
 | VoucherSortOrder | 0 Newest, 1 Oldest, 2 CodeAscending, 3 CodeDescending |

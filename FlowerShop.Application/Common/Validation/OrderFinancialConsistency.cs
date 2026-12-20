@@ -1,15 +1,15 @@
 using FlowerShop.Domain.Entities;
-using FlowerShop.Domain.Enums;
+using FlowerShop.Domain.Policies;
 
 namespace FlowerShop.Application.Common.Validation;
 
 /// <summary>
-/// Validates persisted COD financial snapshots before state-changing actions.
+/// Validates persisted financial snapshots before state-changing actions.
 /// The status-specific permissions are intentionally enforced by the caller.
 /// </summary>
 public static class OrderFinancialConsistency
 {
-    public static bool HasValidCodPayment(
+    public static bool HasValidPayment(
         Order order,
         IReadOnlyList<Payment> payments)
     {
@@ -21,7 +21,7 @@ public static class OrderFinancialConsistency
 
         var payment = payments[0];
         return payment.OrderId == order.Id &&
-               payment.Method == PaymentMethod.CashOnDelivery &&
+               PaymentLifecyclePolicy.IsSupported(payment.Method) &&
                payment.Currency == "VND" &&
                order.TotalAmount > 0m &&
                payment.Amount == order.TotalAmount;

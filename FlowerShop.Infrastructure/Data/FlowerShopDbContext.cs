@@ -30,6 +30,7 @@ public class FlowerShopDbContext : DbContext
 
     // Payment
     public DbSet<Payment> Payments { get; set; } = null!;
+    public DbSet<PaymentAttempt> PaymentAttempts { get; set; } = null!;
 
     // Review
     public DbSet<Review> Reviews { get; set; } = null!;

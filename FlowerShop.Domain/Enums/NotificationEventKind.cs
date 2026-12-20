@@ -8,5 +8,9 @@ public enum NotificationEventKind
     OrderShipping = 4,
     OrderDelivered = 5,
     OrderCancelled = 6,
-    CodPaymentCollected = 7
+    CodPaymentCollected = 7,
+    PaymentReceived = 8,
+    PaymentFailed = 9,
+    RefundPending = 10,
+    PaymentRefunded = 11
 }

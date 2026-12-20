@@ -1,4 +1,5 @@
 using FlowerShop.Application.Common.Exceptions;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Services;
@@ -103,7 +104,8 @@ public sealed class NotificationEventIntegrationTests
         var db = sp.GetRequiredService<FlowerShopDbContext>();
         var wrapper = new FailAfterSaveUnitOfWork(sp.GetRequiredService<IUnitOfWork>(), db, f.Customer.Id);
         var service = new CheckoutService(wrapper, sp.GetRequiredService<IProductStockRepository>(),
-            sp.GetRequiredService<ICheckoutPricingService>(), sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true));
+            sp.GetRequiredService<ICheckoutPricingService>(), sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            sp.GetRequiredService<OnlinePaymentSettings>());
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => service.CheckoutAsync(f.Customer.Id, request));
         Assert.Equal("FORCED_NOTIFICATION_ROLLBACK", ex.Message);
         Assert.True(wrapper.ObservedNotification);

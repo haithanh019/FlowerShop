@@ -21,6 +21,7 @@ export const PAYMENT_STATUS = Object.freeze({
   Failed: 3,
   Cancelled: 4,
   Refunded: 5,
+  RefundPending: 6,
 });
 export const DISCOUNT_TYPE = Object.freeze({ Percentage: 1, FixedAmount: 2 });
 export const VOUCHER_AVAILABILITY_STATUS = Object.freeze({
@@ -52,6 +53,10 @@ export const NOTIFICATION_EVENT_KIND = Object.freeze({
   OrderDelivered: 5,
   OrderCancelled: 6,
   CodPaymentCollected: 7,
+  PaymentReceived: 8,
+  PaymentFailed: 9,
+  RefundPending: 10,
+  PaymentRefunded: 11,
 });
 export const USER_ROLE = Object.freeze({ Customer: 0, Admin: 1 });
 

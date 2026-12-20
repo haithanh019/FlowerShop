@@ -20,7 +20,7 @@ public sealed class NotificationSchemaTests
                 Enum.GetValues<NotificationEventKind>())
             {
                 var type =
-                    kind == NotificationEventKind.CodPaymentCollected
+                    kind >= NotificationEventKind.CodPaymentCollected
                         ? NotificationType.Payment
                         : NotificationType.Order;
 
@@ -38,7 +38,7 @@ public sealed class NotificationSchemaTests
                 .Where(x => x.OrderId == order.Id)
                 .ToListAsync();
 
-            Assert.Equal(7, notifications.Count);
+            Assert.Equal(11, notifications.Count);
             Assert.All(
                 notifications,
                 x => Assert.Equal(user.Id, x.UserId));
@@ -80,6 +80,8 @@ public sealed class NotificationSchemaTests
     [InlineData(true, 0, 1)]
     [InlineData(true, 999, 1)]
     [InlineData(true, 7, 1)]
+    [InlineData(true, 8, 1)]
+    [InlineData(true, 12, 2)]
     [InlineData(true, 1, 2)]
     [InlineData(true, 1, 3)]
     [InlineData(true, 1, 4)]

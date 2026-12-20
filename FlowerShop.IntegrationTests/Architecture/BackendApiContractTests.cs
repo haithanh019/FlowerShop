@@ -115,13 +115,16 @@ public sealed class BackendApiContractTests
         Assert.Equal(1, (int)PaymentMethod.CashOnDelivery);
         Assert.Equal(new[] { 0, 1, 2, 3, 4, 5 }, new[] { (int)OrderStatus.Pending, (int)OrderStatus.Confirmed,
             (int)OrderStatus.Preparing, (int)OrderStatus.Shipping, (int)OrderStatus.Delivered, (int)OrderStatus.Cancelled });
-        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5 }, new[] { (int)PaymentStatus.Pending, (int)PaymentStatus.Processing,
-            (int)PaymentStatus.Paid, (int)PaymentStatus.Failed, (int)PaymentStatus.Cancelled, (int)PaymentStatus.Refunded });
+        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6 }, new[] { (int)PaymentStatus.Pending, (int)PaymentStatus.Processing,
+            (int)PaymentStatus.Paid, (int)PaymentStatus.Failed, (int)PaymentStatus.Cancelled, (int)PaymentStatus.Refunded,
+            (int)PaymentStatus.RefundPending });
         Assert.Equal(new[] { 0, 1, 2 }, new[] { (int)ReviewStatus.Published, (int)ReviewStatus.Hidden, (int)ReviewStatus.Deleted });
         Assert.Equal(new[] { 1, 2 }, new[] { (int)DiscountType.Percentage, (int)DiscountType.FixedAmount });
-        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6, 7 }, new[] { (int)NotificationEventKind.OrderPlaced, (int)NotificationEventKind.OrderConfirmed,
+        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }, new[] { (int)NotificationEventKind.OrderPlaced, (int)NotificationEventKind.OrderConfirmed,
             (int)NotificationEventKind.OrderPreparing, (int)NotificationEventKind.OrderShipping, (int)NotificationEventKind.OrderDelivered,
-            (int)NotificationEventKind.OrderCancelled, (int)NotificationEventKind.CodPaymentCollected });
+            (int)NotificationEventKind.OrderCancelled, (int)NotificationEventKind.CodPaymentCollected,
+            (int)NotificationEventKind.PaymentReceived, (int)NotificationEventKind.PaymentFailed,
+            (int)NotificationEventKind.RefundPending, (int)NotificationEventKind.PaymentRefunded });
     }
 
     private static void AssertFields(JsonElement json, params string[] fields) => Assert.Equal(fields.OrderBy(x => x, StringComparer.Ordinal),

@@ -30,6 +30,16 @@ internal static class OrderNotificationWriter
             occurredAtUtc, cancellationToken);
     }
 
+    // The caller has already decided the payment result; the order status is not changed by it.
+    internal static Task StagePaymentAsync(IUnitOfWork unitOfWork, Order order,
+        NotificationEventKind kind, DateTime occurredAtUtc, CancellationToken cancellationToken)
+        => IsPaymentEvent(kind) && kind != NotificationEventKind.CodPaymentCollected
+            ? StageAsync(unitOfWork, order, kind, occurredAtUtc, cancellationToken)
+            : throw new InvalidOperationException("NOTIFICATION_EVENT_KIND_INVALID");
+
+    private static bool IsPaymentEvent(NotificationEventKind kind)
+        => kind >= NotificationEventKind.CodPaymentCollected;
+
     private static Task StageAsync(IUnitOfWork unitOfWork, Order order,
         NotificationEventKind kind, DateTime occurredAtUtc, CancellationToken cancellationToken)
     {
@@ -47,6 +57,10 @@ internal static class OrderNotificationWriter
             NotificationEventKind.OrderDelivered => ("Đơn hàng đã được giao", $"Đơn hàng {order.OrderCode} đã được giao thành công."),
             NotificationEventKind.OrderCancelled => ("Đơn hàng đã bị hủy", $"Đơn hàng {order.OrderCode} đã được hủy."),
             NotificationEventKind.CodPaymentCollected => ("Đã ghi nhận thanh toán COD", $"Cửa hàng đã ghi nhận thanh toán COD cho đơn hàng {order.OrderCode}."),
+            NotificationEventKind.PaymentReceived => ("Đã nhận thanh toán", $"Cửa hàng đã nhận thanh toán cho đơn hàng {order.OrderCode}."),
+            NotificationEventKind.PaymentFailed => ("Thanh toán chưa hoàn tất", $"Đơn hàng {order.OrderCode} chưa được thanh toán đúng hạn."),
+            NotificationEventKind.RefundPending => ("Đang chờ hoàn tiền", $"Cửa hàng sẽ hoàn lại số tiền bạn đã trả cho đơn hàng {order.OrderCode}."),
+            NotificationEventKind.PaymentRefunded => ("Đã hoàn tiền", $"Cửa hàng đã hoàn tiền cho đơn hàng {order.OrderCode}."),
             _ => throw new InvalidOperationException("NOTIFICATION_EVENT_KIND_INVALID")
         };
         // SQL datetime2(3) stores UTC values without their DateTime.Kind.
@@ -56,7 +70,7 @@ internal static class OrderNotificationWriter
         {
             UserId = order.UserId,
             OrderId = order.Id,
-            Type = kind == NotificationEventKind.CodPaymentCollected
+            Type = IsPaymentEvent(kind)
                 ? NotificationType.Payment : NotificationType.Order,
             EventKind = kind,
             Title = title,

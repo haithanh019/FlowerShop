@@ -55,6 +55,10 @@ const labels = {
     OrderDelivered: "Đơn hàng đã giao",
     OrderCancelled: "Đơn hàng đã hủy",
     CodPaymentCollected: "Đã thu tiền COD",
+    PaymentReceived: "Đã nhận thanh toán",
+    PaymentFailed: "Thanh toán chưa hoàn tất",
+    RefundPending: "Đang chờ hoàn tiền",
+    PaymentRefunded: "Đã hoàn tiền",
   },
   UserRole: { Customer: "Khách hàng", Admin: "Quản trị viên" },
 };

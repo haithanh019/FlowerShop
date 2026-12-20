@@ -23,6 +23,11 @@ public class Payment : BaseEntity
     // Payment Time
     public DateTime? PaidAt { get; set; }
 
-    // Navigation Property
+    // Online only: an unpaid order is kept until this time.
+    public DateTime? ExpiresAt { get; set; }
+
+    // Navigation Properties
     public Order Order { get; set; } = null!;
+    public ICollection<PaymentAttempt> Attempts { get; set; }
+        = new List<PaymentAttempt>();
 }

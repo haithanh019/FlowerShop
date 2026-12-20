@@ -7,5 +7,7 @@ public enum PaymentStatus
     Paid = 2,
     Failed = 3,
     Cancelled = 4,
-    Refunded = 5
+    Refunded = 5,
+    // Money was received for an order that is cancelled; an Admin must return it.
+    RefundPending = 6
 }

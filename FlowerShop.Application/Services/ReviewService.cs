@@ -140,7 +140,7 @@ public sealed class ReviewService(
             throw Conflict("ORDER_NOT_DELIVERED");
         var payments = await unitOfWork.GetRepository<Payment>().FindAsync(
             x => x.OrderId == order.Id, cancellationToken: ct);
-        if (!OrderFinancialConsistency.HasValidCodPayment(order, payments) ||
+        if (!OrderFinancialConsistency.HasValidPayment(order, payments) ||
             payments[0].Status != PaymentStatus.Paid || !payments[0].PaidAt.HasValue)
             throw Conflict("ORDER_PAYMENT_STATE_INVALID");
         var items = await unitOfWork.GetRepository<OrderItem>().FindAsync(

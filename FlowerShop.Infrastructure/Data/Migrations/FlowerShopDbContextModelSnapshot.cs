@@ -17,7 +17,7 @@ namespace FlowerShop.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -177,7 +177,7 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                     b.ToTable("Notifications", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Notifications_OrderEvent", "(\r\n    ([OrderId] IS NULL\r\n        AND [EventKind] IS NULL)\r\n    OR\r\n    (\r\n        [OrderId] IS NOT NULL\r\n        AND [EventKind] IS NOT NULL\r\n        AND\r\n        (\r\n            ([Type] = 1\r\n                AND [EventKind] IN (1, 2, 3, 4, 5, 6))\r\n            OR\r\n            ([Type] = 2\r\n                AND [EventKind] = 7)\r\n        )\r\n    )\r\n)");
+                            t.HasCheckConstraint("CK_Notifications_OrderEvent", "(\r\n    ([OrderId] IS NULL\r\n        AND [EventKind] IS NULL)\r\n    OR\r\n    (\r\n        [OrderId] IS NOT NULL\r\n        AND [EventKind] IS NOT NULL\r\n        AND\r\n        (\r\n            ([Type] = 1\r\n                AND [EventKind] IN (1, 2, 3, 4, 5, 6))\r\n            OR\r\n            ([Type] = 2\r\n                AND [EventKind] IN (7, 8, 9, 10, 11))\r\n        )\r\n    )\r\n)");
 
                             t.HasCheckConstraint("CK_Notifications_Type", "[Type] IN (1, 2, 3, 4)");
                         });
@@ -369,6 +369,10 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(3)");
 
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<string>("FailureReason")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -396,6 +400,10 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("IX_Payments_Pending_ExpiresAt")
+                        .HasFilter("[Status] = 0 AND [ExpiresAt] IS NOT NULL");
+
                     b.HasIndex("Method", "ProviderTransactionId")
                         .IsUnique()
                         .HasDatabaseName("UX_Payments_Method_TransactionId")
@@ -406,7 +414,7 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                     b.HasIndex(new[] { "OrderId" }, "UX_Payments_OneSettledPerOrder")
                         .IsUnique()
-                        .HasFilter("[Status] IN (2, 5)");
+                        .HasFilter("[Status] IN (2, 5, 6)");
 
                     b.ToTable("Payments", null, t =>
                         {
@@ -414,7 +422,69 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                             t.HasCheckConstraint("CK_Payments_Method_Valid", "[Method] IN (1, 2, 3, 4)");
 
-                            t.HasCheckConstraint("CK_Payments_Status_Valid", "[Status] BETWEEN 0 AND 5");
+                            t.HasCheckConstraint("CK_Payments_Status_Valid", "[Status] BETWEEN 0 AND 6");
+                        });
+                });
+
+            modelBuilder.Entity("FlowerShop.Domain.Entities.PaymentAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CheckoutUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("ReceivedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long>("Reference")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TransactionReference")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PaymentAttempts_Reference");
+
+                    b.HasIndex(new[] { "PaymentId" }, "UX_PaymentAttempts_OneOpenPerPayment")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0");
+
+                    b.ToTable("PaymentAttempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentAttempts_Amounts_Positive", "[Amount] > 0 AND ([ReceivedAmount] IS NULL OR [ReceivedAmount] > 0)");
+
+                            t.HasCheckConstraint("CK_PaymentAttempts_Reference_Positive", "[Reference] > 0");
+
+                            t.HasCheckConstraint("CK_PaymentAttempts_Status_Valid", "[Status] IN (0, 1, 2)");
                         });
                 });
 
@@ -586,9 +656,9 @@ namespace FlowerShop.Infrastructure.Data.Migrations
 
                     b.ToTable("Reviews", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Reviews_Moderation_Metadata", "(([ModeratedAt] IS NULL AND [ModeratedByUserId] IS NULL AND [ModerationReason] IS NULL)\n OR ([ModeratedAt] IS NOT NULL AND [ModeratedByUserId] IS NOT NULL))");
+                            t.HasCheckConstraint("CK_Reviews_Moderation_Metadata", "(([ModeratedAt] IS NULL AND [ModeratedByUserId] IS NULL AND [ModerationReason] IS NULL)\r\n OR ([ModeratedAt] IS NOT NULL AND [ModeratedByUserId] IS NOT NULL))");
 
-                            t.HasCheckConstraint("CK_Reviews_Moderation_Status", "(([Status] = 0 AND [ModerationReason] IS NULL)\n OR ([Status] = 1 AND [ModeratedAt] IS NOT NULL AND [ModeratedByUserId] IS NOT NULL\n     AND [ModerationReason] IS NOT NULL AND LEN(LTRIM(RTRIM([ModerationReason]))) > 0)\n OR ([Status] = 2 AND ([ModerationReason] IS NULL OR LEN(LTRIM(RTRIM([ModerationReason]))) > 0)))");
+                            t.HasCheckConstraint("CK_Reviews_Moderation_Status", "(([Status] = 0 AND [ModerationReason] IS NULL)\r\n OR ([Status] = 1 AND [ModeratedAt] IS NOT NULL AND [ModeratedByUserId] IS NOT NULL\r\n     AND [ModerationReason] IS NOT NULL AND LEN(LTRIM(RTRIM([ModerationReason]))) > 0)\r\n OR ([Status] = 2 AND ([ModerationReason] IS NULL OR LEN(LTRIM(RTRIM([ModerationReason]))) > 0)))");
 
                             t.HasCheckConstraint("CK_Reviews_Rating_Range", "[Rating] BETWEEN 1 AND 5");
 
@@ -908,6 +978,17 @@ namespace FlowerShop.Infrastructure.Data.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("FlowerShop.Domain.Entities.PaymentAttempt", b =>
+                {
+                    b.HasOne("FlowerShop.Domain.Entities.Payment", "Payment")
+                        .WithMany("Attempts")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+                });
+
             modelBuilder.Entity("FlowerShop.Domain.Entities.Product", b =>
                 {
                     b.HasOne("FlowerShop.Domain.Entities.Category", "Category")
@@ -995,6 +1076,11 @@ namespace FlowerShop.Infrastructure.Data.Migrations
             modelBuilder.Entity("FlowerShop.Domain.Entities.OrderItem", b =>
                 {
                     b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("FlowerShop.Domain.Entities.Payment", b =>
+                {
+                    b.Navigation("Attempts");
                 });
 
             modelBuilder.Entity("FlowerShop.Domain.Entities.Product", b =>

@@ -1,4 +1,5 @@
 using FlowerShop.Application.Common.Exceptions;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Services;
@@ -180,7 +181,8 @@ public sealed class OrderVoucherCancellationTests
         Assert.True(sp.GetRequiredService<CheckoutVoucherRollout>().Enabled);
         var service = new CheckoutService(sp.GetRequiredService<IUnitOfWork>(),
             sp.GetRequiredService<IProductStockRepository>(), sp.GetRequiredService<ICheckoutPricingService>(),
-            sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true));
+            sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            sp.GetRequiredService<OnlinePaymentSettings>());
         return await service.CheckoutAsync(s.Customer.Id, new CheckoutRequestDto
         {
             CheckoutRequestId = Guid.NewGuid(), ShippingAddressId = s.Address.Id,

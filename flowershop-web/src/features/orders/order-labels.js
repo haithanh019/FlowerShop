@@ -24,4 +24,5 @@ export const PAYMENT_STATUS_LABELS = Object.freeze({
   [PAYMENT_STATUS.Failed]: "Thanh toán thất bại",
   [PAYMENT_STATUS.Cancelled]: "Đã hủy thanh toán",
   [PAYMENT_STATUS.Refunded]: "Đã hoàn tiền",
+  [PAYMENT_STATUS.RefundPending]: "Đang chờ hoàn tiền",
 });

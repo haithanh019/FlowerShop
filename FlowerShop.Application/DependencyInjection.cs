@@ -1,3 +1,4 @@
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Interfaces.Services;
@@ -42,7 +43,10 @@ public static class DependencyInjection
         services.AddSingleton(new CheckoutVoucherRollout(true));
         // Free delivery unless the host configures a fee.
         services.AddSingleton(new ShippingPolicy(0m, null));
+        // Online orders are refused until the host connects a payment gateway.
+        services.AddSingleton(new OnlinePaymentSettings(false, OnlinePaymentSettings.DefaultHoldTime));
         services.AddScoped<ICheckoutService, CheckoutService>();
+        services.AddScoped<IOnlinePaymentSettlementService, OnlinePaymentSettlementService>();
         services.AddScoped<IAdminOrderStatusService, AdminOrderStatusService>();
         services.AddScoped<IOrderCancellationService, OrderCancellationService>();
         services.AddScoped<ICodPaymentSettlementService, CodPaymentSettlementService>();

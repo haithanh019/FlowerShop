@@ -80,14 +80,14 @@ public sealed class AdminOrderStatusService(
 
 
                 // Validate payment before allowing order progression.
-                // The MVP supports one COD payment per order.
+                // Every order has exactly one payment.
                 var payments = await unitOfWork
                     .GetRepository<Payment>()
                     .FindAsync(
                         x => x.OrderId == orderId,
                         cancellationToken: ct);
 
-                if (!OrderFinancialConsistency.HasValidCodPayment(
+                if (!OrderFinancialConsistency.HasValidPayment(
                         order, payments) ||
                     payments[0].Status is not (
                         PaymentStatus.Pending or PaymentStatus.Paid))
@@ -98,16 +98,21 @@ public sealed class AdminOrderStatusService(
                 }
 
 
-                // Before delivery, COD must remain unpaid.
-                // A Paid payment or an unexpected PaidAt timestamp
-                // indicates an inconsistent order/payment snapshot.
+                // Before delivery, COD must remain unpaid and an online
+                // order must be paid. Anything else is an inconsistent
+                // snapshot or an online order still waiting for money.
                 if (targetStatus != OrderStatus.Delivered &&
-                    (payments[0].Status != PaymentStatus.Pending ||
-                     payments[0].PaidAt.HasValue))
+                    !PaymentLifecyclePolicy.CanPrepareOrder(
+                        payments[0].Method,
+                        payments[0].Status,
+                        payments[0].PaidAt))
                 {
                     throw new BusinessException(
                         BusinessErrorType.Conflict,
-                        "ORDER_PAYMENT_STATE_INVALID");
+                        PaymentLifecyclePolicy.IsOnline(payments[0].Method) &&
+                        payments[0].Status == PaymentStatus.Pending
+                            ? "ONLINE_PAYMENT_NOT_RECEIVED"
+                            : "ORDER_PAYMENT_STATE_INVALID");
                 }
 
                 // Validate persisted OrderItems before progression.
@@ -127,11 +132,10 @@ public sealed class AdminOrderStatusService(
                 }
 
 
-                // Delivered requires confirmed COD collection.
-                // Do not mark an Order as delivered while COD
-                // is unpaid or PaidAt is missing.
+                // Delivered requires the money. Do not mark an Order as
+                // delivered while it is unpaid or PaidAt is missing.
                 if (targetStatus == OrderStatus.Delivered &&
-                    !CodPaymentLifecyclePolicy.CanMarkDelivered(
+                    !PaymentLifecyclePolicy.CanMarkDelivered(
                         order.Status,
                         payments[0].Method,
                         payments[0].Status,

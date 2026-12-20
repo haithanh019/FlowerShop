@@ -6,6 +6,7 @@ using System.Net.Http.Json;
 using FlowerShop.Application.Common.Concurrency;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Idempotency;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.DTOs.Auth;
 using FlowerShop.Application.DTOs.Orders;
@@ -471,7 +472,8 @@ public sealed class CheckoutPricingIntegrationTests
         uow, services.GetRequiredService<IProductStockRepository>(),
         services.GetRequiredService<ICheckoutPricingService>(),
         services.GetRequiredService<IVoucherUsageWriteRepository>(),
-        new CheckoutVoucherRollout(true));
+        new CheckoutVoucherRollout(true),
+        services.GetRequiredService<OnlinePaymentSettings>());
 
     private static async Task<CheckoutResultDto> RunRedemptionAsync(TestState s, CheckoutRequestDto request)
     {

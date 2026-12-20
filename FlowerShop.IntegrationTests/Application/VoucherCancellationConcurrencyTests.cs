@@ -1,6 +1,7 @@
 using FlowerShop.Application.Common.Concurrency;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Idempotency;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.DTOs.Vouchers;
@@ -251,7 +252,8 @@ public sealed class VoucherCancellationConcurrencyTests
                     });
                 var service = new CheckoutService(uow, sp.GetRequiredService<IProductStockRepository>(),
                     sp.GetRequiredService<ICheckoutPricingService>(),
-                    sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true));
+                    sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            sp.GetRequiredService<OnlinePaymentSettings>());
                 var replay = await service.CheckoutAsync(s.Alice.User.Id, request);
                 Assert.Equal(1, uow.Calls);
                 Assert.True(replay.IsReplay);
@@ -314,7 +316,8 @@ public sealed class VoucherCancellationConcurrencyTests
             sp.GetRequiredService<IUserAccessService>(), sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<ShippingPolicy>());
         var service = new CheckoutService(uow, sp.GetRequiredService<IProductStockRepository>(), pricing,
-            sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true));
+            sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            sp.GetRequiredService<OnlinePaymentSettings>());
         return await service.CheckoutAsync(shopper.User.Id, request);
     }
 

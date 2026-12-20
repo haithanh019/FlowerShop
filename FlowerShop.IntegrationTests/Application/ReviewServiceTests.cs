@@ -125,7 +125,7 @@ public sealed class ReviewServiceTests
     [InlineData("amount")]
     [InlineData("multiple")]
     [InlineData("missing")]
-    [InlineData("non-cod")]
+    [InlineData("wrong-method")]
     public async Task Create_InvalidPayment_ShouldFail(string scenario)
     {
         await WithDatabaseAsync(async s =>
@@ -141,7 +141,7 @@ public sealed class ReviewServiceTests
                         Currency = "VND", Method = PaymentMethod.CashOnDelivery, Status = PaymentStatus.Pending });
                     await s.Db.SaveChangesAsync(); s.Db.ChangeTracker.Clear(); break;
                 case "missing": await payments.ExecuteDeleteAsync(); break;
-                case "non-cod": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Method, PaymentMethod.BankTransfer)); break;
+                case "wrong-method": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Method, PaymentMethod.VNPay)); break;
                 default: throw new InvalidOperationException(scenario);
             }
             await ExpectAsync(() => CreateAsync(s), BusinessErrorType.Conflict, "ORDER_PAYMENT_STATE_INVALID");

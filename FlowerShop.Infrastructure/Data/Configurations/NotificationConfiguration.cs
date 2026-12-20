@@ -35,7 +35,7 @@ public sealed class NotificationConfiguration
                                 AND [EventKind] IN (1, 2, 3, 4, 5, 6))
                             OR
                             ([Type] = 2
-                                AND [EventKind] = 7)
+                                AND [EventKind] IN (7, 8, 9, 10, 11))
                         )
                     )
                 )

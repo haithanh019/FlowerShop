@@ -13,12 +13,13 @@ public sealed class BackendDatabaseSchemaTests
         "20261117124704_AddCheckoutRequestFingerprint",
         "20261124130728_AddVoucherUsageCompositeIndex",
         "20261130052813_AddReviewModerationSupport",
-        "20261130102622_AddNotificationOrderEventSupport"
+        "20261130102622_AddNotificationOrderEventSupport",
+        "20261220140333_AddOnlinePaymentSupport"
     ];
 
     private static readonly string[] ExpectedTables =
     ["CartItems", "Carts", "Categories", "Notifications", "OrderItems", "Orders",
-        "Payments", "ProductImages", "Products", "Reviews", "UserAddresses", "Users", "Vouchers"];
+        "PaymentAttempts", "Payments", "ProductImages", "Products", "Reviews", "UserAddresses", "Users", "Vouchers"];
 
     [Fact]
     public void Model_ShouldMatchReviewedMigrationSnapshot()

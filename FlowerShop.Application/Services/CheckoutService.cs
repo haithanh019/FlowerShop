@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using FlowerShop.Application.Common.Notifications;
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Idempotency;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.Common.Validation;
 using FlowerShop.Application.DTOs.Orders;
@@ -10,6 +11,7 @@ using FlowerShop.Domain.Entities;
 using FlowerShop.Domain.Enums;
 using FlowerShop.Domain.Interfaces;
 using FlowerShop.Domain.Interfaces.Repositories;
+using FlowerShop.Domain.Policies;
 
 namespace FlowerShop.Application.Services;
 
@@ -18,7 +20,8 @@ public sealed class CheckoutService(
     IProductStockRepository stockRepository,
     ICheckoutPricingService pricingService,
     IVoucherUsageWriteRepository voucherUsage,
-    CheckoutVoucherRollout rollout)
+    CheckoutVoucherRollout rollout,
+    OnlinePaymentSettings onlinePayments)
     : ICheckoutService
 {
     public async Task<CheckoutResultDto> CheckoutAsync(
@@ -35,6 +38,7 @@ public sealed class CheckoutService(
         var orderCode = $"FS-{dto.CheckoutRequestId:N}";
         var fingerprint = CheckoutRequestFingerprint.Compute(dto);
         var voucherCode = VoucherInputPolicy.NormalizeCode(dto.VoucherCode);
+        var isOnline = PaymentLifecyclePolicy.IsOnline(dto.PaymentMethod);
 
         return await unitOfWork.ExecuteInLockedTransactionAsync(
             $"flower-shop:cart:{userId:N}",
@@ -73,7 +77,7 @@ public sealed class CheckoutService(
                     var previousPayments = await unitOfWork.GetRepository<Payment>().FindAsync(
                         x => x.OrderId == existingOrder.Id, cancellationToken: ct);
 
-                    if (!OrderFinancialConsistency.HasValidCodPayment(existingOrder, previousPayments) ||
+                    if (!OrderFinancialConsistency.HasValidPayment(existingOrder, previousPayments) ||
                         !OrderFinancialConsistency.HasValidOrderItems(existingOrder, previousItems))
                         throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_ORDER_DATA_INCOMPLETE");
 
@@ -87,6 +91,9 @@ public sealed class CheckoutService(
                         existingOrder.Subtotal, existingOrder.ShippingFee, existingOrder.DiscountAmount,
                         existingOrder.TotalAmount, previousResultItems, existingOrder.CreatedAt, IsReplay: true);
                 }
+
+                if (isOnline && !onlinePayments.Enabled)
+                    throw new BusinessException(BusinessErrorType.Conflict, "ONLINE_PAYMENT_NOT_ENABLED");
 
                 // Emergency rollout guard: block new voucher redemption only.
                 if (voucherCode is not null && !rollout.Enabled)
@@ -151,6 +158,10 @@ public sealed class CheckoutService(
                 if (dto.ExpectedTotalAmount is { } shownTotal && shownTotal != price.TotalAmount)
                     throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_TOTAL_CHANGED");
 
+                // Bank transfers have no amounts below 1 VND.
+                if (isOnline && !decimal.IsInteger(price.TotalAmount))
+                    throw new BusinessException(BusinessErrorType.Conflict, "ONLINE_PAYMENT_AMOUNT_NOT_SUPPORTED");
+
                 if (voucherCode is null)
                 {
                     if (prepared.VoucherId is not null || prepared.ExpectedUsedCount is not null ||
@@ -204,13 +215,15 @@ public sealed class CheckoutService(
                     [
                         new Payment
                         {
-                            Method = PaymentMethod.CashOnDelivery,
+                            Method = dto.PaymentMethod,
                             Status = PaymentStatus.Pending,
                             Amount = price.TotalAmount,
                             Currency = "VND"
                         }
                     ]
                 };
+                if (isOnline)
+                    order.Payments.Single().ExpiresAt = order.CreatedAt + onlinePayments.HoldTime;
                 await unitOfWork.GetRepository<Order>().AddAsync(order, ct);
                 await OrderNotificationWriter.StageStatusAsync(unitOfWork, order, order.CreatedAt, ct);
 
@@ -222,7 +235,7 @@ public sealed class CheckoutService(
                 var resultItems = orderItems.Select(x => new OrderItemDto(x.ProductId,
                     x.ProductName, x.UnitPrice, x.Quantity, x.LineTotal)).ToArray();
                 return new CheckoutResultDto(order.Id, order.OrderCode, order.Status,
-                    PaymentMethod.CashOnDelivery, PaymentStatus.Pending, order.Subtotal,
+                    dto.PaymentMethod, PaymentStatus.Pending, order.Subtotal,
                     order.ShippingFee, order.DiscountAmount, order.TotalAmount, resultItems, order.CreatedAt);
             }, cancellationToken);
     }

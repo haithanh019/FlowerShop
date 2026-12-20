@@ -1,5 +1,6 @@
 using FlowerShop.Application.Common.Exceptions;
 using FlowerShop.Application.Common.Idempotency;
+using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.DTOs.Vouchers;
@@ -259,7 +260,8 @@ public sealed class CheckoutVoucherIntegrationTests
         if (pricingGate is not null)
             pricing = new GatedPricing(pricing, pricingGate);
         return new CheckoutService(uow, stock ?? sp.GetRequiredService<IProductStockRepository>(),
-            pricing, sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true));
+            pricing, sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            sp.GetRequiredService<OnlinePaymentSettings>());
     }
 
     private static async Task<CheckoutResultDto> RunAsync(State s, Shopper shopper, CheckoutRequestDto request,

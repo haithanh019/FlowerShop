@@ -4,10 +4,10 @@ using Xunit;
 
 namespace FlowerShop.IntegrationTests.Domain;
 
-public sealed class CodPaymentLifecyclePolicyTests
+public sealed class PaymentLifecyclePolicyTests
 {
     [Fact]
-    public void Policy_ShouldEnforceCodSettlementLifecycle()
+    public void Policy_ShouldEnforceSettlementLifecycle()
     {
         var paidAt = DateTime.UtcNow;
 
@@ -25,7 +25,7 @@ public sealed class CodPaymentLifecyclePolicyTests
 
                         Assert.Equal(
                             canCollect,
-                            CodPaymentLifecyclePolicy.CanConfirmCollection(
+                            PaymentLifecyclePolicy.CanConfirmCollection(
                                 orderStatus,
                                 paymentMethod,
                                 paymentStatus,
@@ -34,14 +34,26 @@ public sealed class CodPaymentLifecyclePolicyTests
                         // Expected permission to complete delivery.
                         var canDeliver =
                             orderStatus == OrderStatus.Shipping &&
-                            paymentMethod == PaymentMethod.CashOnDelivery &&
+                            paymentMethod is PaymentMethod.CashOnDelivery or PaymentMethod.BankTransfer &&
                             paymentStatus == PaymentStatus.Paid &&
                             paidAtUtc.HasValue;
 
                         Assert.Equal(
                             canDeliver,
-                            CodPaymentLifecyclePolicy.CanMarkDelivered(
+                            PaymentLifecyclePolicy.CanMarkDelivered(
                                 orderStatus,
+                                paymentMethod,
+                                paymentStatus,
+                                paidAtUtc));
+
+                        // COD stays unpaid before delivery; online money must be there first.
+                        var canPrepare = paymentMethod == PaymentMethod.BankTransfer
+                            ? paymentStatus == PaymentStatus.Paid && paidAtUtc.HasValue
+                            : paymentStatus == PaymentStatus.Pending && paidAtUtc is null;
+
+                        Assert.Equal(
+                            canPrepare,
+                            PaymentLifecyclePolicy.CanPrepareOrder(
                                 paymentMethod,
                                 paymentStatus,
                                 paidAtUtc));

@@ -9,4 +9,5 @@ public sealed record OrderPaymentDto(
     decimal Amount,
     string Currency,
     DateTime? PaidAt,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    DateTime? ExpiresAt);

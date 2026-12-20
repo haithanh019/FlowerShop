@@ -65,7 +65,7 @@ public sealed class CodPaymentSettlementService(
                         cancellationToken: ct);
 
                 // Validate the financial snapshot first.
-                if (!OrderFinancialConsistency.HasValidCodPayment(
+                if (!OrderFinancialConsistency.HasValidPayment(
                         order, payments))
                 {
                     throw new BusinessException(
@@ -76,7 +76,7 @@ public sealed class CodPaymentSettlementService(
                 var payment = payments[0];
 
                 // 6. Enforce COD lifecycle policy.
-                if (!CodPaymentLifecyclePolicy.CanConfirmCollection(
+                if (!PaymentLifecyclePolicy.CanConfirmCollection(
                         order.Status,
                         payment.Method,
                         payment.Status,

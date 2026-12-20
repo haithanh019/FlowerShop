@@ -156,7 +156,7 @@ public sealed class ReviewQueryServiceTests
                 case "unpaid": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Status, PaymentStatus.Pending)); break;
                 case "missing-paid-at": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.PaidAt, (DateTime?)null)); break;
                 case "wrong-currency": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Currency, "vnd")); break;
-                case "wrong-method": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Method, PaymentMethod.BankTransfer)); break;
+                case "wrong-method": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Method, PaymentMethod.VNPay)); break;
                 case "wrong-amount": await payments.ExecuteUpdateAsync(p => p.SetProperty(x => x.Amount, 1m)); break;
                 case "missing-payment": await payments.ExecuteDeleteAsync(); break;
                 case "extra-payment":

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using FlowerShop.Application.Common.Validation;
 using FlowerShop.Domain.Enums;
+using FlowerShop.Domain.Policies;
 
 namespace FlowerShop.Application.DTOs.Orders;
 
@@ -26,7 +27,7 @@ public sealed class CheckoutRequestDto : IValidatableObject
             yield return new ValidationResult("CHECKOUT_REQUEST_ID_REQUIRED", [nameof(CheckoutRequestId)]);
         if (ShippingAddressId == Guid.Empty)
             yield return new ValidationResult("SHIPPING_ADDRESS_ID_REQUIRED", [nameof(ShippingAddressId)]);
-        if (PaymentMethod != FlowerShop.Domain.Enums.PaymentMethod.CashOnDelivery)
+        if (!PaymentLifecyclePolicy.IsSupported(PaymentMethod))
             yield return new ValidationResult("PAYMENT_METHOD_NOT_SUPPORTED", [nameof(PaymentMethod)]);
 
         foreach (var error in VoucherInputPolicy.ValidateCode(VoucherCode, nameof(VoucherCode), required: false))

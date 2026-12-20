@@ -50,7 +50,8 @@ public sealed class ReviewReadRepository(FlowerShopDbContext db) : IReviewReadRe
             x.Order.UserId == userId && x.Order.Status == OrderStatus.Delivered &&
             x.Review == null && x.Order.TotalAmount > 0m && x.Order.Subtotal > 0m &&
             x.Order.Payments.Count == 1 &&
-            x.Order.Payments.Any(p => p.Method == PaymentMethod.CashOnDelivery &&
+            x.Order.Payments.Any(p =>
+                (p.Method == PaymentMethod.CashOnDelivery || p.Method == PaymentMethod.BankTransfer) &&
                 p.Status == PaymentStatus.Paid && p.PaidAt != null &&
                 EF.Functions.Collate(p.Currency, "Latin1_General_100_BIN2") == "VND" &&
                 p.Amount == x.Order.TotalAmount) &&

@@ -5,7 +5,7 @@ Configuration keys are listed in `backend-deployment-readiness.md`, endpoints in
 ## Price
 
 - `POST /api/orders/checkout/quote` returns subtotal, delivery fee, discount, total and the payment methods for that total. Checkout accepts `expectedTotalAmount` and answers 409 `CHECKOUT_TOTAL_CHANGED` when the real total differs.
-- `Shipping:Fee` applies to every order; `Shipping:FreeFrom` compares with the subtotal before the discount.
+- `Shipping:Fee` is the normal fee. `Shipping:Tiers` lowers it for larger orders, by the subtotal before the discount. The values are in `appsettings.json`.
 
 ## Bank transfer with payOS
 

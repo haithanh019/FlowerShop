@@ -70,11 +70,7 @@ public sealed class DeploymentSettings
         }
 
         // Amounts in VND. Without a fee the Application default (free delivery) applies.
-        var shippingFee = ReadMoney(configuration, "Shipping:Fee");
-        var freeFrom = ReadMoney(configuration, "Shipping:FreeFrom");
-        if (freeFrom is not null && (shippingFee is null || freeFrom == 0m))
-            throw new InvalidOperationException("Shipping:FreeFrom requires Shipping:Fee and must be above 0.");
-        var shipping = shippingFee is { } fee ? new ShippingPolicy(fee, freeFrom) : null;
+        var shipping = ReadShipping(configuration);
 
         var webAppUrl = ReadBaseUrl(configuration, "WebApp:BaseUrl", deployed);
         var payOS = ReadPayOS(configuration, webAppUrl);
@@ -182,6 +178,22 @@ public sealed class DeploymentSettings
             (uri.Scheme != Uri.UriSchemeHttps && (httpsOnly || uri.Scheme != Uri.UriSchemeHttp)))
             throw new InvalidOperationException($"{key} must be an address such as https://shop.example, without a path.");
         return uri;
+    }
+
+    private static ShippingPolicy? ReadShipping(IConfiguration configuration)
+    {
+        var fee = ReadMoney(configuration, "Shipping:Fee");
+        var previous = new ShippingTier(0m, fee ?? 0m);
+        var tiers = new List<ShippingTier>();
+        foreach (var item in configuration.GetSection("Shipping:Tiers").GetChildren())
+        {
+            // A mistake here would charge customers of larger orders more.
+            if (fee is null || ReadMoney(configuration, $"{item.Path}:From") is not { } from ||
+                ReadMoney(configuration, $"{item.Path}:Fee") is not { } tierFee || from <= previous.From || tierFee >= previous.Fee)
+                throw new InvalidOperationException("Shipping:Tiers requires Shipping:Fee, and each tier needs a higher From and a lower Fee than the one before.");
+            tiers.Add(previous = new ShippingTier(from, tierFee));
+        }
+        return fee is { } value ? new ShippingPolicy(value, [.. tiers]) : null;
     }
 
     private static decimal? ReadMoney(IConfiguration configuration, string key)

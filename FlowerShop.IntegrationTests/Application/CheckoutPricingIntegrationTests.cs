@@ -281,7 +281,7 @@ public sealed class CheckoutPricingIntegrationTests
         {
             // The cart holds 500,000 VND, so the fee applies.
             using var host = s.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-                services.Replace(ServiceDescriptor.Singleton(new ShippingPolicy(30000m, 600000m)))));
+                services.Replace(ServiceDescriptor.Singleton(new ShippingPolicy(30000m, new ShippingTier(600000m, 0m))))));
             using var client = host.CreateClient(new WebApplicationFactoryClientOptions
             {
                 BaseAddress = new Uri("https://localhost")

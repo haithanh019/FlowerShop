@@ -38,7 +38,8 @@ public sealed class BackendDeploymentTests
     {
         var settings = DeploymentSettings.Load(Config(), deployed: true);
         Assert.False(settings.VoucherRedemptionEnabled);
-        Assert.Equal(new ShippingPolicy(30000m, 500000m), settings.Shipping);
+        Assert.Equal(30000m, settings.Shipping!.Fee);
+        Assert.Equal([new ShippingTier(500000m, 15000m), new ShippingTier(1000000m, 0m)], settings.Shipping.Tiers);
         Assert.Equal(new Uri("https://shop.example.invalid"), settings.PayOS?.WebAppUrl);
         Assert.Equal((587, "shop@example.invalid"), (settings.Email!.Port, settings.Email.FromAddress));
         var policy = settings.CreateCorsPolicy();
@@ -94,7 +95,10 @@ public sealed class BackendDeploymentTests
     [InlineData("Shipping:Fee", null)]
     [InlineData("Shipping:Fee", "30.000")]
     [InlineData("Shipping:Fee", "-1")]
-    [InlineData("Shipping:FreeFrom", "0")]
+    [InlineData("Shipping:Tiers:0:From", "0")]
+    [InlineData("Shipping:Tiers:0:Fee", "30000")]
+    [InlineData("Shipping:Tiers:1:From", "500000")]
+    [InlineData("Shipping:Tiers:1:Fee", "")]
     [InlineData("Cloudinary:ApiSecret", "")]
     [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop_Test;Integrated Security=True;Encrypt=True")]
     [InlineData("ConnectionStrings:DefaultConnection", "Server=localhost;Database=FlowerShop;Integrated Security=True;Encrypt=False")]
@@ -183,7 +187,10 @@ public sealed class BackendDeploymentTests
             ["Telegram:ChatId"] = "-1001",
             ["Proxy:TrustedAddresses:0"] = "10.0.0.4",
             ["Shipping:Fee"] = "30000",
-            ["Shipping:FreeFrom"] = "500000",
+            ["Shipping:Tiers:0:From"] = "500000",
+            ["Shipping:Tiers:0:Fee"] = "15000",
+            ["Shipping:Tiers:1:From"] = "1000000",
+            ["Shipping:Tiers:1:Fee"] = "0",
             ["Cloudinary:CloudName"] = "test-only",
             ["Cloudinary:ApiKey"] = "test-only",
             ["Cloudinary:ApiSecret"] = "test-only"

@@ -43,7 +43,7 @@ public static class DependencyInjection
         // Set false to stop new redemption without disabling replay or cancellation.
         services.AddSingleton(new CheckoutVoucherRollout(true));
         // Free delivery unless the host configures a fee.
-        services.AddSingleton(new ShippingPolicy(0m, null));
+        services.AddSingleton(new ShippingPolicy(0m));
         // Online orders are refused until the host connects a payment gateway.
         services.AddSingleton(new OnlinePaymentSettings(false, OnlinePaymentSettings.DefaultHoldTime));
         services.AddScoped<ICheckoutService, CheckoutService>();

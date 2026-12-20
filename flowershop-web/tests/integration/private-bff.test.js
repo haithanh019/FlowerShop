@@ -101,6 +101,20 @@ it("exposes only the enabled private endpoints", async () => {
     "adminVouchers.updateStatus",
     "adminReviews.list",
     "adminReviews.updateStatus",
+    "adminProducts.list",
+    "adminProducts.detail",
+    "adminProducts.create",
+    "adminProducts.update",
+    "adminProducts.increaseStock",
+    "adminProducts.decreaseStock",
+    "adminProducts.images",
+    "adminProducts.uploadImage",
+    "adminProducts.setPrimaryImage",
+    "adminProducts.reorderImages",
+    "adminProducts.removeImage",
+    "adminCategories.create",
+    "adminCategories.update",
+    "adminCategories.remove",
   ];
   for (const key of Object.keys(API_ENDPOINTS).filter((name) => !enabled.includes(name))) {
     await expectRejected(await send(key), 404, "ENDPOINT_NOT_AVAILABLE");
@@ -162,4 +176,49 @@ it("reduces Backend failures to safe codes and field names", async () => {
   }
   backendRequest.mockRejectedValueOnce(new TransportError("REQUEST_TIMEOUT"));
   expect((await put()).status).toBe(504);
+});
+
+function imageForm(name = "file") {
+  const form = new FormData();
+  form.set(name, new File(["hoa"], "hoa.png", { type: "image/png" }));
+  form.set("note", "never forwarded");
+  return form;
+}
+
+function upload(body, headers) {
+  const request = new Request(`${origin}/api/private/adminProducts.uploadImage/${customerId}`, {
+    method: "POST",
+    headers: {
+      [ACCOUNT_HEADER]: adminId,
+      Cookie: `flowershop-session-dev=${fixtureToken("Admin")}`,
+      Origin: origin,
+      ...headers,
+    },
+    body,
+  });
+  return handlePrivateBff(request, ["adminProducts.uploadImage", customerId], getClient);
+}
+
+it("forwards only the file of an upload and allows more time", async () => {
+  backendRequest.mockResolvedValue({ status: 201, data: {}, retryAfter: null });
+  expect((await upload(imageForm())).status).toBe(201);
+  const { body } = backendRequest.mock.calls[0][1];
+  expect([...body.keys()]).toEqual(["file"]);
+  expect(await body.get("file").text()).toBe("hoa");
+  expect(body.get("file").type).toBe("image/png");
+  expect(getClient).toHaveBeenCalledWith({ timeoutMs: 60000 });
+});
+
+it("rejects uploads that are too large, miss the file or are not form data", async () => {
+  await expectRejected(
+    await upload(new Uint8Array(6 * 1024 * 1024 + 1), { "Content-Type": "multipart/form-data" }),
+    413,
+    "AUTH_BODY_TOO_LARGE",
+  );
+  await expectRejected(await upload(imageForm("x")), 400, "INVALID_API_REQUEST");
+  await expectRejected(
+    await upload(imageForm(), { "Content-Type": "application/json" }),
+    400,
+    "INVALID_API_REQUEST",
+  );
 });

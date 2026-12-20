@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  getAllCategoriesQueryOptions,
   getCategoriesQueryOptions,
   getCategoryByIdQueryOptions,
   getCategoryBySlugQueryOptions,
@@ -9,6 +10,10 @@ import {
 
 export function useCategories(options) {
   return useQuery(getCategoriesQueryOptions(options));
+}
+
+export function useAllCategories() {
+  return useQuery(getAllCategoriesQueryOptions());
 }
 
 export function useCategoryById(id) {

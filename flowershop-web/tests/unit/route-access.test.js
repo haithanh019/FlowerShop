@@ -17,6 +17,14 @@ describe("protected route decisions", () => {
   });
   it("accepts an admin order page for administrators only", () => {
     const path = "/admin/orders/60000001-0000-4000-8000-000000000001";
+    for (const value of [
+      path.replace("orders", "vouchers"),
+      path.replace("orders", "products"),
+      "/admin/products/new",
+    ]) {
+      expect(routeRedirect(value, { role: "Customer" })).toBe("/forbidden");
+      expect(routeRedirect(value, { role: "Admin" })).toBeNull();
+    }
     expect(routeRedirect(path, { role: "Admin" })).toBeNull();
     expect(routeRedirect(path, { role: "Customer" })).toBe("/forbidden");
     expect(safeReturnTo(path.replace("orders", "categories"))).toBeNull();

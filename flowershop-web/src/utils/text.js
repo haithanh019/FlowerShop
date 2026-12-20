@@ -1,3 +1,14 @@
+// "Bó hồng đỏ" becomes "bo-hong-do", the only form the Backend accepts in a link.
+export function slugify(value) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 // Single-line summary cut at a word boundary, for example for a meta description.
 export function truncateText(value, maxLength = 160) {
   const text = value?.replace(/\s+/g, " ").trim() ?? "";

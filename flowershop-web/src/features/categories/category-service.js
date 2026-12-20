@@ -1,5 +1,5 @@
 import { buildODataPageQuery, buildODataQuery } from "@/lib/odata/odata-query";
-import { publicQueryOptions } from "@/lib/query/public-query";
+import { publicEndpointKey, publicQueryOptions } from "@/lib/query/public-query";
 import { requestPublicApi } from "@/lib/api/public-client";
 import { ODATA_LIMITS } from "@/lib/odata/odata-schema";
 import {
@@ -71,6 +71,24 @@ export function getCategoriesQueryOptions({ page, pageSize } = {}) {
     publicQueryOptions("categories.list", { query: getCategoryPageQuery(page, pageSize) }),
     mapCategoryODataCollection,
   );
+}
+
+// Every category, for choosing one in a form.
+export function getAllCategoriesQueryOptions() {
+  return {
+    queryKey: [...publicEndpointKey("categories.list"), "all"],
+    queryFn: async ({ signal }) => {
+      const items = [];
+      for (let page = 1; page <= CATEGORY_MAX_PAGE; page += 1) {
+        const query = getCategoryPageQuery(page);
+        const { data } = await requestPublicApi("categories.list", { query, signal });
+        const result = mapCategoryODataCollection(data);
+        items.push(...result.items);
+        if (!result.items.length || items.length >= result.totalCount) break;
+      }
+      return items;
+    },
+  };
 }
 
 export function getCategoryByIdQueryOptions(id) {

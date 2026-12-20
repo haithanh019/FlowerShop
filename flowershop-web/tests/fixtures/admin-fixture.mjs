@@ -108,23 +108,23 @@ function handleReviews({ method, body }) {
 
 const handlers = { orders: handleOrders, vouchers: handleVouchers, reviews: handleReviews };
 
-export async function handleAdminFixture(request, response, url) {
+// Checks the fixture token, reads the body and answers with the [status, data] of the handler.
+export async function respondAsAdmin(request, response, handle) {
   const token = request.headers.authorization?.replace(/^Bearer /, "") ?? "";
   const { status } = inspectFixtureToken(token, "Admin");
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
-  const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
-  const [resource, id, action = id && "detail"] = url.pathname.split("/").slice(3);
+  const text = Buffer.concat(chunks).toString("utf8");
+  const isJson = request.headers["content-type"] === "application/json";
   const [code, data] =
-    status === 200
-      ? (handlers[resource]?.({
-          method: request.method,
-          id,
-          action,
-          body,
-          query: url.searchParams,
-        }) ?? [404, {}])
-      : [status, {}];
+    status === 200 ? (handle(isJson ? JSON.parse(text) : text) ?? [404, {}]) : [status, {}];
   response.writeHead(code, { "Content-Type": "application/json" });
-  response.end(JSON.stringify(data));
+  response.end(code === 204 ? undefined : JSON.stringify(data));
+}
+
+export function handleAdminFixture(request, response, url) {
+  const [resource, id, action = id && "detail"] = url.pathname.split("/").slice(3);
+  return respondAsAdmin(request, response, (body) =>
+    handlers[resource]?.({ method: request.method, id, action, body, query: url.searchParams }),
+  );
 }

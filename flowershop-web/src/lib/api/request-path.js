@@ -50,9 +50,25 @@ const PRIVATE_KEYS = new Set([
   "adminVouchers.updateStatus",
   "adminReviews.list",
   "adminReviews.updateStatus",
+  "adminProducts.list",
+  "adminProducts.detail",
+  "adminProducts.create",
+  "adminProducts.update",
+  "adminProducts.increaseStock",
+  "adminProducts.decreaseStock",
+  "adminProducts.images",
+  "adminProducts.uploadImage",
+  "adminProducts.setPrimaryImage",
+  "adminProducts.reorderImages",
+  "adminProducts.removeImage",
+  "adminCategories.create",
+  "adminCategories.update",
+  "adminCategories.remove",
 ]);
 
 export const ACCOUNT_HEADER = "X-FlowerShop-Account";
+// The Backend stores an image with an outside service before it answers.
+export const UPLOAD_TIMEOUT_MS = 60000;
 
 export function isPrivateEndpoint(key) {
   return PRIVATE_KEYS.has(key) && getEndpoint(key).role !== "Public";

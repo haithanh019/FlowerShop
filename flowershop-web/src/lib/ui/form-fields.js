@@ -21,3 +21,12 @@ export const blankToNull = (max, message) =>
     .trim()
     .max(max, message)
     .transform((value) => value || null);
+
+export const requiredText = (max, message) =>
+  z.string().trim().min(1, message).max(max, `Không được vượt quá ${max} ký tự.`);
+
+export const slugText = (max) =>
+  requiredText(max, "Vui lòng nhập đường dẫn.").regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Chỉ dùng chữ thường không dấu, số và dấu gạch ngang, ví dụ bo-hong-do.",
+  );

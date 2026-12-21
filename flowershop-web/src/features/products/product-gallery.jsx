@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import FadeImage from "@/components/common/fade-image";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import Skeleton from "@/components/ui/skeleton";
@@ -65,18 +65,16 @@ export default function ProductGallery({ productId, productName }) {
       {brokenIds.includes(current.id) ? (
         <ProductArtwork />
       ) : (
-        <div className="relative">
-          {/* unoptimized: the image host already serves the file; never proxy remote URLs through Next.js. */}
-          <Image
+        <div className="relative rounded-control bg-blush">
+          <FadeImage
             key={current.id}
             src={current.url}
             alt={images.length > 1 ? `${productName} – ảnh ${position}` : productName}
             width={MAIN_WIDTH}
             height={MAIN_HEIGHT}
-            unoptimized
             loading="eager"
             onError={() => setBrokenIds((ids) => [...ids, current.id])}
-            className="aspect-4/5 w-full rounded-control bg-blush object-cover"
+            className="aspect-4/5 w-full rounded-control object-cover"
           />
           <button
             type="button"
@@ -106,12 +104,11 @@ export default function ProductGallery({ productId, productName }) {
                     : "border-border hover:border-primary/50",
                 )}
               >
-                <Image
+                <FadeImage
                   src={image.url}
                   alt=""
                   width={THUMBNAIL_SIZE}
                   height={THUMBNAIL_SIZE}
-                  unoptimized
                   className="size-full object-cover"
                 />
               </button>

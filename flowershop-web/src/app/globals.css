@@ -36,6 +36,41 @@
   button:disabled {
     cursor: not-allowed;
   }
+
+  /* Hover colours change softly on every control, also on those without their own transition. */
+  a,
+  button,
+  summary {
+    transition: var(--motion-duration-fast) var(--ease-brand);
+    transition-property: color, background-color, border-color;
+  }
+
+  /* Every page brings its own main element; the administration keeps one and changes its content.
+     Only the opacity: a moved parent would carry the fixed buy bar along. */
+  main:not(#admin-main-content),
+  #admin-main-content > *,
+  details[open] > :not(summary) {
+    animation: var(--animate-appear);
+  }
+}
+
+/* Rises into view while the page scrolls. Browsers without scroll-driven animations show it at once.
+   transform leaves the translate property free for hover effects. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 10rem;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
 }
 
 /* The native arrow ignores the palette and sits too close to the edge. */

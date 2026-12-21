@@ -65,7 +65,10 @@ export default function ProductFilters({ criteria }) {
           Bộ lọc
           <Icon
             name="chevron"
-            className={cn("ml-auto size-4", open ? "-rotate-90" : "rotate-90")}
+            className={cn(
+              "ml-auto size-4 transition-[rotate] duration-(--motion-duration-normal) ease-brand",
+              open ? "-rotate-90" : "rotate-90",
+            )}
           />
         </button>
         <span className="hidden min-h-12 items-center gap-3 px-4 lg:flex">
@@ -78,7 +81,7 @@ export default function ProductFilters({ criteria }) {
         aria-label="Lọc sản phẩm"
         onSubmit={(event) => handleSubmit(submit)(event)}
         className={cn(
-          "grid items-start gap-4 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-1",
+          "grid animate-appear items-start gap-4 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-1",
           !open && "max-lg:hidden",
         )}
       >

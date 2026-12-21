@@ -13,7 +13,7 @@ export default function ProductTiles({ products, skeletons, label, headingLevel,
       {(products ?? Array.from({ length: skeletons })).map((product, index) => (
         <li
           key={product?.id ?? index}
-          className="min-w-0 rounded-control border border-transparent bg-surface p-2 pb-4 transition-[border-color,translate,box-shadow] duration-(--motion-duration-fast) hover:border-primary hover:shadow-panel motion-safe:hover:-translate-y-0.5"
+          className="reveal min-w-0 rounded-control border border-transparent bg-surface p-2 pb-4 transition-[border-color,translate,scale,box-shadow] duration-(--motion-duration-normal) ease-brand hover:border-primary hover:shadow-panel motion-safe:hover:-translate-y-1 motion-safe:active:scale-99"
         >
           {product ? (
             <ProductCard product={product} headingLevel={headingLevel} />

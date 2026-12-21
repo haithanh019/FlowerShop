@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { CartLink, ChatLink } from "@/components/layouts/shop-links";
 import Icon from "@/components/ui/icon";
 import { useAuth } from "@/providers/auth-provider";
+import { cn } from "@/utils/cn";
 
 const ITEM_CLASSES =
   "relative grid w-full justify-items-center gap-1 rounded-md py-2 text-center text-xs leading-tight font-medium hover:bg-white/15 focus-visible:-outline-offset-2";
@@ -32,7 +33,7 @@ export default function QuickLinks() {
       className="fixed right-2 bottom-8 z-10 w-16 rounded-control bg-primary p-1 text-white shadow-panel [--color-focus:var(--color-white)] max-2xl:hidden"
     >
       {scrolled && (
-        <button type="button" onClick={scrollToTop} className={ITEM_CLASSES}>
+        <button type="button" onClick={scrollToTop} className={cn(ITEM_CLASSES, "animate-appear")}>
           <Icon name="chevron" className="size-5 -rotate-90" />
           Lên đầu trang
         </button>

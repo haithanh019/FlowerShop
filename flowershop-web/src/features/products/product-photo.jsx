@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import FadeImage from "@/components/common/fade-image";
 import ProductArtwork from "@/features/products/product-artwork";
 import { useProductPhoto } from "@/features/products/use-products";
 
@@ -31,17 +31,16 @@ export default function ProductPhoto({ productId }) {
   }, []);
 
   return (
-    <div ref={container} className="overflow-hidden rounded-control">
+    <div ref={container} className="overflow-hidden rounded-control bg-blush">
       {url && !broken ? (
-        // Decorative: the card already names the product. unoptimized as in the product gallery.
-        <Image
+        // Decorative: the card already names the product.
+        <FadeImage
           src={url}
           alt=""
           width={WIDTH}
           height={HEIGHT}
-          unoptimized
           onError={() => setBroken(true)}
-          className="aspect-4/5 w-full bg-blush object-cover transition-transform duration-500 ease-brand motion-safe:group-hover:scale-105"
+          className="aspect-4/5 w-full object-cover motion-safe:group-hover:scale-105"
         />
       ) : (
         <ProductArtwork />

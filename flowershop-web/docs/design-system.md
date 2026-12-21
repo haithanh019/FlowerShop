@@ -35,7 +35,7 @@ Use white text on primary and dark text on accent; do not use white text on pink
 - Spacing: Tailwind default `0.25rem` base unit; common increments 4, 8, 12, 16, 24, 32, 48 and 64px at default 16px root size.
 - Responsive breakpoints: `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem, `2xl` 96rem. Mobile-first. Content max width 87.5rem (1400px) via `max-w-content` when appropriate; foundation pages deliberately use `max-w-3xl`.
 - Control radius 10px, panel radius 16px at default root size. Panel shadow is subtle and not a substitute for control boundaries.
-- Light-only theme in this phase. Use motion duration variables for future transitions; reduced-motion preference sets them to zero. Other animations introduced later must honor the preference themselves. Do not remove keyboard focus outlines without an accessible replacement.
+- Light-only theme in this phase. Use motion duration variables for future transitions; reduced-motion preference sets them to zero. Other animations introduced later must honor the preference themselves. New pages, menus, lists and cards fade in with `animate-appear` (opacity only), sections and product tiles rise with `reveal` while the page scrolls (scroll-driven, no script), and pictures from the image host fade in through `FadeImage` once loaded. Do not remove keyboard focus outlines without an accessible replacement.
 
 ## Acceptance
 

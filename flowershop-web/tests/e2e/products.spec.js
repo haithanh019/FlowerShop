@@ -348,3 +348,54 @@ for (const [width, columns] of [
     );
   });
 }
+
+test("cards rise into view on scrolling and stay still with reduced motion", async ({ page }) => {
+  const products = Array.from({ length: 20 }, (_, index) => product(index + 1));
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection(products)));
+  await page.goto("/products");
+  const cards = page.getByRole("list", { name: "Danh sách sản phẩm" }).getByRole("listitem");
+  await expect(cards).toHaveCount(20);
+  await expect(cards.first()).toHaveCSS("opacity", "1");
+  await expect(cards.last()).toHaveCSS("opacity", "0");
+  await cards.last().scrollIntoViewIfNeeded();
+  await expect(cards.last()).toHaveCSS("opacity", "1");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(cards.last()).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("main")).toHaveCSS("animation-duration", "0s");
+});
+
+test("a product photo fades in once it is loaded", async ({ page }) => {
+  const rose = product(1);
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("https://images.example.test/**", async (route) => {
+    await held;
+    await route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"/>',
+    });
+  });
+  await page.route("**/api/bff/products.list**", (route) => fulfill(route, collection([rose])));
+  await page.route(`**/api/bff/products.detail/${rose.Id}`, (route) => fulfill(route, rose));
+  await page.route(`**/api/bff/products.images/${rose.Id}`, (route) =>
+    fulfill(route, [
+      {
+        id: "00000001-0000-4000-8000-000000000003",
+        productId: rose.Id,
+        imageUrl: "https://images.example.test/1.svg",
+        isPrimary: true,
+        sortOrder: 1,
+        createdAt: "2026-12-01T08:30:00",
+      },
+    ]),
+  );
+  await page.goto("/products/san-pham-1");
+  const photo = page.getByRole("main").getByRole("img", { name: "Sản phẩm 1", exact: true });
+  await expect(photo).toHaveCSS("opacity", "0");
+  release();
+  await expect(photo).toHaveCSS("opacity", "1");
+});

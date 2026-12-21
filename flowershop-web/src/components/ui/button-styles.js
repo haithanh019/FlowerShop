@@ -22,7 +22,7 @@ export function getButtonClasses({ variant = "primary", size = "md", className }
     throw new TypeError("Unsupported button variant or size");
   }
   return cn(
-    "inline-flex max-w-full items-center justify-center gap-2 rounded-full text-center font-semibold whitespace-normal wrap-break-word transition-colors duration-(--motion-duration-fast) ease-brand disabled:opacity-60",
+    "inline-flex max-w-full items-center justify-center gap-2 rounded-full text-center font-semibold whitespace-normal wrap-break-word transition-[color,background-color,border-color,scale] duration-(--motion-duration-fast) ease-brand disabled:opacity-60 motion-safe:not-disabled:active:scale-97",
     variants[variant],
     sizes[size],
     className,

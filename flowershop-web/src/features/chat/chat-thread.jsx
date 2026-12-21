@@ -66,7 +66,7 @@ export default function ChatThread({ accountId, customerId }) {
                         <li
                           key={item.id}
                           className={cn(
-                            "max-w-[85%] rounded-panel px-4 py-2 sm:max-w-[70%]",
+                            "max-w-[85%] animate-appear rounded-panel px-4 py-2 sm:max-w-[70%]",
                             mine
                               ? "justify-self-end bg-primary text-on-primary"
                               : "justify-self-start bg-blush text-foreground",

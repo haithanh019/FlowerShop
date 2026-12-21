@@ -34,7 +34,7 @@ export default function ProductLightbox({ images, start, productName, onClose })
       aria-label={`Ảnh ${productName}`}
       onClose={() => onClose(images[index])}
       onKeyDown={handleKeyDown}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-deep text-white [--color-focus:var(--color-on-deep)]"
+      className="fixed inset-0 m-0 size-full animate-appear max-h-none max-w-none overflow-hidden bg-deep text-white [--color-focus:var(--color-on-deep)]"
     >
       <ul
         ref={track}

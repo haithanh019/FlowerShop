@@ -6,7 +6,7 @@ import { formatCurrency } from "@/utils/currency";
 
 export default function ProductCard({ product, headingLevel: Heading = "h2" }) {
   return (
-    <article className="group relative flex h-full min-w-0 flex-col">
+    <article className="group relative flex animate-appear h-full min-w-0 flex-col">
       <ProductPhoto productId={product.id} />
       {!product.isInStock && <Badge className="absolute top-3 left-3">Hết hàng</Badge>}
       <Heading className="mt-4 text-sm font-medium text-foreground sm:text-base wrap-break-word">

@@ -86,7 +86,7 @@ for (const width of [320, 767]) {
     await expect
       .poll(async () => {
         const box = await toast.boundingBox();
-        return box && [Math.round(box.x), Math.round(box.y)];
+        return box && [Math.round(width - box.x - box.width), Math.round(box.y)];
       })
       .toEqual(width < 601 ? [12, 12] : [16, 12]);
   });
@@ -128,7 +128,7 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
   await expect(page).toHaveURL(/\/login\?next=%2Fcart/);
 });
 
-test("notices open in the top left corner below the header", async ({ page }) => {
+test("notices open in the top right corner below the header", async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 730 });
   await page.goto("/design-system-preview");
   await page
@@ -141,7 +141,7 @@ test("notices open in the top left corner below the header", async ({ page }) =>
   await expect
     .poll(async () => {
       const box = await toast.boundingBox();
-      return box.x === 16 && box.y > header.height && box.y < header.height + 24;
+      return box.x + box.width === 1520 && box.y > header.height && box.y < header.height + 24;
     })
     .toBe(true);
 });

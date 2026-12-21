@@ -21,4 +21,4 @@ Run `npm run format`, `npm run check`, `npm run test -- tests/unit/navigation.te
 
 From `2xl` (96rem) `QuickLinks` offers the cart and, after scrolling, the way back to the top, above the chat bubble (see `chat.md`). It sits in the free space at the right of the content on every storefront page. Narrower screens have no such space; there the header has the cart. Both use `CartLink`, so the numbers are always equal. An administrator gets no cart.
 
-Notices open in the top left corner (see `feedback-components.md`), so they never cover the bubble, the open chat or the quick links.
+Notices open in the top right corner (see `feedback-components.md`), so they never cover the bubble, the open chat or the quick links.

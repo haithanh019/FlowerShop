@@ -32,7 +32,7 @@ export default function ShippingAddress({ accountId, query, selectedId, onSelect
     <div className="grid gap-4">
       {query.data.length > 0 ? (
         <fieldset disabled={disabled} className="grid min-w-0 gap-3">
-          <legend className="sr-only">Chọn địa chỉ nhận hoa</legend>
+          <legend className="sr-only">Chọn địa chỉ nhận hàng</legend>
           {query.data.map((address) => (
             <label key={address.id} className={CHOICE_CLASSES}>
               <input
@@ -48,7 +48,7 @@ export default function ShippingAddress({ accountId, query, selectedId, onSelect
           ))}
         </fieldset>
       ) : (
-        !adding && <p className="text-sm text-muted">Bạn chưa có địa chỉ nhận hoa.</p>
+        !adding && <p className="text-sm text-muted">Bạn chưa có địa chỉ nhận hàng.</p>
       )}
       {adding ? (
         <div className="rounded-control border border-border p-4">

@@ -14,9 +14,9 @@ const SLIDES = [
   {
     image: "/images/home-hero.jpg",
     title: "Trao hoa, gửi yêu thương",
-    text: "Những bó hoa dành cho người bạn trân quý, dịp đặc biệt và cả những ngày bình thường.",
+    text: "Hoa tươi và bánh ngon dành cho người bạn trân quý, dịp đặc biệt và cả những ngày bình thường.",
     links: [
-      ["Chọn hoa ngay", "/products"],
+      ["Mua ngay", "/products"],
       ["Xem danh mục", "/categories"],
     ],
   },
@@ -24,18 +24,18 @@ const SLIDES = [
     image: "/images/banner-sunflower.jpg",
     title: "Rực rỡ như nắng mai",
     text: "Một bó hoa tươi sáng cho ngày thêm vui.",
-    links: [["Xem hoa mới nhất", "/products"]],
+    links: [["Xem sản phẩm mới nhất", "/products"]],
   },
   {
     image: "/images/banner-roses.jpg",
     title: "Được khách hàng yêu thích",
-    text: "Đánh giá từ những người đã mua và nhận hoa.",
-    links: [["Xem hoa được đánh giá cao", "/products?sort=rating-desc"]],
+    text: "Đánh giá từ những người đã mua và nhận hàng.",
+    links: [["Xem sản phẩm được đánh giá cao", "/products?sort=rating-desc"]],
   },
 ];
 
 const SIDE_BANNERS = [
-  { image: "/images/banner-red.jpg", title: "Hoa giá tốt", href: "/products?sort=price-asc" },
+  { image: "/images/banner-red.jpg", title: "Giá tốt mỗi ngày", href: "/products?sort=price-asc" },
   {
     image: "/images/banner-basket.jpg",
     title: "Quà tặng cao cấp",

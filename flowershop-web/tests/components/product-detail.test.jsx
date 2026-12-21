@@ -86,7 +86,7 @@ it("offers other flowers of the category but not the product itself", async () =
   const list = { value: [product, other], "@odata.count": 2 };
   responses["/api/bff/products.list"] = () => Response.json(list);
   renderDetail();
-  const related = await screen.findByRole("region", { name: "Hoa cùng danh mục" });
+  const related = await screen.findByRole("region", { name: "Sản phẩm cùng danh mục" });
   expect(within(related).getAllByRole("listitem")).toHaveLength(1);
   expect(within(related).getByRole("link", { name: "Bó hồng trắng" })).toHaveAttribute(
     "href",

@@ -147,7 +147,7 @@ function ProfileFields({ accountId, profile }) {
         </FormField>
         <FormField
           label="Số điện thoại"
-          description="Để shop gọi khi giao hoa. Không bắt buộc."
+          description="Để shop gọi khi giao hàng. Không bắt buộc."
           error={errors.phoneNumber?.message}
         >
           {(field) => (

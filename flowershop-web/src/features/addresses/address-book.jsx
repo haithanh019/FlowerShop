@@ -136,7 +136,7 @@ export default function AddressBook({ accountId }) {
         <EmptyState
           icon="truck"
           title="Chưa có địa chỉ"
-          description="Thêm địa chỉ nhận hoa để đặt hàng nhanh hơn."
+          description="Thêm địa chỉ nhận hàng để đặt hàng nhanh hơn."
         />
       );
     }
@@ -166,7 +166,7 @@ export default function AddressBook({ accountId }) {
           tabIndex={-1}
           className="font-display text-xl font-semibold text-foreground"
         >
-          Địa chỉ nhận hoa
+          Địa chỉ nhận hàng
         </h2>
         {query.data && (
           <Button size="sm" disabled={locked} onClick={() => setEditing("new")}>

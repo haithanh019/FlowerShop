@@ -3,8 +3,8 @@ import { canonicalUrl } from "@/lib/seo/site-url";
 import { SITE } from "@/constants/site";
 
 export const metadata = {
-  title: "Danh mục hoa",
-  description: `Khám phá các danh mục hoa tại ${SITE.name}.`,
+  title: "Danh mục sản phẩm",
+  description: `Khám phá các danh mục hoa và bánh tại ${SITE.name}.`,
   alternates: canonicalUrl("/categories"),
 };
 

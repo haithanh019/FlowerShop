@@ -12,7 +12,7 @@ const BANNERS = [
     image: "/images/auth.jpg",
     imageClasses: "object-[38%_50%]",
     sizes: "23rem",
-    title: "Hoa sinh nhật",
+    title: "Quà sinh nhật",
     text: "Gửi lời chúc tươi thắm đến người bạn thương.",
     href: buildProductsHref("/products", { search: "sinh nhật" }),
   },

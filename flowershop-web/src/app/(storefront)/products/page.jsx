@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }) {
   const { page, ...criteria } = parseProductParams(await searchParams);
   return {
     title: criteria.search ? `Kết quả tìm kiếm: ${criteria.search}` : "Sản phẩm",
-    description: `Khám phá các sản phẩm hoa tại ${SITE.name}.`,
+    description: `Khám phá hoa và bánh tại ${SITE.name}.`,
     ...(Object.keys(criteria).length > 0
       ? { robots: { index: false, follow: true } }
       : { alternates: canonicalUrl(buildProductsHref("/products", { page })) }),
@@ -32,7 +32,7 @@ export default async function ProductsPage({ searchParams }) {
       <header className="mb-3 rounded-control bg-surface px-4 py-4 sm:mb-4 sm:px-6">
         <PageTitle>{keyword ? "Kết quả tìm kiếm" : "Sản phẩm"}</PageTitle>
         <p className="mt-1 text-sm leading-relaxed text-muted wrap-break-word sm:text-base">
-          {keyword ? `Từ khóa: ${keyword}` : "Khám phá các sản phẩm hoa của cửa hàng."}
+          {keyword ? `Từ khóa: ${keyword}` : "Khám phá hoa và bánh của cửa hàng."}
         </p>
         {keyword && (
           <Link

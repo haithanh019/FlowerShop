@@ -4,7 +4,7 @@ import { cn } from "@/utils/cn";
 const PROMISES = [
   {
     title: "Trả tiền theo cách bạn muốn",
-    text: "Tiền mặt khi nhận hoa hoặc chuyển khoản.",
+    text: "Tiền mặt khi nhận hàng hoặc chuyển khoản.",
     icon: "card",
   },
   {
@@ -14,7 +14,7 @@ const PROMISES = [
   },
   {
     title: "Đánh giá thật",
-    text: "Chỉ khách đã mua hoa mới có thể đánh giá.",
+    text: "Chỉ khách đã mua hàng mới có thể đánh giá.",
     icon: "star",
   },
 ];

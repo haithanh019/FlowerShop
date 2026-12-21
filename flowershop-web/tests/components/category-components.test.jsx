@@ -45,7 +45,7 @@ describe("CategoryList", () => {
       data: { items: [category], totalCount: 1 },
     });
     render(<CategoryList />);
-    expect(screen.getByRole("heading", { level: 1, name: "Danh mục hoa" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Danh mục sản phẩm" })).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "Hoa hồng" })).toBeVisible();
     expect(screen.getByText(category.description)).toBeVisible();
     expect(screen.getByRole("link", { name: "Hoa hồng" })).toHaveAttribute(

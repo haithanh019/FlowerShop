@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }) {
       truncateText(category?.description) ||
       (category
         ? `Các sản phẩm thuộc danh mục ${category.name} tại ${SITE.name}.`
-        : `Thông tin danh mục hoa tại ${SITE.name}.`),
+        : `Thông tin danh mục tại ${SITE.name}.`),
     alternates: canonicalUrl(
       buildProductsHref(`/categories/${encodeURIComponent(slug)}`, { page }),
     ),

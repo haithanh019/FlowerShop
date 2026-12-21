@@ -11,7 +11,7 @@ export const ORDER_STATUS_LABELS = Object.freeze({
 
 export const PAYMENT_METHOD_LABELS = Object.freeze({
   [PAYMENT_METHOD.Unknown]: "Chưa xác định",
-  [PAYMENT_METHOD.CashOnDelivery]: "Tiền mặt khi nhận hoa (COD)",
+  [PAYMENT_METHOD.CashOnDelivery]: "Tiền mặt khi nhận hàng (COD)",
   [PAYMENT_METHOD.BankTransfer]: "Chuyển khoản ngân hàng",
   [PAYMENT_METHOD.VNPay]: "VNPay",
   [PAYMENT_METHOD.MoMo]: "MoMo",

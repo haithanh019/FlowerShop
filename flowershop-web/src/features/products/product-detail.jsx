@@ -109,7 +109,7 @@ export default function ProductDetail({ slug, initialProduct }) {
             text={`Shop ơi, mình muốn hỏi về "${product.name}": `}
             className="self-start"
           >
-            Hỏi shop về hoa này
+            Hỏi shop về sản phẩm này
           </AskShopButton>
           <ProductCategory categoryId={product.categoryId} />
           <ShopPromises className="mt-auto gap-4 border-t border-border pt-5 lg:grid-cols-3" />

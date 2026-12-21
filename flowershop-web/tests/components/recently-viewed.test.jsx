@@ -51,7 +51,7 @@ it("remembers the open product first and offers the others that are still sold",
   window.localStorage.setItem(KEY, JSON.stringify([id(1), id(2), id(3)]));
   show({ currentId: id(2) });
   expect(saved()).toEqual([id(2), id(1), id(3)]);
-  const section = screen.getByRole("region", { name: "Hoa vừa xem" });
+  const section = screen.getByRole("region", { name: "Sản phẩm vừa xem" });
   expect(await within(section).findByRole("link", { name: "Bó hoa 1" })).toHaveAttribute(
     "href",
     "/products/bo-hoa-1",

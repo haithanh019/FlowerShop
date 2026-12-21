@@ -6,7 +6,7 @@ describe("SITE configuration", () => {
   it("defines the website identity and Vietnamese locale", () => {
     expect(SITE).toEqual({
       name: "Chi Uôn",
-      description: "Cửa hàng hoa trực tuyến.",
+      description: "Tiệm bánh và hoa trực tuyến.",
       locale: "vi",
     });
   });

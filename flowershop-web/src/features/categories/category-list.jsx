@@ -31,7 +31,7 @@ export default function CategoryList() {
       className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6"
     >
       <div className="rounded-control bg-surface px-4 py-4 sm:px-6">
-        <PageTitle id="categories-title">Danh mục hoa</PageTitle>
+        <PageTitle id="categories-title">Danh mục sản phẩm</PageTitle>
         <p className="mt-1 text-sm leading-relaxed text-muted sm:text-base">
           Khám phá các danh mục để tìm những sản phẩm phù hợp với dịp tặng và người bạn trân quý.
         </p>
@@ -62,7 +62,7 @@ export default function CategoryList() {
         <div className="mt-3 sm:mt-4">
           <EmptyState
             title="Chưa có danh mục"
-            description="Các danh mục hoa sẽ được cập nhật tại đây. Vui lòng quay lại sau."
+            description="Các danh mục sẽ được cập nhật tại đây. Vui lòng quay lại sau."
           />
         </div>
       )}

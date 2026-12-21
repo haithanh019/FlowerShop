@@ -32,7 +32,7 @@ test("a customer adds, edits, promotes and removes addresses", async ({ page, co
     route.fulfill({ json: AREAS[new URL(route.request().url()).search] }),
   );
   await page.goto("/account");
-  const section = page.getByRole("region", { name: "Địa chỉ nhận hoa" });
+  const section = page.getByRole("region", { name: "Địa chỉ nhận hàng" });
   const items = section.getByRole("listitem");
   const add = section.getByRole("button", { name: "Thêm địa chỉ" });
   await expect(section.getByText("Chưa có địa chỉ")).toBeVisible();
@@ -47,7 +47,7 @@ test("a customer adds, edits, promotes and removes addresses", async ({ page, co
   await saveForm(page, { ...place, "Tên người nhận": "An", "Số nhà": "1 Lê Lợi" });
   await expect(items).toHaveCount(1);
   await expect(items.first()).toContainText("Mặc định");
-  await expect(section.getByRole("heading", { name: "Địa chỉ nhận hoa" })).toBeFocused();
+  await expect(section.getByRole("heading", { name: "Địa chỉ nhận hàng" })).toBeFocused();
 
   await add.click();
   await saveForm(page, { ...place, "Tên người nhận": "Bình", "Số nhà": "2 Hai Bà Trưng" });

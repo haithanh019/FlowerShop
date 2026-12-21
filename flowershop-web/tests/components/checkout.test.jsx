@@ -268,7 +268,7 @@ it("blocks the order without an address or with an unavailable item", async () =
       subtotal: 0,
     });
   show();
-  expect(await screen.findByText("Hãy thêm địa chỉ nhận hoa để đặt hàng.")).toBeInTheDocument();
+  expect(await screen.findByText("Hãy thêm địa chỉ nhận hàng để đặt hàng.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "sửa giỏ hàng" })).toHaveAttribute("href", "/cart");
   expect(screen.getByRole("button", { name: "Đặt hàng" })).toBeDisabled();
 });

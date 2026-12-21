@@ -119,7 +119,7 @@ it("previews the cart for a mouse, not for touch and not on the cart page", asyn
   await enter("mouse");
   const panel = await screen.findByRole("region", { name: "Xem nhanh giỏ hàng" });
   expect(await within(panel).findAllByRole("listitem")).toHaveLength(4);
-  expect(panel).toHaveTextContent("và 1 loại hoa khác trong giỏ");
+  expect(panel).toHaveTextContent("và 1 sản phẩm khác trong giỏ");
   expect(panel).toHaveTextContent(/Tạm tính1\.000\.000\s*₫/);
   fireEvent.keyDown(document.body, { key: "Escape" });
   expect(screen.queryByRole("region")).not.toBeInTheDocument();

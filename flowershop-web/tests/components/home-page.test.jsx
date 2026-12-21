@@ -39,9 +39,9 @@ describe("HomePage", () => {
 it("provides the existing catalog and support destinations", () => {
   show();
   for (const [name, href] of [
-    ["Chọn hoa ngay", "/products"],
+    ["Mua ngay", "/products"],
     ["Xem danh mục", "/categories"],
-    ["Hoa giá tốt", "/products?sort=price-asc"],
+    ["Giá tốt mỗi ngày", "/products?sort=price-asc"],
     ["Đánh giá cao", "/products?sort=rating-desc"],
     ["Hỗ trợ", "/support"],
   ]) {
@@ -51,7 +51,7 @@ it("provides the existing catalog and support destinations", () => {
 
 it("fills the sides with a birthday banner and a free delivery banner", () => {
   show();
-  expect(screen.getByRole("link", { name: /^Hoa sinh nhật/ })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /^Quà sinh nhật/ })).toHaveAttribute(
     "href",
     "/products?q=sinh+nh%E1%BA%ADt",
   );
@@ -115,7 +115,7 @@ it("shows each category with its newest flower and leaves out empty ones", async
     return Response.json({ value, "@odata.count": value.length });
   });
   show();
-  expect(await screen.findByRole("region", { name: "Danh mục hoa" })).toBeVisible();
+  expect(await screen.findByRole("region", { name: "Danh mục sản phẩm" })).toBeVisible();
   expect(await screen.findByRole("link", { name: "Hoa hồng" })).toHaveAttribute(
     "href",
     "/categories/danh-muc-1",
@@ -152,7 +152,7 @@ it("suggests flowers in stock in the chosen order and leaves unrated ones out of
     const query = queries.find((entry) => entry.get("$orderby")?.startsWith("Price asc"));
     expect(query?.get("$filter")).toBe("IsInStock eq true");
   });
-  const more = new URL(screen.getByRole("link", { name: "Xem thêm hoa" }).href);
+  const more = new URL(screen.getByRole("link", { name: "Xem thêm sản phẩm" }).href);
   expect(more.pathname).toBe("/products");
   expect(more.searchParams.get("sort")).toBe("price-asc");
 });

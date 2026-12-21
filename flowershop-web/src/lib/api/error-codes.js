@@ -2,7 +2,7 @@
 export const ERROR_CODES = Object.freeze({
   CART_EMPTY: "Giỏ hàng đang trống.",
   CART_PRODUCT_UNAVAILABLE: "Giỏ hàng có sản phẩm không còn bán. Vui lòng kiểm tra lại giỏ hàng.",
-  SHIPPING_ADDRESS_NOT_FOUND: "Địa chỉ nhận hoa không còn tồn tại. Vui lòng chọn địa chỉ khác.",
+  SHIPPING_ADDRESS_NOT_FOUND: "Địa chỉ nhận hàng không còn tồn tại. Vui lòng chọn địa chỉ khác.",
   CHECKOUT_TOTAL_CHANGED: "Tổng tiền vừa thay đổi. Vui lòng xem lại trước khi đặt hàng.",
   CHECKOUT_VOUCHER_NOT_ENABLED: "Cửa hàng đang tạm ngừng nhận mã giảm giá.",
   VOUCHER_NOT_FOUND: "Không tìm thấy mã giảm giá này.",
@@ -30,7 +30,7 @@ export const ERROR_CODES = Object.freeze({
   ORDER_PAYMENT_STATE_INVALID: "Trạng thái thanh toán của đơn hàng không phù hợp.",
   ONLINE_PAYMENT_NOT_ENABLED: "Cửa hàng đang tạm ngừng nhận chuyển khoản online.",
   ONLINE_PAYMENT_AMOUNT_NOT_SUPPORTED:
-    "Tổng tiền này không chuyển khoản online được. Vui lòng chọn tiền mặt khi nhận hoa.",
+    "Tổng tiền này không chuyển khoản online được. Vui lòng chọn tiền mặt khi nhận hàng.",
   ONLINE_PAYMENT_NOT_RECEIVED: "Đơn hàng chưa được thanh toán nên chưa thể xác nhận.",
   ONLINE_PAYMENT_ALREADY_RECEIVED: "Đơn hàng này đã được thanh toán.",
   ONLINE_PAYMENT_EXPIRED: "Đơn hàng đã hết thời gian thanh toán. Vui lòng đặt đơn mới.",

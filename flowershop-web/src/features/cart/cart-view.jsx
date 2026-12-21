@@ -128,7 +128,7 @@ export default function CartView({ accountId }) {
         <EmptyState
           icon="cart"
           title="Giỏ hàng trống"
-          description="Hãy chọn những bó hoa bạn yêu thích."
+          description="Hãy chọn những món bạn yêu thích."
           action={<ButtonLink href="/products">Xem sản phẩm</ButtonLink>}
         />
       );

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Icon from "@/components/ui/icon";
 
 const SHORTCUTS = [
-  ["Tất cả hoa", "/products", "flower"],
+  ["Tất cả sản phẩm", "/products", "flower"],
   ["Danh mục", "/categories", "grid"],
   ["Giá tốt", "/products?sort=price-asc", "tag"],
   ["Đánh giá cao", "/products?sort=rating-desc", "star"],

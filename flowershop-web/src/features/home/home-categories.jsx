@@ -14,7 +14,7 @@ export default function HomeCategories() {
   return (
     <PanelSection
       id="home-categories-title"
-      title="Danh mục hoa"
+      title="Danh mục sản phẩm"
       href="/categories"
       linkLabel="Tất cả danh mục"
     >

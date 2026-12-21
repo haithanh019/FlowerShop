@@ -34,7 +34,7 @@ export default function RecentlyViewed({ currentId, className }) {
   return (
     <PanelSection
       id="recently-viewed-title"
-      title="Hoa vừa xem"
+      title="Sản phẩm vừa xem"
       className={className}
       action={
         <Button variant="ghost" size="sm" className="-mr-4" onClick={clearRecentProducts}>

@@ -21,7 +21,7 @@ export default function RelatedProducts({ product }) {
         id="related-products-title"
         className="rounded-control border-b-4 border-primary bg-surface px-4 py-3 font-display text-lg font-semibold text-primary sm:px-5 sm:text-2xl"
       >
-        Hoa cùng danh mục
+        Sản phẩm cùng danh mục
       </h2>
       <ProductTiles products={items} headingLevel="h3" className="mt-2 lg:grid-cols-6" />
     </section>

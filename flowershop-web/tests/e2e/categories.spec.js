@@ -27,7 +27,7 @@ test("renders Backend category DTO fields and opens the category slug page", asy
     fulfillCategories(route, category(1, "Hoa hồng", "hoa-hong")),
   );
   await page.goto("/categories");
-  await expect(page.getByRole("heading", { level: 1, name: "Danh mục hoa" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Danh mục sản phẩm" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Hoa hồng" })).toBeVisible();
   await expect(page.getByText("Mô tả cho Hoa hồng.")).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Hoa hồng" }).click();

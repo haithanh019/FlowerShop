@@ -29,7 +29,7 @@ export default function HeaderSearchInput() {
         type="search"
         name="q"
         aria-label="Từ khóa sản phẩm"
-        placeholder="Tìm kiếm hoa..."
+        placeholder="Tìm hoa, bánh..."
         maxLength={250}
         className="rounded-full! border-transparent! pr-12! pl-5!"
       />

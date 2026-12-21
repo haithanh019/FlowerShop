@@ -28,5 +28,5 @@ Expected additions: five component tests (three homepage, two preview-gate) and 
 
 `HomeSideBanners` fills the empty space beside the content on screens from 116rem (1856px). It follows the scrolling and stops above the footer.
 
-- "Hoa sinh nhật" opens the search for "sinh nhật", which finds the flowers with these words in their name.
+- "Quà sinh nhật" opens the search for "sinh nhật", which finds the flowers with these words in their name.
 - "Miễn phí giao" shows `FREE_SHIPPING_FROM` from `src/constants/shipping.js`. The Backend has no public endpoint for its delivery fees, so a unit test compares this amount with `Shipping` in `FlowerShop.API/appsettings.json`. A server that overrides `Shipping` needs the same amount here.

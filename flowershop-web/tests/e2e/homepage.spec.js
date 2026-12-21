@@ -70,7 +70,7 @@ test("very wide screens show a banner on each side that follows the scrolling", 
 test("homepage shopping links navigate to the existing public pages", async ({ page }) => {
   await page.goto("/");
   const hero = main(page).getByRole("region", { name: "Trao hoa, gửi yêu thương" });
-  await hero.getByRole("link", { name: "Chọn hoa ngay" }).click();
+  await hero.getByRole("link", { name: "Mua ngay" }).click();
   await expect(page).toHaveURL("/products");
   await expect(main(page).getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
   await page.goto("/");
@@ -94,7 +94,7 @@ test("the banner changes with its buttons and its links stay reachable", async (
   await expect(dot(2)).toHaveAttribute("aria-current", "true");
   await dot(3).click();
   await expect(dot(3)).toHaveAttribute("aria-current", "true");
-  await main(page).getByRole("link", { name: "Xem hoa được đánh giá cao" }).click();
+  await main(page).getByRole("link", { name: "Xem sản phẩm được đánh giá cao" }).click();
   await expect(page).toHaveURL("/products?sort=rating-desc");
 });
 

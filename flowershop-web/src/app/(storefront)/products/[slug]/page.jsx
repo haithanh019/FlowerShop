@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
     title: product?.name ?? "Chi tiết sản phẩm",
     description:
       truncateText(product?.description) ||
-      (product ? `${product.name} tại ${SITE.name}.` : `Thông tin sản phẩm hoa tại ${SITE.name}.`),
+      (product ? `${product.name} tại ${SITE.name}.` : `Thông tin sản phẩm tại ${SITE.name}.`),
     alternates: canonicalUrl(`/products/${encodeURIComponent(slug)}`),
   };
 }

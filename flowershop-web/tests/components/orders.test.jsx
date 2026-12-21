@@ -167,7 +167,7 @@ it("asks the Backend about the money and shows the order as paid", async () => {
 
 it("does not check payments of COD orders", async () => {
   show(<OrderDetail accountId={accountId} orderId={orderId} />);
-  expect(await screen.findByText(/Tiền mặt khi nhận hoa/)).toBeInTheDocument();
+  expect(await screen.findByText(/Tiền mặt khi nhận hàng/)).toBeInTheDocument();
   expect(fetch.mock.calls.map(([path]) => path)).toEqual([`/api/private/orders.detail/${orderId}`]);
 });
 

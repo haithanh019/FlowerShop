@@ -65,7 +65,7 @@ export default function ProductGrid({
         description={
           filtered
             ? "Hãy thử từ khóa hoặc bộ lọc khác."
-            : "Các sản phẩm hoa sẽ được cập nhật tại đây. Vui lòng quay lại sau."
+            : "Các sản phẩm sẽ được cập nhật tại đây. Vui lòng quay lại sau."
         }
       />
     );

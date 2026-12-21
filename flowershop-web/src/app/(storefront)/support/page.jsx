@@ -6,7 +6,7 @@ import { SITE } from "@/constants/site";
 
 export const metadata = {
   title: "Hỗ trợ khách hàng",
-  description: `Hướng dẫn tìm hoa, xem đánh giá và sử dụng tài khoản tại ${SITE.name}.`,
+  description: `Hướng dẫn tìm sản phẩm, xem đánh giá và sử dụng tài khoản tại ${SITE.name}.`,
   alternates: canonicalUrl("/support"),
 };
 
@@ -15,14 +15,14 @@ const LINK_CLASSES = "font-semibold text-primary underline underline-offset-4";
 // Describe only what the storefront does today. Contact details wait for the shop owner.
 const SECTIONS = [
   {
-    title: "Tìm hoa phù hợp",
+    title: "Tìm sản phẩm phù hợp",
     content: (
       <>
-        Nhập tên hoa vào ô tìm kiếm ở đầu trang, hoặc mở{" "}
+        Nhập tên hoa hoặc bánh vào ô tìm kiếm ở đầu trang, hoặc mở{" "}
         <Link href="/products" className={LINK_CLASSES}>
           trang sản phẩm
         </Link>{" "}
-        để lọc theo danh mục, khoảng giá và tình trạng còn hàng. Bạn cũng có thể xem hoa theo{" "}
+        để lọc theo danh mục, khoảng giá và tình trạng còn hàng. Bạn cũng có thể xem sản phẩm theo{" "}
         <Link href="/categories" className={LINK_CLASSES}>
           danh mục
         </Link>
@@ -38,7 +38,7 @@ const SECTIONS = [
   {
     title: "Đặt hàng",
     content:
-      "Đăng nhập, thêm hoa vào giỏ hàng, sau đó chọn địa chỉ nhận hoa và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Bạn có thể trả tiền mặt khi nhận hoa, hoặc chuyển khoản ngân hàng khi trang thanh toán có lựa chọn này. Đơn đã đặt nằm trong mục “Đơn hàng của tôi” và có thể hủy khi cửa hàng chưa xác nhận.",
+      "Đăng nhập, thêm sản phẩm vào giỏ hàng, sau đó chọn địa chỉ nhận hàng và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Bạn có thể trả tiền mặt khi nhận hàng, hoặc chuyển khoản ngân hàng khi trang thanh toán có lựa chọn này. Đơn đã đặt nằm trong mục “Đơn hàng của tôi” và có thể hủy khi cửa hàng chưa xác nhận.",
   },
   {
     title: "Liên hệ",

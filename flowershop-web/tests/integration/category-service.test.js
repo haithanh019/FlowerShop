@@ -16,7 +16,7 @@ const category = {
   Id: id,
   Name: "Hoa hồng",
   Slug: "hoa-hong",
-  Description: "Danh mục hoa hồng.",
+  Description: "Danh mục sản phẩm hồng.",
   CreatedAt: "2026-12-01T08:30:00Z",
   UpdatedAt: null,
 };

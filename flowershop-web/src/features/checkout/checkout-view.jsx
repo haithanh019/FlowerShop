@@ -138,7 +138,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   return (
     <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_25rem]">
       <div className="grid min-w-0 gap-3 sm:gap-4">
-        <Panel id="checkout-address" step={1} title="Địa chỉ nhận hoa">
+        <Panel id="checkout-address" step={1} title="Địa chỉ nhận hàng">
           <ShippingAddress
             accountId={accountId}
             query={addresses}
@@ -289,7 +289,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           </Button>
         </BuyBar>
         {addresses.data && !address && (
-          <p className="mt-2 text-sm text-muted">Hãy thêm địa chỉ nhận hoa để đặt hàng.</p>
+          <p className="mt-2 text-sm text-muted">Hãy thêm địa chỉ nhận hàng để đặt hàng.</p>
         )}
       </Panel>
     </div>
@@ -368,7 +368,7 @@ export default function CheckoutView({ accountId }) {
         <EmptyState
           icon="cart"
           title="Giỏ hàng trống"
-          description="Hãy thêm hoa vào giỏ trước khi đặt hàng."
+          description="Hãy thêm sản phẩm vào giỏ trước khi đặt hàng."
           action={<ButtonLink href="/products">Xem sản phẩm</ButtonLink>}
         />
       );

@@ -6,7 +6,7 @@ const STEPS = [
   [ORDER_STATUS.Pending, "Đặt hàng"],
   [ORDER_STATUS.Confirmed, "Xác nhận"],
   [ORDER_STATUS.Preparing, "Chuẩn bị"],
-  [ORDER_STATUS.Shipping, "Giao hoa"],
+  [ORDER_STATUS.Shipping, "Giao hàng"],
   [ORDER_STATUS.Delivered, "Hoàn tất"],
 ];
 

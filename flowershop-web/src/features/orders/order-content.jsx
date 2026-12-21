@@ -46,7 +46,7 @@ export default function OrderContent({ order, customerEmail, titleRef, notice, c
             </div>
           </Section>
           <div className="grid gap-3 sm:gap-4">
-            <Section title="Địa chỉ nhận hoa">
+            <Section title="Địa chỉ nhận hàng">
               <AddressDetails address={order.address} />
             </Section>
             <Section title="Thanh toán và ghi chú">

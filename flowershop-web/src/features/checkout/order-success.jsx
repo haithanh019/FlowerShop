@@ -41,20 +41,20 @@ export default function OrderSuccess({ accountId, order }) {
         {isOnline ? (
           <>
             <p className="text-sm text-muted">
-              Cửa hàng chuẩn bị hoa sau khi nhận được tiền. Bạn cũng có thể thanh toán sau trong
-              trang đơn hàng, khi đơn còn hạn.
+              Cửa hàng chuẩn bị đơn hàng sau khi nhận được tiền. Bạn cũng có thể thanh toán sau
+              trong trang đơn hàng, khi đơn còn hạn.
             </p>
             <PayButton accountId={accountId} orderId={order.orderId} />
           </>
         ) : (
-          <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hoa.</p>
+          <p className="text-sm text-muted">Bạn thanh toán bằng tiền mặt khi nhận hàng.</p>
         )}
         <div className="flex flex-wrap justify-center gap-3">
           <ButtonLink href={`/orders/${order.orderId}`} prefetch={false}>
             Xem đơn hàng
           </ButtonLink>
           <ButtonLink href="/products" variant="secondary">
-            Tiếp tục mua hoa
+            Tiếp tục mua hàng
           </ButtonLink>
         </div>
       </div>

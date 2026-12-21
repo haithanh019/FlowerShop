@@ -70,7 +70,7 @@ export default function HomeSuggestions() {
           variant="secondary"
           className="w-full max-w-sm"
         >
-          Xem thêm hoa
+          Xem thêm sản phẩm
         </ButtonLink>
       </div>
     </section>

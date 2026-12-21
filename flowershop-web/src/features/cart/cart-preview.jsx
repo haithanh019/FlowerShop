@@ -56,7 +56,7 @@ function PreviewContent({ items, subtotal }) {
       </ul>
       {hidden > 0 && (
         <p className="border-t border-border px-4 py-2 text-center text-sm text-muted">
-          và {hidden} loại hoa khác trong giỏ
+          và {hidden} sản phẩm khác trong giỏ
         </p>
       )}
       <div className="border-t border-border p-4">

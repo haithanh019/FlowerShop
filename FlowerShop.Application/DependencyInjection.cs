@@ -1,5 +1,6 @@
 using FlowerShop.Application.Common.Payments;
 using FlowerShop.Application.Common.Pricing;
+using FlowerShop.Application.Common.Realtime;
 using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Interfaces.Services;
 using FlowerShop.Application.Queries;
@@ -69,6 +70,8 @@ public static class DependencyInjection
         services.AddScoped<INotificationQueryService, NotificationQueryService>();
         services.AddScoped<INotificationCommandService, NotificationCommandService>();
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
+        services.AddSingleton<ChatSignals>();
+        services.AddScoped<IChatService, ChatService>();
 
         return services;
     }

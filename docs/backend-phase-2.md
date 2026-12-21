@@ -32,6 +32,13 @@ The administrator sends refunds by hand and records the bank reference with `POS
 
 Telegram setup: create a bot with BotFather, add it to one private group, write a message there, and read the group number from `getUpdates`. Put both values in the configuration, never in Git or chat.
 
+## Chat
+
+- `ChatMessages` holds one conversation for each customer. `AdminId` is empty when the customer wrote the message; `ReadAt` is when the other side read it.
+- `/api/chat/*` is the customer's own conversation, `/api/admin/chat/*` all of them. Text only, 1 to 1000 characters.
+- `GET .../events` is a stream of server-sent events: `changed` means read again, `idle` comes every 20 seconds. It carries no content and ends when the token expires.
+- The signals live in the memory of one server. A second server would need a shared channel, such as Redis.
+
 ## Accounts and limits
 
 - Codes in mails: 30 minutes for a password, 24 hours for an email, one use, only the newest. The database keeps the hash.
@@ -45,6 +52,7 @@ Telegram setup: create a bot with BotFather, add it to one private group, write 
 | 10 uses of forgot, reset and verify in 10 minutes | customer address |
 | 1 mail a minute and 5 an hour of each account kind | account |
 | 20 payment links and refreshes a minute | account |
+| 30 chat messages a minute, 20 open chat streams | account |
 
 ## Accepted only by the owner
 

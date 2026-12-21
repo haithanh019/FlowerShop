@@ -8,6 +8,9 @@ namespace FlowerShop.API.RateLimiting;
 
 public static class RateLimitingExtensions
 {
+    public const string ChatSend = "chat-send";
+    public const string ChatEvents = "chat-events";
+
     public static IServiceCollection AddApiRateLimiting(
         this IServiceCollection services)
     {
@@ -28,8 +31,11 @@ public static class RateLimitingExtensions
             AddPolicy(options, "auth-register", 5, TimeSpan.FromMinutes(10), AddressKey);
             AddPolicy(options, "auth-recovery", 10, TimeSpan.FromMinutes(10), AddressKey);
             // For each account. An open order page asks for the payment state every 10 seconds.
-            AddPolicy(options, "payment", 20, TimeSpan.FromMinutes(1),
-                context => context.User.FindFirst("sub")?.Value ?? AddressKey(context));
+            AddPolicy(options, "payment", 20, TimeSpan.FromMinutes(1), AccountKey);
+            AddPolicy(options, ChatSend, 30, TimeSpan.FromMinutes(1), AccountKey);
+            // Connections open at the same time, one for each visible page of the account
+            options.AddPolicy(ChatEvents, context => RateLimitPartition.GetConcurrencyLimiter(AccountKey(context),
+                _ => new ConcurrencyLimiterOptions { PermitLimit = 20, QueueLimit = 0 }));
         });
     }
 
@@ -37,6 +43,9 @@ public static class RateLimitingExtensions
         Func<HttpContext, string> key)
         => options.AddPolicy(name, context => RateLimitPartition.GetFixedWindowLimiter(key(context),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = window, QueueLimit = 0 }));
+
+    private static string AccountKey(HttpContext context)
+        => context.User.FindFirst("sub")?.Value ?? AddressKey(context);
 
     private static string AddressKey(HttpContext context)
     {

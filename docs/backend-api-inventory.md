@@ -1,6 +1,6 @@
 # FlowerShop API inventory — 5.13.5
 
-Reviewed action inventory: 66 REST + 6 OData = 72. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
+Reviewed action inventory: 77 REST + 6 OData = 83. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
 
 | Method | Path | Role | Body | Success | Response | Query |
 |---|---|---|---|---|---|---|
@@ -70,6 +70,17 @@ Reviewed action inventory: 66 REST + 6 OData = 72. Framework discovery endpoints
 | GET | `/api/notifications/unread-count` | Customer | — | 200 | UnreadNotificationCountDto | — |
 | PATCH | `/api/notifications/{notificationId}/read` | Customer | — | 200 | NotificationDto | — |
 | PATCH | `/api/notifications/read-all` | Customer | — | 200 | MarkAllNotificationsReadResultDto | — |
+| GET | `/api/chat/messages` | Customer | — | 200 | ChatPageDto&lt;ChatMessageDto&gt; | page, pageSize |
+| POST | `/api/chat/messages` | Customer | SendChatMessageDto | 201 | ChatMessageDto | — |
+| PATCH | `/api/chat/read` | Customer | — | 200 | ChatReadResultDto | — |
+| GET | `/api/chat/unread` | Customer | — | 200 | ChatUnreadDto | — |
+| GET | `/api/chat/events` | Customer | — | 200 | text/event-stream | — |
+| GET | `/api/admin/chat/conversations` | Admin | — | 200 | ChatPageDto&lt;ChatConversationDto&gt; | customerId, page, pageSize |
+| GET | `/api/admin/chat/conversations/{customerId}/messages` | Admin | — | 200 | ChatPageDto&lt;ChatMessageDto&gt; | page, pageSize |
+| POST | `/api/admin/chat/conversations/{customerId}/messages` | Admin | SendChatMessageDto | 201 | ChatMessageDto | — |
+| PATCH | `/api/admin/chat/conversations/{customerId}/read` | Admin | — | 200 | ChatReadResultDto | — |
+| GET | `/api/admin/chat/unread` | Admin | — | 200 | ChatUnreadDto | — |
+| GET | `/api/admin/chat/events` | Admin | — | 200 | text/event-stream | — |
 | GET | `/odata/v1/Products` | Public | — | 200 | ODataCollection&lt;ProductODataDto&gt; | $filter, $orderby, $select, $top, $skip, $count |
 | GET | `/odata/v1/Products({key})` | Public | — | 200 | ProductODataDto | — |
 | GET | `/odata/v1/Categories` | Public | — | 200 | ODataCollection&lt;CategoryODataDto&gt; | $filter, $orderby, $select, $top, $skip, $count |

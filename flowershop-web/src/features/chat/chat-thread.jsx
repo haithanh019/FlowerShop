@@ -15,7 +15,8 @@ function listMessages(data) {
 }
 
 // With a customerId, the shop answers that customer; otherwise the customer writes to the shop.
-export default function ChatThread({ accountId, customerId }) {
+// fill takes the height of a flex parent instead of its own.
+export default function ChatThread({ accountId, customerId, fill = false }) {
   const isShop = Boolean(customerId);
   const query = useMessages(accountId, customerId);
   const send = useSendMessage(accountId);
@@ -34,14 +35,19 @@ export default function ChatThread({ accountId, customerId }) {
   }
 
   return (
-    <div className="min-w-0 rounded-control bg-surface">
+    <div
+      className={cn("min-w-0 rounded-control bg-surface", fill && "flex min-h-0 flex-1 flex-col")}
+    >
       {/* The reversed column keeps the newest message in view while messages are added. */}
       <div
         ref={scroller}
         tabIndex={0}
         role="log"
         aria-label="Tin nhắn"
-        className="flex h-[min(60dvh,36rem)] flex-col-reverse overflow-y-auto p-3 sm:p-4"
+        className={cn(
+          "flex flex-col-reverse overflow-y-auto p-3 sm:p-4",
+          fill ? "min-h-0 flex-1" : "h-[min(60dvh,36rem)]",
+        )}
       >
         <div className="grid gap-3">
           <QueryState query={query} label="Đang tải tin nhắn...">

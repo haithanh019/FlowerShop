@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CartLink, ChatLink } from "@/components/layouts/shop-links";
+import CartLink from "@/components/layouts/cart-link";
 import Icon from "@/components/ui/icon";
 import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/utils/cn";
@@ -23,14 +23,15 @@ function scrollToTop() {
 }
 
 // In the empty space at the right of the content, so it never covers a product or a button.
-// Narrower screens have no such space; there the header has the same links.
+// Narrower screens have no such space; there the header has the cart. The chat bubble is below.
 export default function QuickLinks() {
   const scrolled = useSyncExternalStore(subscribe, isScrolled, () => false);
   const isShop = useAuth().session?.role === "Admin";
+  if (isShop && !scrolled) return null;
   return (
     <nav
       aria-label="Truy cập nhanh"
-      className="fixed right-2 bottom-8 z-10 w-16 rounded-control bg-primary p-1 text-white shadow-panel [--color-focus:var(--color-white)] max-2xl:hidden"
+      className="fixed right-2 bottom-24 z-10 w-16 rounded-control bg-primary p-1 text-white shadow-panel [--color-focus:var(--color-white)] max-2xl:hidden"
     >
       {scrolled && (
         <button type="button" onClick={scrollToTop} className={cn(ITEM_CLASSES, "animate-appear")}>
@@ -38,7 +39,6 @@ export default function QuickLinks() {
           Lên đầu trang
         </button>
       )}
-      <ChatLink className={ITEM_CLASSES}>{isShop ? "Tin nhắn" : "Chat với shop"}</ChatLink>
       {!isShop && <CartLink className={ITEM_CLASSES}>Giỏ hàng</CartLink>}
     </nav>
   );

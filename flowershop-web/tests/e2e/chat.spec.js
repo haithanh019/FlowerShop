@@ -21,7 +21,9 @@ test("messages and popups reach the other side while both are online", async ({ 
   const customer = await customerContext.newPage();
   const admin = await adminContext.newPage();
   await admin.goto("/admin/orders");
-  await customer.goto("/messages");
+  await customer.goto("/products");
+  await customer.getByRole("button", { name: "Chat với shop" }).click();
+  await expect(customer.getByLabel("Nội dung tin nhắn")).toBeFocused();
   await expect(customer.getByText("Hãy gửi câu hỏi đầu tiên cho cửa hàng.")).toBeVisible();
 
   // The shop works on another page and gets one popup that counts.
@@ -32,19 +34,22 @@ test("messages and popups reach the other side while both are online", async ({ 
   await expect(admin.getByText("Bạn có 1 tin nhắn mới")).toHaveCount(0);
   await expect(admin.getByText("Khách Thử Nghiệm: Mình cần giao chiều nay.")).toBeVisible();
   await admin.getByRole("button", { name: "Xem" }).click();
-  await expect(admin).toHaveURL(/\/admin\/messages\/10000000-/);
+  await expect(admin.getByRole("dialog", { name: "Khách Thử Nghiệm" })).toBeVisible();
+  await expect(admin).toHaveURL("/admin/orders");
   await expect(admin.getByRole("log").getByText("Shop còn hoa hồng không?")).toBeVisible();
   await expect(admin.getByText(/^Bạn có \d+ tin nhắn mới/)).toHaveCount(0);
 
-  // The customer has moved on to the products and still hears from the shop.
-  await customer.goto("/products");
+  // The chat stays open on the next page. Closed, the customer still hears from the shop.
+  await customer.getByRole("navigation").getByRole("link", { name: "Danh mục" }).first().click();
+  await expect(customer).toHaveURL("/categories");
+  await customer.getByRole("button", { name: "Đóng tin nhắn" }).click();
+  await expect(customer.getByRole("dialog")).toHaveCount(0);
   await send(admin, "Dạ còn ạ, shop giao trước 17 giờ.");
   await expect(customer.getByText("Bạn có 1 tin nhắn mới từ cửa hàng")).toBeVisible();
-  await expect(
-    customer.getByRole("banner").getByRole("link", { name: /^Nhắn tin/ }),
-  ).toHaveAccessibleName(/1 tin mới/);
+  await expect(customer.getByRole("button", { name: /^Chat với shop.*1 tin mới$/ })).toBeVisible();
   await customer.getByRole("button", { name: "Xem" }).click();
-  await expect(customer).toHaveURL("/messages");
+  await expect(customer.getByRole("dialog", { name: "Chat với shop" })).toBeVisible();
+  await expect(customer).toHaveURL("/categories");
 
   // No popup for the open conversation: the message is on screen.
   await send(admin, "Bạn gửi shop địa chỉ nhé.");
@@ -55,6 +60,12 @@ test("messages and popups reach the other side while both are online", async ({ 
     await page.setViewportSize(narrow);
     expect(await width(page)).toBeLessThanOrEqual(narrow.width);
   }
+  // The shop can also use the page; it has no second chat in the corner.
+  await admin.getByRole("link", { name: "Mở trang Tin nhắn" }).click();
+  await expect(admin).toHaveURL(/\/admin\/messages\/10000000-/);
+  await expect(admin.getByRole("log").getByText("Shop còn hoa hồng không?")).toBeVisible();
+  await expect(admin.getByRole("dialog")).toHaveCount(0);
+  await expect(admin.getByRole("button", { name: /^Tin nhắn/ })).toHaveCount(0);
   await admin.goto("/admin/messages");
   await expect(admin.getByRole("link", { name: "Khách Thử Nghiệm" })).toBeVisible();
   expect(await width(admin)).toBeLessThanOrEqual(narrow.width);
@@ -67,4 +78,21 @@ test("the event stream needs a session and the same origin", async ({ request })
     headers: { Origin: "https://evil.example" },
   });
   expect(foreign.status()).toBe(403);
+});
+
+test("a guest finds the chat on the shop pages and not beside the sign-in form", async ({
+  page,
+}) => {
+  const bubble = page.getByRole("button", { name: "Chat với shop" });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/products");
+  await expect(bubble).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Điều hướng di động" });
+  const [button, bar] = await Promise.all([bubble.boundingBox(), nav.boundingBox()]);
+  expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
+  await bubble.click();
+  await page.getByRole("dialog").getByRole("link", { name: "Đăng nhập" }).click();
+  await expect(page).toHaveURL("/login?next=%2Fproducts");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(bubble).toHaveCount(0);
 });

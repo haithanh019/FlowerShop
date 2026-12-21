@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OpenChatButton from "@/features/chat/open-chat-button";
 import InfoPage from "@/components/layouts/info-page";
 import { canonicalUrl } from "@/lib/seo/site-url";
 
@@ -42,10 +43,7 @@ const SECTIONS = [
     title: "Liên hệ",
     content: (
       <>
-        Đăng nhập và{" "}
-        <Link href="/messages" prefetch={false} className={LINK_CLASSES}>
-          nhắn tin cho cửa hàng
-        </Link>
+        Đăng nhập và <OpenChatButton className={LINK_CLASSES}>nhắn tin cho cửa hàng</OpenChatButton>
         . Khi cửa hàng trả lời, bạn nhận được thông báo ngay trên trang đang xem.
       </>
     ),

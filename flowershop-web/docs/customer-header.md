@@ -19,6 +19,6 @@ Run `npm run format`, `npm run check`, `npm run test -- tests/unit/navigation.te
 
 ## Quick links
 
-From `2xl` (96rem) `QuickLinks` offers the chat, the cart and, after scrolling, the way back to the top. It sits in the free space at the right of the content on every storefront page. Narrower screens have no such space; there the header has the same links. Both use `ChatLink` and `CartLink` from `shop-links.jsx`, so the numbers are always equal. An administrator gets the shop's messages and no cart.
+From `2xl` (96rem) `QuickLinks` offers the cart and, after scrolling, the way back to the top, above the chat bubble (see `chat.md`). It sits in the free space at the right of the content on every storefront page. Narrower screens have no such space; there the header has the cart. Both use `CartLink`, so the numbers are always equal. An administrator gets no cart.
 
-`--quick-links-clearance` in `globals.css` makes notices open beside the quick links instead of over them.
+`--corner-clearance` and `--notice-lift` in `globals.css` make notices open beside or above the bubble, the open chat and the quick links instead of over them.

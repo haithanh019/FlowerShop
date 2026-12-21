@@ -87,20 +87,47 @@
 :root {
   --mobile-nav-height: 4.5rem;
   --storefront-nav-clearance: 0px;
-  --quick-links-clearance: 0px;
+  --buy-bar-clearance: 0px;
+  --corner-clearance: 0px;
+  --notice-lift: 0px;
 }
 
-/* Notices open beside the quick links in the corner, not over them. */
-@media (width >= 96rem) {
-  :root:has(.storefront-shell) {
-    --quick-links-clearance: 4rem;
+/* Guests get the chat on the shop pages only, not beside the sign-in form. */
+:root:not(:has(.storefront-shell)) [data-chat="guest"] {
+  display: none;
+}
+
+/* Notices open beside the chat bubble and the open chat, or above them where the screen is narrow. */
+:root:has([data-chat]) {
+  --corner-clearance: 4rem;
+}
+
+@media (width >= 52rem) {
+  :root:has([data-chat-panel]) {
+    --corner-clearance: 25rem;
+  }
+}
+
+@media (width < 52rem) {
+  :root:has([data-chat-panel]) {
+    --notice-lift: 10rem;
+  }
+}
+
+@media (width <= 600px) {
+  :root:has([data-chat]):not(:has([data-chat-panel])) {
+    --notice-lift: calc(4rem + var(--buy-bar-clearance));
   }
 }
 
 /* The buy button stays above the fixed navigation; the page end must clear both. */
 @media (width < 48rem) {
-  .storefront-shell:has([data-buy-bar]:not(:empty)) {
-    padding-bottom: calc(var(--storefront-nav-clearance) + 5rem);
+  :root:has([data-buy-bar]:not(:empty)) {
+    --buy-bar-clearance: 5rem;
+  }
+
+  .storefront-shell {
+    padding-bottom: calc(var(--storefront-nav-clearance) + var(--buy-bar-clearance));
   }
 }
 

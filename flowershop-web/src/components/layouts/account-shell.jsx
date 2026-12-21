@@ -8,7 +8,6 @@ const ICONS = {
   "/orders": "box",
   "/reviews": "star",
   "/notifications": "bell",
-  "/messages": "chat",
 };
 
 // The frame of the customer's own pages. current is the address of the open one.
@@ -19,7 +18,7 @@ export default function AccountShell({ current, children }) {
         aria-label="Trang của tôi"
         className="min-w-0 rounded-control bg-surface p-2 lg:sticky lg:top-24"
       >
-        <ul className="grid grid-cols-5 gap-1 lg:grid-cols-1">
+        <ul className="grid grid-cols-4 gap-1 lg:grid-cols-1">
           {CUSTOMER_LINKS.map(({ href, label }) => (
             <li key={href} className="min-w-0">
               <Link

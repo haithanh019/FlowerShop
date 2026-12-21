@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { getChatPanel, openChat } from "@/features/chat/chat-panel-state";
 import { getUnreadQueryOptions } from "@/features/chat/chat-service";
 import { isNewAlert } from "@/features/chat/chat-seen";
 import { useChatEvents } from "@/features/chat/use-chat-events";
@@ -38,17 +39,28 @@ function ChatAlerts({ accountId, role }) {
       closeNotice(NOTICE_ID);
       return;
     }
-    const thread = isShop ? `/admin/messages/${data.latest.customerId}` : "/messages";
+    const { customerId } = data.latest;
+    const thread = `/admin/messages/${customerId}`;
+    const panel = getChatPanel();
     // The open conversation shows the message itself.
-    if (openPath.current === thread || !isNewAlert(accountId, data.latest.createdAt)) return;
+    const isOnScreen = isShop
+      ? openPath.current === thread || (panel.open && panel.customerId === customerId)
+      : panel.open;
+    if (isOnScreen || !isNewAlert(accountId, data.latest.createdAt)) return;
+    function show() {
+      const several = data.customerCount > 1;
+      // The message pages have no bubble.
+      if (openPath.current.startsWith("/admin/messages")) {
+        router.push(several ? "/admin/messages" : thread);
+      } else {
+        openChat(isShop && !several ? customerId : null);
+      }
+    }
     notify("info", `Bạn có ${data.messageCount} tin nhắn mới${isShop ? "" : " từ cửa hàng"}`, {
       id: NOTICE_ID,
       description: describe(data, isShop),
       duration: Infinity,
-      action: {
-        label: "Xem",
-        onClick: () => router.push(data.customerCount > 1 ? "/admin/messages" : thread),
-      },
+      action: { label: "Xem", onClick: show },
     });
   }, [accountId, data, isShop, router]);
 

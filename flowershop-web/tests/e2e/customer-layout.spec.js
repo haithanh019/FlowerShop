@@ -98,12 +98,15 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
   await expect(links).toHaveCount(0);
 
   await page.setViewportSize({ width: 1536, height: 730 });
-  await expect(links.getByRole("link")).toHaveText(["Chat với shop", "Giỏ hàng"]);
+  await expect(links.getByRole("link")).toHaveText(["Giỏ hàng"]);
   const [box, content] = await Promise.all([
     links.boundingBox(),
     page.getByRole("region", { name: "Trao hoa, gửi yêu thương" }).boundingBox(),
   ]);
   expect(box.x).toBeGreaterThan(content.x + content.width);
+  const chat = await page.getByRole("button", { name: "Chat với shop" }).boundingBox();
+  expect(chat.x).toBeGreaterThan(content.x + content.width);
+  expect(box.y + box.height).toBeLessThan(chat.y);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await links.getByRole("button", { name: "Lên đầu trang" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

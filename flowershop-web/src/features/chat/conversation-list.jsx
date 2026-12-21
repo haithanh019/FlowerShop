@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import Pager from "@/components/common/pager";
@@ -11,8 +12,14 @@ import { cn } from "@/utils/cn";
 import { formatDateTime } from "@/utils/date-time";
 import { buildListHref } from "@/utils/list-href";
 
-export default function ConversationList({ accountId, page = 1, selectedId }) {
-  const query = useConversations(accountId, { page });
+const NAME_CLASSES =
+  "min-w-0 text-left font-semibold wrap-anywhere text-foreground after:absolute after:inset-0";
+
+// On its page the list keeps its place in the address. With onSelect it works inside the chat panel.
+export default function ConversationList({ accountId, page = 1, selectedId, onSelect }) {
+  const [panelPage, setPanelPage] = useState(1);
+  const current = onSelect ? panelPage : page;
+  const query = useConversations(accountId, { page: current });
   return (
     <QueryState query={query} label="Đang tải cuộc trò chuyện...">
       {({ items, totalPages }) =>
@@ -25,14 +32,24 @@ export default function ConversationList({ accountId, page = 1, selectedId }) {
                   className={cn("relative grid gap-1", customerId === selectedId && "bg-blush")}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <Link
-                      href={`/admin/messages/${customerId}`}
-                      prefetch={false}
-                      aria-current={customerId === selectedId ? "page" : undefined}
-                      className="min-w-0 font-semibold wrap-anywhere text-foreground after:absolute after:inset-0"
-                    >
-                      {name}
-                    </Link>
+                    {onSelect ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelect(customerId)}
+                        className={NAME_CLASSES}
+                      >
+                        {name}
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/admin/messages/${customerId}`}
+                        prefetch={false}
+                        aria-current={customerId === selectedId ? "page" : undefined}
+                        className={NAME_CLASSES}
+                      >
+                        {name}
+                      </Link>
+                    )}
                     {unreadCount > 0 && <Badge variant="primary">{unreadCount} tin mới</Badge>}
                   </div>
                   <p
@@ -53,9 +70,14 @@ export default function ConversationList({ accountId, page = 1, selectedId }) {
             {!selectedId && (
               <Pager
                 label="Phân trang cuộc trò chuyện"
-                page={page}
+                page={current}
                 totalPages={totalPages}
-                hrefFor={(target) => buildListHref("/admin/messages", { page: target })}
+                hrefFor={
+                  onSelect
+                    ? undefined
+                    : (target) => buildListHref("/admin/messages", { page: target })
+                }
+                onPageChange={setPanelPage}
               />
             )}
           </>

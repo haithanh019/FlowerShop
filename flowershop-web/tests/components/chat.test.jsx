@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { usePathname } from "next/navigation";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ChatAlerts from "@/features/chat/chat-alerts";
+import ChatBubble from "@/features/chat/chat-bubble";
+import { closeChat, getChatPanel, openChat } from "@/features/chat/chat-panel-state";
 import { isNewAlert } from "@/features/chat/chat-seen";
 import ChatThread from "@/features/chat/chat-thread";
 import ConversationList from "@/features/chat/conversation-list";
@@ -13,8 +15,9 @@ const customerId = "10000000-0000-4000-8000-000000000001";
 const push = vi.fn();
 const router = { push };
 let session;
+let status;
 vi.mock("@/providers/auth-provider", () => ({
-  useAuth: () => ({ session, refreshSession: vi.fn() }),
+  useAuth: () => ({ session, status, refreshSession: vi.fn() }),
 }));
 vi.mock("@/lib/ui/notify", () => ({ notify: vi.fn(), closeNotice: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: vi.fn(), useRouter: () => router }));
@@ -47,6 +50,7 @@ beforeEach(() => {
   // A new account each time, because the announced time is kept for the whole page.
   account += 1;
   session = { accountId: `20000000-0000-4000-8000-00000000000${account}`, role: "Admin" };
+  status = "authenticated";
   FakeEventSource.opened = [];
   vi.stubGlobal("EventSource", FakeEventSource);
   vi.mocked(usePathname).mockReturnValue("/admin/orders");
@@ -64,6 +68,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  act(() => closeChat());
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -98,7 +103,8 @@ it("counts all unread messages in one popup of the shop", async () => {
     expect.objectContaining({ id: "chat", description: "Lan: Tin số 1" }),
   );
   notify.mock.lastCall[2].action.onClick();
-  expect(push).toHaveBeenLastCalledWith(`/admin/messages/${customerId}`);
+  expect(getChatPanel()).toEqual({ open: true, customerId });
+  closeChat();
 
   answers["adminChat.unread"] = unread(3, 2, message(3));
   await signal();
@@ -111,7 +117,9 @@ it("counts all unread messages in one popup of the shop", async () => {
     expect.objectContaining({ description: "Từ 2 khách hàng. Mới nhất – Lan: Tin số 3" }),
   );
   notify.mock.lastCall[2].action.onClick();
-  expect(push).toHaveBeenLastCalledWith("/admin/messages");
+  expect(getChatPanel()).toEqual({ open: true, customerId: null });
+  expect(push).not.toHaveBeenCalled();
+  closeChat();
 
   // One was read elsewhere: an older message is now the latest, which is not news.
   answers["adminChat.unread"] = unread(2, 1, message(2));
@@ -126,16 +134,15 @@ it("counts all unread messages in one popup of the shop", async () => {
 
 it("tells the customer about an answer, except in the open conversation", async () => {
   session.role = "Customer";
-  vi.mocked(usePathname).mockReturnValue("/messages");
+  openChat();
   answers["chat.unread"] = unread(1, 1, message(1, { fromShop: true }));
   show(<ChatAlerts />);
   await signal();
   expect(notify).not.toHaveBeenCalled();
 
-  vi.mocked(usePathname).mockReturnValue("/products");
+  closeChat();
   answers["chat.unread"] = unread(2, 1, message(2, { fromShop: true }));
   await signal();
-  // The mocked address is read on the render that brings the new message.
   await waitFor(() => {
     expect(notify).toHaveBeenCalledWith(
       "info",
@@ -262,4 +269,82 @@ it("lists conversations with their unread messages", async () => {
     "href",
     "/admin/messages?page=2",
   );
+});
+
+it("opens the page of the conversation from a popup on the message pages", async () => {
+  vi.mocked(usePathname).mockReturnValue("/admin/messages");
+  answers["adminChat.unread"] = unread(1, 1, message(1));
+  show(<ChatAlerts />);
+  await waitFor(() => {
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+  notify.mock.lastCall[2].action.onClick();
+  expect(push).toHaveBeenLastCalledWith(`/admin/messages/${customerId}`);
+  expect(getChatPanel().open).toBe(false);
+});
+
+const bubble = (name) => screen.findByRole("button", { name });
+
+it("opens the customer's chat in place and gives the focus back", async () => {
+  session.role = "Customer";
+  answers["chat.unread"] = unread(2, 1, message(2, { fromShop: true }));
+  answers["chat.messages"] = { items: [message(2, { fromShop: true })], totalPages: 1 };
+  show(<ChatBubble />);
+  fireEvent.click(await bubble(/^Chat với shop, 2 tin mới/));
+  const panel = screen.getByRole("dialog", { name: "Chat với shop" });
+  expect(panel).toHaveFocus();
+  expect(await screen.findByText("Tin số 2")).toBeInTheDocument();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  fireEvent.keyDown(panel, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(await bubble(/^Chat với shop/)).toHaveFocus();
+});
+
+it("lets the shop choose a customer in the panel or go to the message page", async () => {
+  answers["adminChat.unread"] = unread(0, 0);
+  answers["adminChat.messages"] = { items: [message(1, { isRead: true })], totalPages: 1 };
+  answers["adminChat.conversations"] = {
+    items: [
+      {
+        customerId,
+        customerName: "Lan",
+        customerEmail: "lan@example.test",
+        lastMessage: message(1),
+        unreadCount: 0,
+      },
+    ],
+    totalPages: 1,
+  };
+  show(<ChatBubble />);
+  fireEvent.click(await bubble("Tin nhắn"));
+  const page = () => screen.getByRole("link", { name: "Mở trang Tin nhắn" });
+  expect(page()).toHaveAttribute("href", "/admin/messages");
+  fireEvent.click(await screen.findByRole("button", { name: "Lan" }));
+  expect(await screen.findByRole("dialog", { name: "Lan" })).toBeInTheDocument();
+  expect(page()).toHaveAttribute("href", `/admin/messages/${customerId}`);
+
+  // Closed and opened again: the same conversation, then back to the list.
+  fireEvent.click(screen.getByRole("button", { name: "Đóng tin nhắn" }));
+  fireEvent.click(await bubble("Tin nhắn"));
+  fireEvent.click(screen.getByRole("button", { name: "Tất cả cuộc trò chuyện" }));
+  expect(await screen.findByRole("button", { name: "Lan" })).toBeInTheDocument();
+});
+
+it("asks a guest to sign in and to come back to the same page", async () => {
+  session = null;
+  status = "guest";
+  vi.mocked(usePathname).mockReturnValue("/products/hoa-hong");
+  show(<ChatBubble />);
+  fireEvent.click(await bubble("Chat với shop"));
+  expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
+    "href",
+    "/login?next=%2Fproducts%2Fhoa-hong",
+  );
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("is not on the message pages of the shop", () => {
+  vi.mocked(usePathname).mockReturnValue(`/admin/messages/${customerId}`);
+  show(<ChatBubble />);
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });

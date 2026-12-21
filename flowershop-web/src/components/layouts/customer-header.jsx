@@ -7,7 +7,7 @@ import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import HeaderSearchInput from "@/components/layouts/header-search-input";
-import { CartLink, ChatLink } from "@/components/layouts/shop-links";
+import CartLink from "@/components/layouts/cart-link";
 import { ACCOUNT_LINKS, CUSTOMER_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
@@ -127,9 +127,6 @@ export default function CustomerHeader() {
                 <UnreadCount accountId={session.accountId} />
               </Link>
             )}
-            <ChatLink className={actionClasses}>
-              <span className="sr-only">Nhắn tin</span>
-            </ChatLink>
             <CartLink className={actionClasses}>
               <span className="sr-only">Giỏ hàng</span>
             </CartLink>

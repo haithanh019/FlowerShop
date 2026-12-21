@@ -46,11 +46,24 @@ test("homepage shopping links navigate to the existing public pages", async ({ p
   await expect(page).toHaveURL("/categories");
   await expect(main(page).getByRole("heading", { level: 1, name: "Danh mục" })).toBeVisible();
   await page.goto("/");
-  await main(page).getByRole("link", { name: "Xem thông tin hỗ trợ" }).click();
+  await main(page).getByRole("link", { name: "Hỗ trợ", exact: true }).click();
   await expect(page).toHaveURL("/support");
   await expect(
     main(page).getByRole("heading", { level: 1, name: "Hỗ trợ khách hàng" }),
   ).toBeVisible();
+});
+
+test("the banner changes with its buttons and its links stay reachable", async ({ page }) => {
+  await page.goto("/");
+  const dot = (number) =>
+    main(page).getByRole("button", { name: new RegExp(`^Banner ${number}:`) });
+  await expect(dot(1)).toHaveAttribute("aria-current", "true");
+  await main(page).getByRole("button", { name: "Banner tiếp theo" }).click();
+  await expect(dot(2)).toHaveAttribute("aria-current", "true");
+  await dot(3).click();
+  await expect(dot(3)).toHaveAttribute("aria-current", "true");
+  await main(page).getByRole("link", { name: "Xem hoa được đánh giá cao" }).click();
+  await expect(page).toHaveURL("/products?sort=rating-desc");
 });
 
 test("developer previews are isolated from the public homepage", async ({ page }) => {

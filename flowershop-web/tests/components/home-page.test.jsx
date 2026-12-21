@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/(storefront)/page";
@@ -27,13 +27,12 @@ function show() {
 }
 
 describe("HomePage", () => {
-  it("renders the storefront heading and description", () => {
+  it("renders the storefront heading", () => {
     show();
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" }),
     ).toBeVisible();
-    expect(screen.getByText("Cửa hàng hoa trực tuyến", { exact: true })).toBeVisible();
   });
 });
 
@@ -42,7 +41,9 @@ it("provides the existing catalog and support destinations", () => {
   for (const [name, href] of [
     ["Chọn hoa ngay", "/products"],
     ["Xem danh mục", "/categories"],
-    ["Xem thông tin hỗ trợ", "/support"],
+    ["Hoa giá tốt", "/products?sort=price-asc"],
+    ["Đánh giá cao", "/products?sort=rating-desc"],
+    ["Hỗ trợ", "/support"],
   ]) {
     expect(screen.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
@@ -103,7 +104,7 @@ it("shows each category with its newest flower and leaves out empty ones", async
     return Response.json({ value, "@odata.count": value.length });
   });
   show();
-  expect(await screen.findByRole("region", { name: "Tìm bó hoa phù hợp" })).toBeVisible();
+  expect(await screen.findByRole("region", { name: "Danh mục hoa" })).toBeVisible();
   expect(await screen.findByRole("link", { name: "Hoa hồng" })).toHaveAttribute(
     "href",
     "/categories/danh-muc-1",
@@ -111,7 +112,7 @@ it("shows each category with its newest flower and leaves out empty ones", async
   expect(screen.queryByRole("link", { name: "Hoa lan" })).not.toBeInTheDocument();
 });
 
-it("shows the newest products in stock and leaves the section out without them", async () => {
+it("suggests flowers in stock in the chosen order and leaves unrated ones out of the top list", async () => {
   items = [
     {
       Id: "5d1c3a52-7d0b-4c51-9f8a-1f2e3d4c5b6a",
@@ -126,20 +127,68 @@ it("shows the newest products in stock and leaves the section out without them",
       ReviewCount: 0,
     },
   ];
-  const { unmount } = show();
+  show();
   expect(await screen.findByRole("link", { name: "Bó hồng đỏ" })).toHaveAttribute(
     "href",
     "/products/bo-hong-do",
   );
-  const path = fetch.mock.calls.map(([url]) => url).find((url) => url.includes("products.list"));
-  const query = new URL(path, "http://localhost").searchParams;
-  expect(query.get("$top")).toBe("4");
-  expect(query.get("$filter")).toBe("IsInStock eq true");
-  unmount();
-  items = [];
+  expect(screen.queryByRole("region", { name: "Được đánh giá cao" })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Giá tốt" }));
+  expect(screen.getByRole("button", { name: "Giá tốt" })).toHaveAttribute("aria-pressed", "true");
+  await waitFor(() => {
+    const queries = fetch.mock.calls.map(([url]) => new URL(url, "http://localhost").searchParams);
+    const query = queries.find((entry) => entry.get("$orderby")?.startsWith("Price asc"));
+    expect(query?.get("$filter")).toBe("IsInStock eq true");
+  });
+  const more = new URL(screen.getByRole("link", { name: "Xem thêm hoa" }).href);
+  expect(more.pathname).toBe("/products");
+  expect(more.searchParams.get("sort")).toBe("price-asc");
+});
+
+it("leaves the suggestions out when nothing is for sale", async () => {
   show();
-  expect(screen.getByRole("heading", { name: "Hoa mới về" })).toBeVisible();
+  expect(screen.getByRole("region", { name: "Gợi ý hôm nay" })).toBeVisible();
   await waitFor(() =>
-    expect(screen.queryByRole("heading", { name: "Hoa mới về" })).not.toBeInTheDocument(),
+    expect(screen.queryByRole("region", { name: "Gợi ý hôm nay" })).not.toBeInTheDocument(),
   );
+});
+
+it("offers a retry when the suggestions cannot be read", async () => {
+  fetch.mockImplementation(async () => Response.json({ title: "x" }, { status: 400 }));
+  show();
+  expect(await screen.findByRole("button", { name: "Thử lại" })).toBeVisible();
+});
+
+it("moves the banner by itself until it is paused or being read", () => {
+  vi.useFakeTimers();
+  const scrollTo = vi.fn();
+  Element.prototype.scrollTo = scrollTo;
+  try {
+    show();
+    const banner = screen.getByRole("region", { name: "Trao hoa, gửi yêu thương" });
+    act(() => vi.advanceTimersByTime(6000));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerEnter(banner);
+    fireEvent.pointerLeave(banner);
+    act(() => vi.advanceTimersByTime(6000));
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+
+    fireEvent.pointerEnter(banner);
+    act(() => vi.advanceTimersByTime(20000));
+    fireEvent.pointerLeave(banner);
+    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng chuyển banner" }));
+    act(() => vi.advanceTimersByTime(20000));
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("button", { name: "Tiếp tục chuyển banner" })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Banner tiếp theo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Banner trước" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Banner 2/ }));
+    expect(scrollTo).toHaveBeenCalledTimes(5);
+  } finally {
+    delete Element.prototype.scrollTo;
+    vi.useRealTimers();
+  }
 });

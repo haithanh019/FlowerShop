@@ -1,40 +1,24 @@
-import Link from "next/link";
 import ShopPromises from "@/components/common/shop-promises";
+import HomeBanner from "@/features/home/home-banner";
 import HomeCategories from "@/features/home/home-categories";
-import HomeHero from "@/features/home/home-hero";
-import HomeNewProducts from "@/features/home/home-new-products";
+import HomeShortcuts from "@/features/home/home-shortcuts";
+import HomeSuggestions from "@/features/home/home-suggestions";
+import HomeTopRated from "@/features/home/home-top-rated";
 import { canonicalUrl } from "@/lib/seo/site-url";
 
 export const metadata = { alternates: canonicalUrl("/") };
 
 export default function HomePage() {
   return (
-    <main id="main-content" tabIndex={-1}>
-      <HomeHero />
-      <div className="mx-auto grid max-w-content gap-14 px-4 py-12 *:min-w-0 sm:gap-20 sm:px-6 sm:py-20">
+    <main id="main-content" tabIndex={-1} className="bg-blush/50">
+      <div className="mx-auto grid max-w-content gap-4 px-2 pt-2 pb-10 *:min-w-0 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-14">
+        <HomeBanner />
+        <HomeShortcuts />
         <HomeCategories />
-        <HomeNewProducts />
-        <ShopPromises className="gap-6 border-y border-border py-8 sm:grid-cols-3 sm:gap-8 sm:py-10" />
+        <HomeTopRated />
+        <HomeSuggestions />
+        <ShopPromises className="gap-5 rounded-control bg-surface p-5 sm:grid-cols-3 sm:p-7" />
       </div>
-      <section aria-labelledby="home-support-title" className="bg-blush">
-        <div className="mx-auto flex max-w-content flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-20">
-          <h2
-            id="home-support-title"
-            className="font-display text-3xl font-semibold text-foreground sm:text-4xl"
-          >
-            Cần hỗ trợ khi chọn hoa?
-          </h2>
-          <p className="mt-3 max-w-lg leading-relaxed text-muted">
-            Xem cách đặt hoa, thanh toán và theo dõi đơn hàng trước khi mua sắm.
-          </p>
-          <Link
-            href="/support"
-            className="mt-7 inline-flex min-h-12 items-center rounded-full border border-primary px-7 text-sm font-semibold text-primary hover:bg-surface"
-          >
-            Xem thông tin hỗ trợ
-          </Link>
-        </div>
-      </section>
     </main>
   );
 }

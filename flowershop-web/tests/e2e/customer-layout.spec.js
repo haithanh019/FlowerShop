@@ -19,6 +19,23 @@ test("desktop footer exposes real route placeholders and hides mobile navigation
   await expect(page.getByRole("heading", { level: 1, name: "Chính sách cửa hàng" })).toBeVisible();
 });
 
+test("the footer starts below the first screen on short and still loading pages", async ({
+  page,
+}) => {
+  await page.route("**/api/bff/products.list**", () => {});
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/policies", "/products"]) {
+      await page.goto(path);
+      const box = await page.getByRole("contentinfo").boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(height);
+    }
+  }
+});
+
 test("mobile navigation links remain usable and reflect the current route", async ({
   page,
   context,

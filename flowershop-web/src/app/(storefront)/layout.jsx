@@ -6,7 +6,8 @@ export default function StorefrontLayout({ children }) {
   return (
     <div className="storefront-shell flex min-h-dvh flex-col pb-(--storefront-nav-clearance)">
       <CustomerHeader />
-      <div className="flex-1">{children}</div>
+      {/* The footer starts below the first screen, so it never jumps while a page loads. */}
+      <div className="min-h-[calc(100dvh-4rem)] flex-1">{children}</div>
       <CustomerFooter />
       <MobileNavigation />
     </div>

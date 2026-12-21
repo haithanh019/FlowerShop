@@ -31,10 +31,10 @@ public sealed class NotificationReadRepository(FlowerShopDbContext db)
         if (type.HasValue)
             query = query.Where(x => x.Type == type.Value);
 
-        var total = await query.CountAsync(cancellationToken);
-        var rows = await query.OrderByDescending(x => x.CreatedAt)
+        var total = await DeadlockRetry.RunAsync(() => query.CountAsync(cancellationToken));
+        var rows = await DeadlockRetry.RunAsync(() => query.OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((int)offset).Take(pageSize).ToListAsync(cancellationToken);
+            .Skip((int)offset).Take(pageSize).ToListAsync(cancellationToken));
         return (rows, total);
     }
 
@@ -42,7 +42,8 @@ public sealed class NotificationReadRepository(FlowerShopDbContext db)
         CancellationToken cancellationToken = default)
     {
         ValidateUserId(userId);
-        return ForCustomer(userId).CountAsync(x => x.ReadAt == null, cancellationToken);
+        return DeadlockRetry.RunAsync(() =>
+            ForCustomer(userId).CountAsync(x => x.ReadAt == null, cancellationToken));
     }
 
     // Defense in depth: hide malformed linked rows if the order belongs to someone else.

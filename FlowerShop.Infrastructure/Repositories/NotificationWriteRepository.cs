@@ -34,12 +34,12 @@ public sealed class NotificationWriteRepository(FlowerShopDbContext db)
 
     private static Task<int> UpdateUnreadAsync(IQueryable<Notification> query, DateTime nowUtc,
         CancellationToken cancellationToken)
-        => query.Where(x => x.ReadAt == null).ExecuteUpdateAsync(setters => setters
+        => DeadlockRetry.RunAsync(() => query.Where(x => x.ReadAt == null).ExecuteUpdateAsync(setters => setters
             .SetProperty(x => x.ReadAt, x => (DateTime?)(x.CreatedAt > nowUtc ? x.CreatedAt : nowUtc))
             .SetProperty(x => x.UpdatedAt, x =>
                 x.UpdatedAt.HasValue && x.UpdatedAt.Value > (x.CreatedAt > nowUtc ? x.CreatedAt : nowUtc)
                     ? x.UpdatedAt : (DateTime?)(x.CreatedAt > nowUtc ? x.CreatedAt : nowUtc)),
-            cancellationToken);
+            cancellationToken));
 
     private static void ValidateUserId(Guid userId)
     {

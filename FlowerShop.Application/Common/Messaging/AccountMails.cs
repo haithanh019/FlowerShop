@@ -15,6 +15,6 @@ internal static class AccountMails
                 [], "Đặt lại mật khẩu", site.LinkTo($"/reset-password#{code}"))
             : MailTemplate.Create(user.Email, user.FullName, "Xác minh địa chỉ email",
                 ["Vui lòng xác nhận đây là email của bạn. Liên kết dưới đây dùng được một lần trong 24 giờ.",
-                 "Nếu bạn không tạo tài khoản FlowerShop, hãy bỏ qua mail này."],
+                 $"Nếu bạn không tạo tài khoản {MailTemplate.ShopName}, hãy bỏ qua mail này."],
                 [], "Xác minh email", site.LinkTo($"/verify-email#{code}"));
 }

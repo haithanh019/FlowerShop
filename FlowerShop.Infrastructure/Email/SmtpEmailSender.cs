@@ -8,7 +8,7 @@ namespace FlowerShop.Infrastructure.Email;
 
 public sealed class SmtpEmailSender(EmailSettings settings) : IEmailSender
 {
-    private const string ShopName = "FlowerShop";
+    private const string ShopName = "Chi Uôn";
     private const int ImplicitTlsPort = 465;
 
     // Reserved names (RFC 2606). Sample accounts use them, and a mail there only bounces.

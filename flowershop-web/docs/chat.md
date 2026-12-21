@@ -1,6 +1,6 @@
 # Chat Between Customers And The Shop
 
-- `ChatBubble` in the root layout is a button in the bottom right corner that opens the chat over the current page. A customer has one conversation with the shop and uses only the bubble. A guest is asked to sign in there and comes back to the same page.
+- `ChatBubble` in the root layout is a button in the bottom right corner that opens the chat over the current page, above the button. Pressing the button again closes it. A customer has one conversation with the shop and uses only the bubble. A guest is asked to sign in there and comes back to the same page.
 - An administrator gets the same bubble with a list of customers, and can also use the pages `/admin/messages` and `/admin/messages/{customerId}`. Those pages have no bubble, because they show the same conversations.
 - `chat-panel-state.js` keeps whether the chat is open and with whom, so it stays open while the visitor moves to another page. `openChat()` opens it from anywhere; server components use `OpenChatButton`.
 - Text only, 1 to 1000 characters. Enter sends, Shift+Enter starts a new line. A conversation loads 20 messages at a time, the newest first.

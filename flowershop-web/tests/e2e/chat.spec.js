@@ -91,6 +91,27 @@ test("a guest finds the chat on the shop pages and not beside the sign-in form",
   const [button, bar] = await Promise.all([bubble.boundingBox(), nav.boundingBox()]);
   expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
   await bubble.click();
+  // The panel opens above the button, which stays in reach and closes it again.
+  for (const size of [
+    { width: 390, height: 800 },
+    { width: 1366, height: 700 },
+    { width: 1920, height: 1000 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(async () => {
+      const [panel, box] = await Promise.all([
+        page.getByRole("dialog").boundingBox(),
+        bubble.boundingBox(),
+      ]);
+      // From the tablet width the header is fixed at the top.
+      expect(panel.y).toBeGreaterThanOrEqual(size.width < 768 ? 0 : 70);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(box.y);
+    }).toPass({ timeout: 5000 });
+  }
+  await page.setViewportSize({ width: 390, height: 800 });
+  await bubble.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await bubble.click();
   await page.getByRole("dialog").getByRole("link", { name: "Đăng nhập" }).click();
   await expect(page).toHaveURL("/login?next=%2Fproducts");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

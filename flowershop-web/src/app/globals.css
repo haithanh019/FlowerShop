@@ -142,7 +142,7 @@
 
 @media (width < 52rem) {
   :root:has([data-chat-panel]) {
-    --notice-lift: 10rem;
+    --notice-lift: calc(11rem + var(--buy-bar-clearance));
   }
 }
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AddToCart from "@/features/cart/add-to-cart";
 import CartCount from "@/features/cart/cart-count";
 import { mapCart } from "@/features/cart/cart-service";
+import CartPreview from "@/features/cart/cart-preview";
 import CartView from "@/features/cart/cart-view";
 import { createQueryClient } from "@/lib/query/query-client";
 import { notify } from "@/lib/ui/notify";
@@ -12,7 +13,11 @@ const accountId = "10000000-0000-4000-8000-000000000001";
 const auth = vi.hoisted(() => ({ value: {} }));
 vi.mock("@/providers/auth-provider", () => ({ useAuth: () => auth.value }));
 const push = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const pathname = vi.hoisted(() => ({ value: "/" }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+  usePathname: () => pathname.value,
+}));
 vi.mock("@/lib/ui/notify", () => ({ notify: vi.fn() }));
 
 const item = (number, overrides = {}) => ({
@@ -84,6 +89,40 @@ it("shows the Backend totals and explains unavailable items", async () => {
   expect(summary).toHaveTextContent(/200\.000\s*₫/);
   expect(summary).toHaveTextContent("Tạm tính không gồm các sản phẩm chưa thể đặt mua.");
   expect(screen.getAllByText(/đã ngừng bán hoặc không đủ số lượng/)).toHaveLength(1);
+});
+
+it("tells how much is missing for free delivery", async () => {
+  show(<CartView accountId={accountId} />);
+  expect(await screen.findByText(/^Mua thêm/)).toHaveTextContent(
+    /Mua thêm 800\.000\s*₫ để được miễn phí giao hàng/,
+  );
+  cart = cartOf([item(1, { quantity: 10, lineTotal: 1000000 })], 1000000);
+  fireEvent.click(screen.getByRole("button", { name: "Tăng số lượng" }));
+  expect(await screen.findByText("Đơn của bạn được miễn phí giao hàng.")).toBeInTheDocument();
+});
+
+it("previews the cart for a mouse, not for touch and not on the cart page", async () => {
+  cart = cartOf(
+    [1, 2, 3, 4, 5].map((number) => item(number)),
+    1000000,
+  );
+  const link = <a href="/cart">Giỏ hàng</a>;
+  show(<CartPreview accountId={accountId}>{link}</CartPreview>);
+  const area = screen.getByText("Giỏ hàng").parentElement;
+  const enter = async (pointerType) => {
+    fireEvent.pointerOver(area, { pointerType });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  };
+  await enter("touch");
+  expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  fireEvent.pointerOut(area);
+  await enter("mouse");
+  const panel = await screen.findByRole("region", { name: "Xem nhanh giỏ hàng" });
+  expect(await within(panel).findAllByRole("listitem")).toHaveLength(4);
+  expect(panel).toHaveTextContent("và 1 loại hoa khác trong giỏ");
+  expect(panel).toHaveTextContent(/Tạm tính1\.000\.000\s*₫/);
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(screen.queryByRole("region")).not.toBeInTheDocument();
 });
 
 it("sends one request for a typed quantity and reads the cart again", async () => {

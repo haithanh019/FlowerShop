@@ -12,4 +12,5 @@ The cart lives in the Backend and belongs to a signed-in Customer. There is no g
 
 - Product page: quantity and "Thêm vào giỏ hàng" for customers, a login link for guests, nothing for administrators or products out of stock.
 - Header: total quantity for customers. If it cannot be read, the cart link stays without a number.
-- `/cart`: items, quantities, removal and the subtotal. The order button leads to [checkout](checkout.md).
+- Header, with a mouse resting on the cart link (`CartPreview`): the first four flowers, the subtotal and links to the cart and the checkout. Not on the cart and checkout pages. Touch and keyboard use the link itself.
+- `/cart`: items, quantities, removal, the subtotal, the amount missing for free delivery (`FREE_SHIPPING_FROM`, display only) and the flowers seen last. The order button leads to [checkout](checkout.md).

@@ -19,7 +19,7 @@ test("a customer adds a product, changes its quantity and removes it", async ({
 
   await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
   await expect(page).toHaveURL("/cart");
-  const items = page.getByRole("main").getByRole("listitem");
+  const items = page.getByRole("main").getByRole("listitem").filter({ hasText: "Đơn giá" });
   const summary = page.getByRole("region", { name: "Tóm tắt giỏ hàng" });
   await expect(items).toHaveCount(1);
   await expect(summary).toContainText(/900\.000\s*₫/);
@@ -32,6 +32,16 @@ test("a customer adds a product, changes its quantity and removes it", async ({
   await quantity.press("Enter");
   await expect(page.getByText(/trong kho không đủ/)).toBeVisible();
   await expect(quantity).toHaveValue("4");
+
+  // The cart page shows everything itself; elsewhere the mouse opens a preview.
+  const preview = page.getByRole("region", { name: "Xem nhanh giỏ hàng" });
+  await page.getByRole("banner").getByRole("link", { name: "Danh mục" }).click();
+  await expect(page).toHaveURL("/categories");
+  await cartLink.hover();
+  await expect(preview).toContainText(/1\.800\.000\s*₫/);
+  await preview.getByRole("link", { name: "Xem giỏ hàng" }).click();
+  await expect(page).toHaveURL("/cart");
+  await expect(preview).toBeHidden();
 
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

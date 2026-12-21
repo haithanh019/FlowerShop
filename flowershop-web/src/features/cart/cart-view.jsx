@@ -8,56 +8,67 @@ import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
+import Icon from "@/components/ui/icon";
 import PageTitle from "@/components/ui/page-title";
 import CartSkeleton from "@/features/cart/cart-skeleton";
+import FreeShipping from "@/features/cart/free-shipping";
 import QuantityField from "@/features/cart/quantity-field";
 import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/features/cart/use-cart";
 import ProductThumbnail from "@/features/products/product-thumbnail";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
+import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/currency";
 
+// One line of a table from the width where its columns fit; a compact card below it.
+const COLUMNS =
+  "sm:grid sm:grid-cols-[minmax(0,1fr)_9rem_8.5rem_2.75rem] sm:items-center sm:gap-x-4";
+
 function CartRow({ item, disabled, onQuantityChange, onRemove }) {
+  const href = `/products/${encodeURIComponent(item.productSlug)}`;
   return (
-    <li className="flex gap-4 rounded-control bg-surface p-3 sm:gap-6 sm:p-5">
-      <div className="w-24 shrink-0 sm:w-28">
-        <ProductThumbnail key={item.imageUrl} url={item.imageUrl} />
-      </div>
-      <div className="grid min-w-0 flex-1 content-start gap-2">
-        <h2 className="font-medium text-foreground wrap-break-word sm:text-lg">
-          <Link
-            href={`/products/${encodeURIComponent(item.productSlug)}`}
-            className="rounded-sm hover:text-primary"
-          >
-            {item.productName}
-          </Link>
-        </h2>
-        <p className="text-sm text-muted">Đơn giá: {formatCurrency(item.unitPrice)}</p>
-        {!item.isAvailable && (
-          <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
-            Sản phẩm đã ngừng bán hoặc không đủ số lượng. Hãy giảm số lượng hoặc xóa khỏi giỏ.
-          </p>
-        )}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <QuantityField
-            label={`Số lượng ${item.productName}`}
-            value={item.quantity}
-            disabled={disabled}
-            onChange={onQuantityChange}
-          />
-          <p className="font-semibold text-primary sm:text-lg">{formatCurrency(item.lineTotal)}</p>
+    <li className={cn("relative p-4 sm:px-6 sm:py-5", COLUMNS)}>
+      <div className="flex min-w-0 gap-4">
+        {/* The name next to it is the link for the keyboard and for screen readers. */}
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="w-22 shrink-0 sm:w-24">
+          <ProductThumbnail key={item.imageUrl} url={item.imageUrl} />
+        </Link>
+        <div className="grid min-w-0 flex-1 content-start gap-1 sm:content-center">
+          <h2 className="font-medium text-foreground wrap-break-word max-sm:pr-10 sm:text-lg">
+            <Link href={href} className="rounded-sm hover:text-primary">
+              {item.productName}
+            </Link>
+          </h2>
+          <p className="text-sm text-muted">Đơn giá: {formatCurrency(item.unitPrice)}</p>
+          {!item.isAvailable && (
+            <p className="mt-1 rounded-control bg-warning-soft p-2 text-sm text-warning">
+              Sản phẩm đã ngừng bán hoặc không đủ số lượng. Hãy giảm số lượng hoặc xóa khỏi giỏ.
+            </p>
+          )}
         </div>
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-label={`Xóa ${item.productName} khỏi giỏ hàng`}
-          disabled={disabled}
-          onClick={onRemove}
-          className="-ml-4 justify-self-start"
-        >
-          Xóa
-        </Button>
       </div>
+      {/* On a phone the amounts share one line below the name. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:mt-3 sm:contents">
+        <QuantityField
+          label={`Số lượng ${item.productName}`}
+          value={item.quantity}
+          disabled={disabled}
+          onChange={onQuantityChange}
+        />
+        <p className="text-lg font-semibold text-primary sm:text-right">
+          {formatCurrency(item.lineTotal)}
+        </p>
+      </div>
+      <Button
+        variant="ghost"
+        aria-label={`Xóa ${item.productName} khỏi giỏ hàng`}
+        title="Xóa khỏi giỏ hàng"
+        disabled={disabled}
+        onClick={onRemove}
+        className="min-w-11 px-0! text-muted hover:text-danger max-sm:absolute max-sm:top-2 max-sm:right-2"
+      >
+        <Icon name="trash" />
+      </Button>
     </li>
   );
 }
@@ -124,17 +135,30 @@ export default function CartView({ accountId }) {
     }
     return (
       <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <ul aria-busy={busy || undefined} className="grid gap-2 sm:gap-3">
-          {items.map((item) => (
-            <CartRow
-              key={item.id}
-              item={item}
-              disabled={busy}
-              onQuantityChange={(quantity) => void handleQuantity(item, quantity)}
-              onRemove={() => void handleRemove(item)}
-            />
-          ))}
-        </ul>
+        <div className="rounded-control bg-surface">
+          <div
+            aria-hidden="true"
+            className={cn(
+              "border-b border-border px-6 py-3 text-sm font-medium text-muted max-sm:hidden",
+              COLUMNS,
+            )}
+          >
+            <span>Sản phẩm</span>
+            <span className="text-center">Số lượng</span>
+            <span className="text-right">Thành tiền</span>
+          </div>
+          <ul aria-busy={busy || undefined} className="divide-y divide-border">
+            {items.map((item) => (
+              <CartRow
+                key={item.id}
+                item={item}
+                disabled={busy}
+                onQuantityChange={(quantity) => void handleQuantity(item, quantity)}
+                onRemove={() => void handleRemove(item)}
+              />
+            ))}
+          </ul>
+        </div>
         <section
           aria-labelledby="cart-summary-title"
           className="rounded-control border-t-4 border-primary bg-surface p-5 lg:sticky lg:top-24"
@@ -161,11 +185,21 @@ export default function CartView({ accountId }) {
               Tạm tính không gồm các sản phẩm chưa thể đặt mua.
             </p>
           )}
-          <BuyBar label="Tạm tính" amount={subtotal} className="md:mt-6">
+          <div className="mt-4">
+            <FreeShipping subtotal={subtotal} />
+          </div>
+          <p className="mt-3 text-sm text-muted">Mã giảm giá được nhập ở bước đặt hàng.</p>
+          <BuyBar label="Tạm tính" amount={subtotal} className="md:mt-5">
             <ButtonLink href="/checkout" prefetch={false} size="lg" className="md:w-full">
               Tiến hành đặt hàng
             </ButtonLink>
           </BuyBar>
+          <Link
+            href="/products"
+            className="mt-3 flex min-h-11 items-center justify-center rounded-control text-sm font-semibold text-primary hover:underline"
+          >
+            Tiếp tục mua hàng
+          </Link>
         </section>
       </div>
     );

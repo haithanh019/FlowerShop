@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import CartPreview from "@/features/cart/cart-preview";
 import NotificationBell from "@/features/notifications/notification-bell";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
@@ -73,6 +74,11 @@ function AccountMenu() {
 export default function CustomerHeader() {
   const pathname = usePathname();
   const { session } = useAuth();
+  const cartLink = (
+    <CartLink className={actionClasses}>
+      <span className="sr-only">Giỏ hàng</span>
+    </CartLink>
+  );
 
   return (
     <header className="z-20 bg-primary text-white [--color-focus:var(--color-white)] md:sticky md:top-0">
@@ -117,9 +123,11 @@ export default function CustomerHeader() {
                 className={cn(actionClasses, "max-[22rem]:hidden")}
               />
             )}
-            <CartLink className={actionClasses}>
-              <span className="sr-only">Giỏ hàng</span>
-            </CartLink>
+            {session?.role === "Customer" ? (
+              <CartPreview accountId={session.accountId}>{cartLink}</CartPreview>
+            ) : (
+              cartLink
+            )}
           </div>
           <form
             action="/products"

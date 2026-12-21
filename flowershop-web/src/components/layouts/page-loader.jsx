@@ -8,10 +8,10 @@ import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/utils/cn";
 
 // Some requests start only when another one has answered, so a short silence is not the end yet.
-const QUIET_MS = 150;
+const QUIET_MS = 40;
 // Slower than this, the page shows what it has, with the loading states of its parts.
-const LIMIT_MS = 5000;
-const FADE_MS = 300;
+const LIMIT_MS = 2500;
+const FADE_MS = 150;
 
 const isFirstRead = (query) => query.state.data === undefined;
 
@@ -79,7 +79,7 @@ export default function PageLoader() {
     <div
       data-page-loader
       className={cn(
-        "page-loader fixed inset-0 z-50 grid place-content-center justify-items-center gap-5 bg-background transition-opacity duration-300 motion-reduce:transition-none",
+        "page-loader fixed inset-0 z-50 grid place-content-center justify-items-center gap-5 bg-background transition-opacity duration-150 motion-reduce:transition-none",
         stage === "leaving" && "pointer-events-none opacity-0",
       )}
     >

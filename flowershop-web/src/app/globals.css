@@ -76,7 +76,7 @@
 /* Runs fast at first and then waits near the end: nobody knows how long the rest takes. */
 @utility page-progress {
   transform-origin: left;
-  animation: page-progress 5s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  animation: page-progress 2.5s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
 }
 
 @keyframes page-progress {

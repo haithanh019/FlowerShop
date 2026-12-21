@@ -39,7 +39,7 @@ afterEach(() => {
 
 it("covers the page until every part has its data", async () => {
   show();
-  await pass(2000);
+  await pass(1500);
   expect(cover()).toBeInTheDocument();
   await act(async () => answer("data"));
   await pass(200);
@@ -49,7 +49,7 @@ it("covers the page until every part has its data", async () => {
 
 it("opens the page after a while when a part never answers, and keeps a line at the top", async () => {
   const { container } = show();
-  await pass(5400);
+  await pass(2600);
   await pass(400);
   expect(cover()).not.toBeInTheDocument();
   expect(container.querySelector("[data-page-progress]")).toBeInTheDocument();

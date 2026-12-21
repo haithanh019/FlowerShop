@@ -70,5 +70,5 @@ test("a customer asks for the verification mail again", async ({ page, context }
   const resend = page.getByRole("button", { name: "Gửi lại mail xác minh" });
   await resend.click();
   await expect(page.getByText("Đã gửi mail xác minh.")).toBeVisible();
-  await expect(resend).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Đã gửi mail" })).toBeDisabled();
 });

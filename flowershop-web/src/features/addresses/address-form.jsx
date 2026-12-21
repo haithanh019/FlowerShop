@@ -3,45 +3,33 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import FormError from "@/components/forms/form-error";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import {
   ADDRESS_FIELDS,
   addressSchema,
+  HOME_COUNTRY,
   toAddressFormValues,
 } from "@/features/addresses/address.schema";
+import AreaFields from "@/features/addresses/area-fields";
 import { useSaveAddress } from "@/features/addresses/use-addresses";
+import { useProfile } from "@/features/profile/use-profile";
 import { setFormErrors } from "@/lib/ui/form-errors";
-
-const FIELDS = [
-  { name: "recipientName", label: "Tên người nhận", autoComplete: "name" },
-  { name: "recipientPhone", label: "Điện thoại người nhận", type: "tel", autoComplete: "tel" },
-  {
-    name: "addressLine",
-    label: "Số nhà, tên đường",
-    autoComplete: "address-line1",
-    className: "sm:col-span-2",
-  },
-  { name: "ward", label: "Phường/Xã", autoComplete: "address-level3" },
-  { name: "district", label: "Quận/Huyện", autoComplete: "address-level2" },
-  { name: "province", label: "Tỉnh/Thành phố", autoComplete: "address-level1" },
-  { name: "postalCode", label: "Mã bưu chính", autoComplete: "postal-code", optional: true },
-  {
-    name: "countryCode",
-    label: "Mã quốc gia",
-    autoComplete: "country",
-    description: "2 chữ cái, ví dụ VN.",
-  },
-];
 
 export default function AddressForm({ accountId, address, onSaved, onCancel }) {
   const { mutateAsync } = useSaveAddress(accountId);
+  const { data: profile } = useProfile(accountId);
   const {
+    control,
     register,
     handleSubmit,
+    getValues,
     setError,
     setFocus,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(addressSchema),
@@ -51,6 +39,14 @@ export default function AddressForm({ accountId, address, onSaved, onCancel }) {
   useEffect(() => {
     setFocus("recipientName");
   }, [setFocus]);
+
+  // Most customers order for themselves. What they have already written stays.
+  const isNew = !address;
+  useEffect(() => {
+    if (!isNew || !profile || getValues("recipientName") || getValues("recipientPhone")) return;
+    setValue("recipientName", profile.fullName);
+    setValue("recipientPhone", profile.phoneNumber ?? "");
+  }, [isNew, profile, getValues, setValue]);
 
   async function submit(values) {
     if (isSubmitting) return;
@@ -64,34 +60,54 @@ export default function AddressForm({ accountId, address, onSaved, onCancel }) {
     onSaved(saved);
   }
 
+  const renderInput = (name, label, props, { required = true, description, className } = {}) => (
+    <FormField
+      label={label}
+      required={required}
+      description={description}
+      error={errors[name]?.message}
+      className={className}
+    >
+      {(field) => <Input {...register(name)} {...field} {...props} />}
+    </FormField>
+  );
+
   return (
     <form noValidate onSubmit={(event) => handleSubmit(submit)(event)}>
       <fieldset disabled={isSubmitting} className="grid min-w-0 items-start gap-5 sm:grid-cols-2">
         <legend className="mb-4 font-semibold text-foreground">
           {address ? "Sửa địa chỉ" : "Địa chỉ mới"}
         </legend>
-        {FIELDS.map(({ name, label, type, autoComplete, optional, description, className }) => (
-          <FormField
-            key={name}
-            label={label}
-            required={!optional}
-            description={optional ? "Không bắt buộc." : description}
-            error={errors[name]?.message}
-            className={className}
-          >
-            {(field) => (
-              <Input {...register(name)} {...field} type={type} autoComplete={autoComplete} />
-            )}
-          </FormField>
-        ))}
-        {errors.root?.server && (
-          <p
-            role="alert"
-            className="rounded-control bg-danger-soft p-3 text-sm text-danger sm:col-span-2"
-          >
-            {errors.root.server.message}
-          </p>
-        )}
+        {renderInput("recipientName", "Tên người nhận", { autoComplete: "name" })}
+        {renderInput("recipientPhone", "Điện thoại người nhận", {
+          type: "tel",
+          autoComplete: "tel",
+          placeholder: "0912 345 678",
+        })}
+        <AreaFields control={control} watch={watch} setValue={setValue} />
+        {renderInput("addressLine", "Số nhà, tên đường", {
+          autoComplete: "address-line1",
+          placeholder: "Ví dụ: 12 Lê Lợi",
+        })}
+        {/* Orders are delivered in Vietnam without a postal code. Older addresses may have both. */}
+        {address?.postalCode &&
+          renderInput(
+            "postalCode",
+            "Mã bưu chính",
+            { autoComplete: "postal-code" },
+            { required: false, description: "Không bắt buộc." },
+          )}
+        {address &&
+          address.countryCode !== HOME_COUNTRY &&
+          renderInput(
+            "countryCode",
+            "Mã quốc gia",
+            { autoComplete: "country" },
+            { description: "2 chữ cái, ví dụ VN." },
+          )}
+        <div className="sm:col-span-2 empty:hidden">
+          <FormError error={errors.root?.server} />
+        </div>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
           <Button type="submit" loading={isSubmitting}>
             Lưu địa chỉ

@@ -28,10 +28,10 @@ Responses are `no-store`. A 401 refreshes the session, so the route boundary sen
 
 ## Profile
 
-`/account` reads `profile.get` and saves `profile.update`. Only full name and phone can change; a blank phone is sent as `null`. The form follows the Backend limits (name 2–150 characters, phone up to 20 characters with at least 7 digits). A save that finishes after logout does not restore the cleared cache.
+`/account` reads `profile.get` and saves `profile.update`. Only full name and phone can change; a blank phone is sent as `null`. A new password goes through the mail of `forgot-password`, sent to the address of the account. The form follows the Backend limits (name 2–150 characters, phone up to 20 characters with at least 7 digits). A save that finishes after logout does not restore the cleared cache.
 
 ## Addresses
 
 `/account` lists, adds, edits and removes addresses and sets the default one. The Backend decides the default: the first address becomes the default, and removing the default promotes the oldest remaining address. The list is therefore read again after every change, and after a failure, because a request that timed out may still have been saved. Writes are never retried automatically.
 
-The form follows `UserAddressUpsertDto`. The country code starts as `VN` for a new address and stays editable; a blank postal code is sent as `null`.
+The form follows `UserAddressUpsertDto`. Province, district and ward are chosen from lists. `GET /api/provinces` on the web server reads them from `provinces.open-api.vn` (version 1, with districts, as in the Backend settings) and keeps them for a day; `?province=` and `?district=` give the next level. The names are saved as text. When the service does not answer, or a saved name is not in its lists, the fields become text fields, so an address can always be saved. The country is `VN` and is asked, like the postal code, only for an older address that has another value. The name and phone of the profile fill a new address.

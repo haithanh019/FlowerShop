@@ -7,7 +7,7 @@ test("a customer views and updates the profile through the private BFF", async (
 }) => {
   await setTestSession(context, "Customer");
   await page.goto("/account");
-  await expect(page.getByLabel("Email")).toHaveValue("customer@example.test");
+  await expect(page.getByRole("main").getByText("customer@example.test")).toBeVisible();
   const name = page.getByLabel(/^Họ và tên/);
   const phone = page.getByLabel("Số điện thoại");
   const save = page.getByRole("button", { name: "Lưu thay đổi" });
@@ -54,6 +54,6 @@ test("the account page fits a narrow screen", async ({ page, context }) => {
   await setTestSession(context, "Customer");
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/account");
-  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Đổi mật khẩu" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

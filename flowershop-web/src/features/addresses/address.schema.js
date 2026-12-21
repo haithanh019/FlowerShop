@@ -1,11 +1,14 @@
 import { z } from "zod";
 import { isPhoneNumber } from "@/features/profile/profile.schema";
 
-const requiredText = (label, max) =>
+// The shop delivers in Vietnam only, so the country is neither asked nor shown for these addresses.
+export const HOME_COUNTRY = "VN";
+
+const requiredText = (label, max, verb = "nhập") =>
   z
     .string()
     .trim()
-    .min(1, `Vui lòng nhập ${label}.`)
+    .min(1, `Vui lòng ${verb} ${label}.`)
     .max(max, `Nội dung không được vượt quá ${max} ký tự.`);
 
 // Limits match UserAddressUpsertDto. Whether the address is the default is a separate action.
@@ -19,9 +22,9 @@ export const addressSchema = z.strictObject({
     "Số điện thoại không hợp lệ, ví dụ 0912 345 678.",
   ),
   addressLine: requiredText("số nhà, tên đường", 300),
-  ward: requiredText("phường/xã", 100),
-  district: requiredText("quận/huyện", 100),
-  province: requiredText("tỉnh/thành phố", 100),
+  ward: requiredText("phường/xã", 100, "chọn"),
+  district: requiredText("quận/huyện", 100, "chọn"),
+  province: requiredText("tỉnh/thành phố", 100, "chọn"),
   countryCode: z
     .string()
     .trim()
@@ -36,6 +39,6 @@ export const addressSchema = z.strictObject({
 
 export const ADDRESS_FIELDS = Object.freeze(Object.keys(addressSchema.shape));
 
-export function toAddressFormValues(address = { countryCode: "VN" }) {
+export function toAddressFormValues(address = { countryCode: HOME_COUNTRY }) {
   return Object.fromEntries(ADDRESS_FIELDS.map((field) => [field, address[field] ?? ""]));
 }

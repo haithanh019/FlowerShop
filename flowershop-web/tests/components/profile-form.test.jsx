@@ -91,7 +91,9 @@ it("rejects a malformed profile and drops fields the page does not need", () => 
 it("saves only edited, valid values for the account of the page", async () => {
   renderForm();
   const input = await nameInput();
-  expect(screen.getByLabelText("Email")).toHaveAttribute("readonly");
+  expect(screen.getByText("an@example.test")).toBeInTheDocument();
+  expect(screen.getByText("Chưa xác minh")).toBeInTheDocument();
+  expect(screen.getByText("Khách hàng từ 01/12/2026")).toBeInTheDocument();
   expect(save()).toBeDisabled();
 
   fireEvent.change(input, { target: { value: " " } });
@@ -150,4 +152,25 @@ it("does not restore private data when a save finishes after logout", async () =
   finish();
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(client.getQueryData(getProfileQueryOptions(accountId).queryKey)).toBeUndefined();
+});
+
+it("undoes an unsaved change", async () => {
+  renderForm();
+  fireEvent.change(await nameInput(), { target: { value: "Trần Bình" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Hoàn tác" }));
+  expect(await nameInput()).toHaveValue("Nguyễn An");
+  expect(save()).toBeDisabled();
+});
+
+it("sends the mail for a new password to the address of the account, once", async () => {
+  renderForm();
+  await nameInput();
+  getProfile = () => Response.json({ done: true });
+  fireEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Đã gửi mail" })).toBeDisabled();
+  });
+  const [path, init] = fetch.mock.calls.at(-1);
+  expect(path).toBe("/api/auth/forgot-password");
+  expect(JSON.parse(init.body)).toEqual({ email: "an@example.test" });
 });

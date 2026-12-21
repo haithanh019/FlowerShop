@@ -10,6 +10,12 @@ const formatter = new Intl.DateTimeFormat(DISPLAY.locale, {
   minute: "2-digit",
   hourCycle: "h23",
 });
+const dateFormatter = new Intl.DateTimeFormat(DISPLAY.locale, {
+  timeZone: DISPLAY.timeZone,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 export function parseApiDateTime(value) {
   const match = typeof value === "string" && value === value.trim() && ISO_DATE_TIME.exec(value);
@@ -51,6 +57,10 @@ export function toLocalInput(value) {
 
 export function fromLocalInput(text) {
   return parseApiDateTime(`${text.slice(0, 16)}:00+07:00`).toISOString();
+}
+
+export function formatDate(value) {
+  return dateFormatter.format(parseApiDateTime(value));
 }
 
 export function formatDateTime(value) {

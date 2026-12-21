@@ -7,19 +7,30 @@ async function saveForm(page, values) {
     await expect(page.getByLabel(/^Tên người nhận/)).toBeFocused();
   }
   for (const [label, value] of Object.entries(values)) {
-    await page.getByLabel(new RegExp(`^${label}`)).fill(value);
+    const field = page.getByLabel(new RegExp(`^${label}`));
+    if (areaLabels.includes(label)) await field.selectOption(value);
+    else await field.fill(value);
   }
   await page.getByRole("button", { name: "Lưu địa chỉ" }).click();
 }
 const place = {
   "Điện thoại người nhận": "0912 345 678",
-  "Phường/Xã": "Bến Nghé",
+  "Tỉnh/Thành phố": "Thành phố Hồ Chí Minh",
   "Quận/Huyện": "Quận 1",
-  "Tỉnh/Thành phố": "TP. Hồ Chí Minh",
+  "Phường/Xã": "Phường Bến Nghé",
+};
+const areaLabels = ["Tỉnh/Thành phố", "Quận/Huyện", "Phường/Xã"];
+const AREAS = {
+  "": [{ code: 79, name: "Thành phố Hồ Chí Minh" }],
+  "?province=79": [{ code: 760, name: "Quận 1" }],
+  "?district=760": [{ code: 26740, name: "Phường Bến Nghé" }],
 };
 
 test("a customer adds, edits, promotes and removes addresses", async ({ page, context }) => {
   await setTestSession(context, "Customer");
+  await page.route("**/api/provinces**", (route) =>
+    route.fulfill({ json: AREAS[new URL(route.request().url()).search] }),
+  );
   await page.goto("/account");
   const section = page.getByRole("region", { name: "Địa chỉ nhận hoa" });
   const items = section.getByRole("listitem");
@@ -28,6 +39,9 @@ test("a customer adds, edits, promotes and removes addresses", async ({ page, co
 
   await add.click();
   await expect(page.getByLabel(/^Tên người nhận/)).toBeFocused();
+  // The profile fills the name.
+  await expect(page.getByLabel(/^Tên người nhận/)).not.toHaveValue("");
+  await page.getByLabel(/^Tên người nhận/).fill("");
   await saveForm(page, {});
   await expect(section.getByText("Vui lòng nhập tên người nhận.")).toBeVisible();
   await saveForm(page, { ...place, "Tên người nhận": "An", "Số nhà": "1 Lê Lợi" });
@@ -41,7 +55,9 @@ test("a customer adds, edits, promotes and removes addresses", async ({ page, co
 
   await items.nth(1).getByRole("button", { name: "Sửa" }).click();
   await saveForm(page, { "Số nhà": "3 Nguyễn Huệ" });
-  await expect(items.nth(1)).toContainText("3 Nguyễn Huệ, Bến Nghé, Quận 1, TP. Hồ Chí Minh, VN");
+  await expect(items.nth(1)).toContainText(
+    "3 Nguyễn Huệ, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh",
+  );
 
   await items.nth(1).getByRole("button", { name: "Đặt làm mặc định" }).click();
   await expect(items.first()).toContainText("Bình");

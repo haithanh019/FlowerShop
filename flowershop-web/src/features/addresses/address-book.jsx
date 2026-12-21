@@ -7,6 +7,7 @@ import LoadingState from "@/components/common/loading-state";
 import RowsSkeleton from "@/components/common/rows-skeleton";
 import Button from "@/components/ui/button";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import Icon from "@/components/ui/icon";
 import AddressDetails from "@/features/addresses/address-details";
 import AddressForm from "@/features/addresses/address-form";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/features/addresses/use-addresses";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
+import { cn } from "@/utils/cn";
 
 export default function AddressBook({ accountId }) {
   const query = useAddresses(accountId);
@@ -77,11 +79,14 @@ export default function AddressBook({ accountId }) {
     }
     return (
       <>
-        <AddressDetails address={address} />
+        <div className="flex gap-3">
+          <Icon name="truck" className="size-6 text-primary" />
+          <AddressDetails address={address} />
+        </div>
         <div
           role="group"
           aria-label={`Thao tác với địa chỉ của ${address.recipientName}, ${address.addressLine}`}
-          className="mt-3 flex flex-wrap gap-2"
+          className="mt-3 flex flex-wrap gap-2 sm:pl-9"
         >
           <Button
             size="sm"
@@ -138,7 +143,13 @@ export default function AddressBook({ accountId }) {
     return (
       <ul className="grid gap-4">
         {query.data.map((address) => (
-          <li key={address.id} className="rounded-control border border-border p-4">
+          <li
+            key={address.id}
+            className={cn(
+              "rounded-control border p-4",
+              address.isDefault ? "border-primary/40 bg-blush/30" : "border-border",
+            )}
+          >
             {renderAddress(address)}
           </li>
         ))}

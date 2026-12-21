@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import FilterToggle from "@/components/forms/filter-toggle";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
@@ -55,22 +56,11 @@ export default function ProductFilters({ criteria }) {
   return (
     <section className="rounded-control bg-surface lg:sticky lg:top-24">
       <h2 className="font-semibold text-foreground">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className="flex min-h-12 w-full items-center gap-3 rounded-control px-4 lg:hidden"
-        >
-          <Icon name="filter" className="size-5 text-primary" />
-          Bộ lọc
-          <Icon
-            name="chevron"
-            className={cn(
-              "ml-auto size-4 transition-[rotate] duration-(--motion-duration-normal) ease-brand",
-              open ? "-rotate-90" : "rotate-90",
-            )}
-          />
-        </button>
+        <FilterToggle
+          open={open}
+          onToggle={() => setOpen((value) => !value)}
+          className="lg:hidden"
+        />
         <span className="hidden min-h-12 items-center gap-3 px-4 lg:flex">
           <Icon name="filter" className="size-5 text-primary" />
           Lọc sản phẩm

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import QueryState from "@/components/common/query-state";
 import Button from "@/components/ui/button";
+import { readDraft, saveDraft } from "@/features/chat/chat-panel-state";
 import MessageForm from "@/features/chat/message-form";
 import { useMarkMessagesRead, useMessages, useSendMessage } from "@/features/chat/use-chat";
 import { cn } from "@/utils/cn";
@@ -15,8 +16,8 @@ function listMessages(data) {
 }
 
 // With a customerId, the shop answers that customer; otherwise the customer writes to the shop.
-// fill takes the height of a flex parent instead of its own.
-export default function ChatThread({ accountId, customerId, fill = false }) {
+// fill takes the height of a flex parent instead of its own. A new draftVersion reads the draft again.
+export default function ChatThread({ accountId, customerId, fill = false, draftVersion }) {
   const isShop = Boolean(customerId);
   const query = useMessages(accountId, customerId);
   const send = useSendMessage(accountId);
@@ -109,7 +110,12 @@ export default function ChatThread({ accountId, customerId, fill = false }) {
           </QueryState>
         </div>
       </div>
-      <MessageForm onSend={handleSend} />
+      <MessageForm
+        key={draftVersion}
+        onSend={handleSend}
+        draft={readDraft(accountId, customerId)}
+        onDraft={(text) => saveDraft(accountId, customerId, text)}
+      />
     </div>
   );
 }

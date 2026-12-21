@@ -67,7 +67,7 @@ it("shows customer navigation only after session verification", async () => {
   setup();
   await waitFor(() => expect(screen.getByTestId("auth-role")).toHaveTextContent("Customer"));
   openMenu();
-  expect(screen.getByText("Tài khoản khách hàng")).toHaveAttribute("href", "/account");
+  expect(screen.getByText("Tài khoản")).toHaveAttribute("href", "/account");
   expect(screen.queryByText("Quản trị cửa hàng")).not.toBeInTheDocument();
 });
 it("refreshes session after an identity change and drops stale customer navigation", async () => {

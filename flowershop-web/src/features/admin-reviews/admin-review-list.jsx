@@ -21,6 +21,7 @@ import StarRating from "@/features/reviews/star-rating";
 import { notify } from "@/lib/ui/notify";
 import { formatDateTime } from "@/utils/date-time";
 import { buildListHref } from "@/utils/list-href";
+import { shortenOrderCodes } from "@/utils/order-code";
 
 const PATH = "/admin/reviews";
 const VARIANTS = {
@@ -128,7 +129,7 @@ export default function AdminReviewList({ accountId, page, ...filters }) {
                         prefetch={false}
                         className="underline"
                       >
-                        {review.orderCode}
+                        {shortenOrderCodes(review.orderCode)}
                       </Link>
                     </p>
                     <div>{renderActions(review)}</div>

@@ -59,7 +59,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
       <>
         <RowList>
           {items.map((item) => (
-            <li key={item.id} className="flex gap-4">
+            <li key={item.id} className="relative flex gap-4 hover:bg-background">
               <span
                 className={cn(
                   "grid size-10 shrink-0 place-items-center rounded-full",
@@ -75,7 +75,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
                     <Link
                       href={item.href}
                       prefetch={false}
-                      className="hover:underline"
+                      className="after:absolute after:inset-0 hover:underline"
                       onClick={() => {
                         if (!item.isRead) markRead.mutate(item.id);
                       }}
@@ -93,7 +93,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="max-sm:-ml-4 sm:-mr-4"
+                      className="relative max-sm:-ml-4 sm:-mr-4"
                       aria-label={`Đánh dấu đã đọc: ${item.title}`}
                       disabled={markRead.isPending}
                       onClick={() => void handleRead(item.id)}

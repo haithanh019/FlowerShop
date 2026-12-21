@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { usePathname } from "next/navigation";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import AskShopButton from "@/features/chat/ask-shop-button";
 import ChatAlerts from "@/features/chat/chat-alerts";
 import ChatBubble from "@/features/chat/chat-bubble";
 import { closeChat, getChatPanel, openChat } from "@/features/chat/chat-panel-state";
@@ -103,7 +104,7 @@ it("counts all unread messages in one popup of the shop", async () => {
     expect.objectContaining({ id: "chat", description: "Lan: Tin số 1" }),
   );
   notify.mock.lastCall[2].action.onClick();
-  expect(getChatPanel()).toEqual({ open: true, customerId });
+  expect(getChatPanel()).toMatchObject({ open: true, customerId });
   closeChat();
 
   answers["adminChat.unread"] = unread(3, 2, message(3));
@@ -117,7 +118,7 @@ it("counts all unread messages in one popup of the shop", async () => {
     expect.objectContaining({ description: "Từ 2 khách hàng. Mới nhất – Lan: Tin số 3" }),
   );
   notify.mock.lastCall[2].action.onClick();
-  expect(getChatPanel()).toEqual({ open: true, customerId: null });
+  expect(getChatPanel()).toMatchObject({ open: true, customerId: null });
   expect(push).not.toHaveBeenCalled();
   closeChat();
 
@@ -347,4 +348,60 @@ it("is not on the message pages of the shop", () => {
   vi.mocked(usePathname).mockReturnValue(`/admin/messages/${customerId}`);
   show(<ChatBubble />);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});
+
+const field = () => screen.getByLabelText("Nội dung tin nhắn");
+
+it("starts a question from a page and keeps unsent text after closing", async () => {
+  session.role = "Customer";
+  answers["chat.unread"] = unread(0, 0);
+  answers["chat.messages"] = { items: [], totalPages: 0 };
+  show(
+    <>
+      <AskShopButton text="Hỏi về hoa hồng: ">Hỏi shop</AskShopButton>
+      <ChatBubble />
+    </>,
+  );
+  fireEvent.click(await bubble("Hỏi shop"));
+  expect(field()).toHaveValue("Hỏi về hoa hồng: ");
+  fireEvent.change(field(), { target: { value: "Hỏi về hoa hồng: còn không?" } });
+  fireEvent.click(await bubble("Đóng tin nhắn"));
+  fireEvent.click(await bubble("Chat với shop"));
+  expect(field()).toHaveValue("Hỏi về hoa hồng: còn không?");
+  // The same subject again adds nothing.
+  fireEvent.click(await bubble("Hỏi shop"));
+  expect(field()).toHaveValue("Hỏi về hoa hồng: còn không?");
+
+  answers["chat.send"] = Response.json(message(1), { status: 201 });
+  fireEvent.click(await bubble("Gửi"));
+  await waitFor(() => {
+    expect(field()).toHaveValue("");
+  });
+  fireEvent.click(await bubble("Đóng tin nhắn"));
+  fireEvent.click(await bubble("Chat với shop"));
+  expect(field()).toHaveValue("");
+});
+
+it("opens again after signing in with the question of the guest", async () => {
+  const customer = { ...session, role: "Customer" };
+  session = null;
+  status = "guest";
+  const guest = render(
+    <QueryClientProvider client={createQueryClient()}>
+      <AskShopButton text="Hỏi về hoa lan: ">Hỏi shop</AskShopButton>
+      <ChatBubble />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(await bubble("Hỏi shop"));
+  fireEvent.click(screen.getByRole("link", { name: "Đăng nhập" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  guest.unmount();
+
+  session = customer;
+  status = "authenticated";
+  answers["chat.unread"] = unread(0, 0);
+  answers["chat.messages"] = { items: [], totalPages: 0 };
+  show(<ChatBubble />);
+  expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  expect(field()).toHaveValue("Hỏi về hoa lan: ");
 });

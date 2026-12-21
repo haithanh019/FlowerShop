@@ -120,7 +120,7 @@ export default function CustomerHeader() {
               <Link
                 href="/notifications"
                 prefetch={false}
-                className={cn(actionClasses, "max-sm:hidden")}
+                className={cn(actionClasses, "max-[22rem]:hidden")}
               >
                 <Icon name="bell" />
                 <span className="sr-only">Thông báo</span>

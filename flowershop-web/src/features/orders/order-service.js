@@ -10,6 +10,7 @@ import { requestPrivateApi } from "@/lib/api/private-client";
 import { isAmount, isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
+import { shortenOrderCodes } from "@/utils/order-code";
 
 export const ORDER_PAGE_SIZE = 10;
 
@@ -34,7 +35,7 @@ function mapOrderHeader(value) {
   }
   return {
     id: value.orderId,
-    code: value.orderCode,
+    code: shortenOrderCodes(value.orderCode),
     status: value.status,
     createdAt: mapUtc(value.createdAt),
   };

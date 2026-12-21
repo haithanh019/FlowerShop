@@ -10,9 +10,9 @@ export const ACCOUNT_LINKS = Object.freeze([
 ]);
 
 export const CUSTOMER_LINKS = Object.freeze([
-  Object.freeze({ href: "/account", label: "Tài khoản khách hàng" }),
-  Object.freeze({ href: "/orders", label: "Đơn hàng của tôi" }),
-  Object.freeze({ href: "/reviews", label: "Đánh giá của tôi" }),
+  Object.freeze({ href: "/account", label: "Tài khoản" }),
+  Object.freeze({ href: "/orders", label: "Đơn hàng" }),
+  Object.freeze({ href: "/reviews", label: "Đánh giá" }),
   Object.freeze({ href: "/notifications", label: "Thông báo" }),
 ]);
 

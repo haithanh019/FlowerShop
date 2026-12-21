@@ -22,3 +22,8 @@ A server in front of the website must not buffer `/api/chat-events` or close it 
 - "Xem" opens the conversation in the bubble, or the list when several customers wrote. On the message pages of the shop it opens the page instead.
 - The open conversation gives no popup. A message is announced once in a tab, also after a reload; only its time is kept in `sessionStorage`.
 - The numbers on the bubble and in the admin menu use the same query.
+
+## Asking from a page
+
+- `AskShopButton` on a product and on an order opens the chat with the subject already written. The customer sends it; nothing is sent by itself.
+- Unsent text stays when the chat is closed. A guest who signs in from the chat finds it open again with the same text (`sessionStorage`, removed once used).

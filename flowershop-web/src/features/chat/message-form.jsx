@@ -18,7 +18,8 @@ const schema = z.object({
     .max(1000, "Tin nhắn không được vượt quá 1000 ký tự."),
 });
 
-export default function MessageForm({ onSend }) {
+// draft is the text to start with; onDraft gets every change, and an empty text after sending.
+export default function MessageForm({ onSend, draft, onDraft }) {
   const {
     register,
     handleSubmit,
@@ -26,13 +27,14 @@ export default function MessageForm({ onSend }) {
     setError,
     setFocus,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { content: "" } });
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { content: draft } });
 
   async function submit({ content }) {
     if (isSubmitting) return;
     try {
       await onSend(content);
-      reset();
+      reset({ content: "" });
+      onDraft("");
     } catch (error) {
       setFormErrors(setError, error, ["content"]);
     }
@@ -53,12 +55,19 @@ export default function MessageForm({ onSend }) {
       className="grid gap-3 border-t border-border p-3 sm:p-4"
     >
       <div className="flex items-end gap-3">
-        <FormField label="Nội dung tin nhắn" className="flex-1" error={errors.content?.message}>
+        <FormField
+          label="Nội dung tin nhắn"
+          hideLabel
+          className="flex-1"
+          error={errors.content?.message}
+        >
           {(field) => (
             <Textarea
-              {...register("content")}
+              {...register("content", { onChange: (event) => onDraft(event.target.value) })}
               {...field}
               rows={2}
+              placeholder="Nhập tin nhắn..."
+              className="field-sizing-content max-h-32 min-h-11 resize-none!"
               readOnly={isSubmitting}
               onKeyDown={sendOnEnter}
             />

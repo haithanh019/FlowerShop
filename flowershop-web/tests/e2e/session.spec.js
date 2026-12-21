@@ -28,15 +28,15 @@ test("verified customer and admin navigation uses the public session projection"
   await setTestSession(context, "Customer");
   await page.goto("/");
   await header(page).locator("summary").click();
-  await expect(header(page).getByRole("link", { name: "Tài khoản khách hàng" })).toBeVisible();
-  await header(page).getByRole("link", { name: "Tài khoản khách hàng" }).click();
+  await expect(header(page).getByRole("link", { name: "Tài khoản", exact: true })).toBeVisible();
+  await header(page).getByRole("link", { name: "Tài khoản", exact: true }).click();
   await expect(page).toHaveURL("/account");
   await expect(page.getByRole("heading", { level: 1, name: "Tài khoản" })).toBeVisible();
   await setTestSession(context, "Admin");
   await page.goto("/");
   await header(page).locator("summary").click();
   await expect(header(page).getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();
-  await expect(header(page).getByRole("link", { name: "Tài khoản khách hàng" })).toHaveCount(0);
+  await expect(header(page).getByRole("link", { name: "Tài khoản", exact: true })).toHaveCount(0);
 });
 test("login success refreshes the public session before storefront navigation", async ({
   page,
@@ -55,7 +55,7 @@ test("login success refreshes the public session before storefront navigation", 
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL("/");
   await header(page).locator("summary").click();
-  await expect(header(page).getByRole("link", { name: "Tài khoản khách hàng" })).toBeVisible();
+  await expect(header(page).getByRole("link", { name: "Tài khoản", exact: true })).toBeVisible();
 });
 test("session outage is not treated as verified identity and permits explicit refresh", async ({
   page,

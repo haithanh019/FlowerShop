@@ -9,7 +9,13 @@ import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import Icon from "@/components/ui/icon";
 import ChatCount from "@/features/chat/chat-count";
-import { closeChat, openChat, useChatPanel } from "@/features/chat/chat-panel-state";
+import {
+  closeChat,
+  keepChatForSignIn,
+  openChat,
+  resumeChat,
+  useChatPanel,
+} from "@/features/chat/chat-panel-state";
 import ChatThread from "@/features/chat/chat-thread";
 import ConversationList from "@/features/chat/conversation-list";
 import { useConversations } from "@/features/chat/use-chat";
@@ -23,7 +29,7 @@ function CustomerName({ accountId, customerId }) {
   return useConversations(accountId, { customerId }).data?.items[0]?.name ?? "Tin nhắn";
 }
 
-function PanelContent({ pathname, customerId }) {
+function PanelContent({ pathname, customerId, asked }) {
   const { status, session, refreshSession } = useAuth();
   if (status === "loading") return <LoadingState label="Đang kiểm tra phiên..." />;
   if (!session) {
@@ -42,7 +48,7 @@ function PanelContent({ pathname, customerId }) {
           <ButtonLink
             href={`/login?next=${encodeURIComponent(pathname)}`}
             prefetch={false}
-            onClick={closeChat}
+            onClick={keepChatForSignIn}
           >
             Đăng nhập
           </ButtonLink>
@@ -59,10 +65,18 @@ function PanelContent({ pathname, customerId }) {
     );
   }
   const customer = role === "Admin" ? customerId : undefined;
-  return <ChatThread key={customer} fill accountId={accountId} customerId={customer} />;
+  return (
+    <ChatThread
+      key={customer}
+      fill
+      accountId={accountId}
+      customerId={customer}
+      draftVersion={asked}
+    />
+  );
 }
 
-function ChatPanel({ pathname, isShop, accountId, customerId }) {
+function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
   const panel = useRef(null);
 
   // With a mouse the visitor can type at once; on a touch screen the keyboard would cover the chat.
@@ -71,7 +85,8 @@ function ChatPanel({ pathname, isShop, accountId, customerId }) {
       ? panel.current.querySelector("textarea")
       : null;
     (field ?? panel.current).focus();
-  }, [customerId]);
+    field?.setSelectionRange(field.value.length, field.value.length);
+  }, [customerId, asked]);
 
   function closeOnEscape(event) {
     if (event.key === "Escape" && !event.nativeEvent.isComposing) closeChat();
@@ -127,7 +142,7 @@ function ChatPanel({ pathname, isShop, accountId, customerId }) {
           <Icon name="close" />
         </button>
       </header>
-      <PanelContent pathname={pathname} customerId={customerId} />
+      <PanelContent pathname={pathname} customerId={customerId} asked={asked} />
     </section>
   );
 }
@@ -136,10 +151,15 @@ function ChatPanel({ pathname, isShop, accountId, customerId }) {
 export default function ChatBubble() {
   const pathname = usePathname();
   const { session } = useAuth();
-  const { open, customerId } = useChatPanel();
+  const { open, customerId, asked } = useChatPanel();
   const button = useRef(null);
   const wasOpen = useRef(false);
   const isShop = session?.role === "Admin";
+  const buyerId = session?.role === "Customer" ? session.accountId : null;
+
+  useEffect(() => {
+    if (buyerId) resumeChat(buyerId);
+  }, [buyerId]);
 
   // The panel takes the place of the button, so the focus goes back to it.
   useEffect(() => {
@@ -157,6 +177,7 @@ export default function ChatBubble() {
           isShop={isShop}
           accountId={session?.accountId}
           customerId={isShop ? customerId : null}
+          asked={asked}
         />
       ) : (
         <button
@@ -164,9 +185,9 @@ export default function ChatBubble() {
           type="button"
           aria-haspopup="dialog"
           onClick={() => openChat(customerId)}
-          className="fixed right-4 bottom-[calc(1rem+var(--storefront-nav-clearance)+var(--buy-bar-clearance))] z-20 grid size-14 animate-appear place-items-center rounded-full bg-primary text-white shadow-panel ring-2 ring-white hover:bg-primary-hover 2xl:right-3 2xl:bottom-8"
+          className="fixed right-4 bottom-[calc(1rem+var(--storefront-nav-clearance)+var(--buy-bar-clearance))] z-20 grid size-12 animate-appear place-items-center rounded-full bg-primary text-white shadow-panel ring-2 ring-white hover:bg-primary-hover sm:size-14 2xl:right-3 2xl:bottom-8"
         >
-          <Icon name="chat" className="size-7" />
+          <Icon name="chat" className="size-6 sm:size-7" />
           <span className="sr-only">{isShop ? "Tin nhắn" : "Chat với shop"}</span>
           <ChatCount>{(count) => <CountBadge count={count} unit="tin mới" />}</ChatCount>
         </button>

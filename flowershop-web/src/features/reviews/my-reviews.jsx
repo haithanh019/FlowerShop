@@ -15,6 +15,7 @@ import StarRating from "@/features/reviews/star-rating";
 import { useEligibleItems, useMyReviews, useRemoveReview } from "@/features/reviews/use-my-reviews";
 import { notify } from "@/lib/ui/notify";
 import { formatDateTime } from "@/utils/date-time";
+import { shortenOrderCodes } from "@/utils/order-code";
 
 const STATUS = {
   [REVIEW_STATUS.Published]: { label: "Đang hiển thị", variant: "success" },
@@ -83,7 +84,7 @@ function ItemTitle({ item }) {
       <p className="mt-1 text-sm wrap-anywhere text-muted">
         Đơn{" "}
         <Link href={`/orders/${item.orderId}`} prefetch={false} className="underline">
-          {item.orderCode}
+          {shortenOrderCodes(item.orderCode)}
         </Link>
       </p>
     </div>

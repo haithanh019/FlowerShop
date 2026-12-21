@@ -12,6 +12,7 @@ export default function FormField({
   error,
   describedBy,
   className,
+  hideLabel = false,
   children,
 }) {
   const generatedId = useId();
@@ -28,7 +29,10 @@ export default function FormField({
 
   return (
     <div className={cn("grid min-w-0 gap-2", className)}>
-      <label htmlFor={controlId} className="text-sm font-semibold text-foreground">
+      <label
+        htmlFor={controlId}
+        className={hideLabel ? "sr-only" : "text-sm font-semibold text-foreground"}
+      >
         {label}
         {required && (
           <span aria-hidden="true" className="ml-1 text-danger">

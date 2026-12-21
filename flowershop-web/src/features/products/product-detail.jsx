@@ -7,6 +7,7 @@ import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import { ProductNotFound } from "@/features/catalog/catalog-not-found";
 import AddToCart from "@/features/cart/add-to-cart";
+import AskShopButton from "@/features/chat/ask-shop-button";
 import { useCategoryById } from "@/features/categories/use-categories";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
 import ProductGallery from "@/features/products/product-gallery";
@@ -104,6 +105,12 @@ export default function ProductDetail({ slug, initialProduct }) {
           <BuyBar>
             <AddToCart product={product} />
           </BuyBar>
+          <AskShopButton
+            text={`Shop ơi, mình muốn hỏi về "${product.name}": `}
+            className="self-start"
+          >
+            Hỏi shop về hoa này
+          </AskShopButton>
           <ProductCategory categoryId={product.categoryId} />
           <ShopPromises className="mt-auto gap-4 border-t border-border pt-5 lg:grid-cols-3" />
         </div>

@@ -4,6 +4,7 @@ import { detailPath } from "@/lib/auth/route-access";
 import { isGuid, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
 import { parseApiDateTime } from "@/utils/date-time";
+import { shortenOrderCodes } from "@/utils/order-code";
 
 const NOTIFICATION_PAGE_SIZE = 10;
 
@@ -29,7 +30,7 @@ export function mapNotification(value) {
   return Object.freeze({
     id: value.notificationId,
     title: value.title,
-    content: value.content,
+    content: shortenOrderCodes(value.content),
     href: mapTarget(value),
     isRead: value.isRead,
     createdAt: value.createdAtUtc,

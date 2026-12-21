@@ -5,10 +5,16 @@ test("an administrator moves an order from new to delivered", async ({ page, con
   await setTestSession(context, "Admin");
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/admin/orders");
+  // On a phone the filters are folded away and close again after filtering.
+  const filters = page.getByRole("button", { name: /^Bộ lọc/ });
+  await filters.click();
   await page.getByLabel("Trạng thái").selectOption({ label: "Đã hủy" });
-  await page.getByRole("button", { name: "Lọc" }).click();
+  await page.getByRole("button", { name: "Lọc", exact: true }).click();
   await expect(page).toHaveURL("/admin/orders?status=5");
   await expect(page.getByText("Không có đơn hàng phù hợp")).toBeVisible();
+  await expect(page.getByLabel("Trạng thái")).toBeHidden();
+  await expect(filters).toHaveText(/Đang lọc/);
+  await filters.click();
   await page.getByRole("link", { name: "Xóa bộ lọc" }).click();
   await page.getByRole("link", { name: "FS-ADMIN" }).click();
   await expect(page.getByText("customer@example.test")).toBeVisible();

@@ -8,6 +8,7 @@ import { PAYMENT_METHOD } from "@/constants/enums";
 import PriceSummary from "@/features/checkout/price-summary";
 import OrderItems from "@/features/orders/order-items";
 import PayButton from "@/features/orders/pay-button";
+import { shortenOrderCodes } from "@/utils/order-code";
 
 export default function OrderSuccess({ accountId, order }) {
   const isOnline = order.paymentMethod === PAYMENT_METHOD.BankTransfer;
@@ -29,7 +30,7 @@ export default function OrderSuccess({ accountId, order }) {
           {isOnline ? "Đơn hàng đang chờ thanh toán" : "Đặt hàng thành công"}
         </PageTitle>
         <p className="wrap-anywhere text-foreground">
-          Mã đơn hàng: <strong>{order.orderCode}</strong>
+          Mã đơn hàng: <strong>{shortenOrderCodes(order.orderCode)}</strong>
         </p>
       </div>
       <div className="grid gap-5 rounded-control border border-border p-4 sm:p-6">

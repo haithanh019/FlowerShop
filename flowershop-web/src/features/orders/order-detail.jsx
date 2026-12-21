@@ -4,6 +4,7 @@ import { useRef } from "react";
 import ConfirmAction from "@/components/common/confirm-action";
 import QueryState from "@/components/common/query-state";
 import ButtonLink from "@/components/ui/button-link";
+import AskShopButton from "@/features/chat/ask-shop-button";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
 import OrderContent from "@/features/orders/order-content";
 import { canCancelOrder, isAwaitingPayment } from "@/features/orders/order-service";
@@ -36,6 +37,12 @@ export default function OrderDetail({ accountId, orderId }) {
               Đánh giá sản phẩm
             </ButtonLink>
           )}
+          <AskShopButton
+            text={`Shop ơi, mình muốn hỏi về đơn ${order.code}: `}
+            className="justify-self-start"
+          >
+            Hỏi shop về đơn này
+          </AskShopButton>
           {canCancelOrder(order) && (
             <div className="grid justify-items-start gap-2">
               <ConfirmAction

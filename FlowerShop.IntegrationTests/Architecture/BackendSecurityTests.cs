@@ -49,6 +49,7 @@ public sealed class BackendSecurityTests
             ["AdminOrderManagementController"] = (Admin, 4), ["UserAddressesController"] = (Customer, 6),
             ["NotificationsController"] = (Customer, 4), ["ProductsController"] = (Public, 2),
             ["OnlinePaymentsController"] = (Customer, 2), ["PayOSWebhookController"] = (Public, 1),
+            ["ChatController"] = (Customer, 5), ["AdminChatController"] = (Admin, 6),
             ["CategoriesController"] = (Public, 2), ["AdminProductsController"] = (Admin, 2)
         };
         var controllers = typeof(global::FlowerShop.API.Program).Assembly.GetTypes()
@@ -85,7 +86,7 @@ public sealed class BackendSecurityTests
                 }
             }
         }
-        Assert.Equal(72, total);
+        Assert.Equal(83, total);
     }
 
     [Fact]
@@ -98,26 +99,28 @@ public sealed class BackendSecurityTests
 
         Add(Customer, HttpMethod.Get, "/api/cart", "/api/vouchers/available", "/api/orders", $"/api/orders/{id}",
             "/api/me/profile", "/api/reviews/me", "/api/reviews/eligible-items", "/api/me/addresses", $"/api/me/addresses/{id}",
-            "/api/notifications", Unread);
+            "/api/notifications", Unread, "/api/chat/messages", "/api/chat/unread", "/api/chat/events");
         Add(Customer, HttpMethod.Post, "/api/cart/items", "/api/orders/checkout", "/api/orders/checkout/quote", "/api/vouchers/preview",
             $"/api/orders/{id}/payment/link", $"/api/orders/{id}/payment/refresh",
-            $"/api/orders/{id}/cancel", "/api/reviews", "/api/me/addresses", "/api/me/profile/email-verification");
+            $"/api/orders/{id}/cancel", "/api/reviews", "/api/me/addresses", "/api/me/profile/email-verification", "/api/chat/messages");
         Add(Customer, HttpMethod.Put, $"/api/cart/items/{id}", "/api/me/profile", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
         Add(Customer, HttpMethod.Delete, $"/api/cart/items/{id}", $"/api/reviews/{id}", $"/api/me/addresses/{id}");
-        Add(Customer, HttpMethod.Patch, $"/api/me/addresses/{id}/default", $"/api/notifications/{id}/read", "/api/notifications/read-all");
+        Add(Customer, HttpMethod.Patch, $"/api/me/addresses/{id}/default", $"/api/notifications/{id}/read", "/api/notifications/read-all", "/api/chat/read");
 
         Add(Admin, HttpMethod.Get, "/api/admin/reviews", "/api/admin/orders", $"/api/admin/orders/{id}",
             $"/api/admin/products/{id}/images", "/api/admin/vouchers", $"/api/admin/vouchers/{id}",
-            "/odata/v1/AdminProducts", $"/odata/v1/AdminProducts({id})");
+            "/odata/v1/AdminProducts", $"/odata/v1/AdminProducts({id})", "/api/admin/chat/conversations",
+            $"/api/admin/chat/conversations/{id}/messages", "/api/admin/chat/unread", "/api/admin/chat/events");
         Add(Admin, HttpMethod.Post, $"/api/products/{id}/stock/increase", $"/api/products/{id}/stock/decrease",
             "/api/products", "/api/categories", $"/api/products/{id}/images", "/api/admin/vouchers",
             $"/api/admin/orders/{id}/cancel", $"/api/admin/orders/{id}/payments/cod/confirm",
-            $"/api/admin/orders/{id}/payment/refund");
+            $"/api/admin/orders/{id}/payment/refund", $"/api/admin/chat/conversations/{id}/messages");
         Add(Admin, HttpMethod.Put, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}/primary",
             $"/api/products/{id}/images/order", $"/api/admin/vouchers/{id}");
         Add(Admin, HttpMethod.Delete, $"/api/products/{id}", $"/api/categories/{id}", $"/api/products/{id}/images/{id}");
-        Add(Admin, HttpMethod.Patch, $"/api/admin/reviews/{id}/status", $"/api/admin/vouchers/{id}/status", $"/api/admin/orders/{id}/status");
-        Assert.Equal(59, routes.Count);
+        Add(Admin, HttpMethod.Patch, $"/api/admin/reviews/{id}/status", $"/api/admin/vouchers/{id}/status", $"/api/admin/orders/{id}/status",
+            $"/api/admin/chat/conversations/{id}/read");
+        Assert.Equal(70, routes.Count);
         var aliceToken = Token(f, ClaimsFor(f.Alice));
         var adminToken = Token(f, ClaimsFor(f.Administrator));
         foreach (var (role, method, path) in routes)

@@ -43,6 +43,9 @@ public class FlowerShopDbContext : DbContext
     public DbSet<Notification> Notifications { get; set; } = null!;
     public DbSet<OutboxMessage> OutboxMessages { get; set; } = null!;
 
+    // Chat
+    public DbSet<ChatMessage> ChatMessages { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

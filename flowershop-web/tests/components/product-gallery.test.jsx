@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ProductGallery from "@/features/products/product-gallery";
 import { mapProductImages } from "@/features/products/product-image-service";
@@ -53,9 +53,45 @@ it("shows a single image without thumbnails and replaces a broken file", async (
   fetchMock.mockResolvedValue(Response.json([image(1)]));
   renderGallery();
   const main = await screen.findByRole("img", { name: "Bó hồng đỏ" });
-  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Ảnh sản phẩm" })).not.toBeInTheDocument();
   fireEvent.error(main);
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
+});
+
+it("opens the pictures large and returns to the one seen last", async () => {
+  // jsdom has no modal dialogs and no scrolling.
+  const scrollTo = vi.fn();
+  Element.prototype.scrollTo = scrollTo;
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+  try {
+    fetchMock.mockResolvedValue(Response.json([image(1), image(2, true), image(3)]));
+    renderGallery();
+    fireEvent.click(await screen.findByRole("button", { name: "Phóng to ảnh" }));
+    const dialog = screen.getByRole("dialog", { name: "Ảnh Bó hồng đỏ" });
+    expect(within(dialog).getAllByRole("img")).toHaveLength(3);
+    const track = within(dialog).getByRole("list");
+    Object.defineProperty(track, "clientWidth", { value: 100 });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Ảnh trước" }));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 200, behavior: undefined });
+    track.scrollLeft = 200;
+    fireEvent.scroll(track);
+    expect(within(dialog).getByText("3 / 3")).toBeVisible();
+    fireEvent.keyDown(dialog, { key: "ArrowRight" });
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: undefined });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Đóng ảnh" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bó hồng đỏ – ảnh 3/3" })).toBeVisible();
+  } finally {
+    delete Element.prototype.scrollTo;
+    delete HTMLDialogElement.prototype.showModal;
+    delete HTMLDialogElement.prototype.close;
+  }
 });
 
 it("falls back quietly when a product has no images", async () => {

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import RowsSkeleton from "@/components/common/rows-skeleton";
 import Button from "@/components/ui/button";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import AddressDetails from "@/features/addresses/address-details";
@@ -109,7 +110,13 @@ export default function AddressBook({ accountId }) {
   }
 
   function renderList() {
-    if (query.isPending) return <LoadingState label="Đang tải địa chỉ..." />;
+    if (query.isPending) {
+      return (
+        <LoadingState label="Đang tải địa chỉ...">
+          <RowsSkeleton rows={2} />
+        </LoadingState>
+      );
+    }
     if (!query.data) {
       return (
         <ErrorState

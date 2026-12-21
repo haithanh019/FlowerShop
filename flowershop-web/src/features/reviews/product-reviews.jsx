@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import RowsSkeleton from "@/components/common/rows-skeleton";
 import Pager from "@/components/common/pager";
 import Button from "@/components/ui/button";
 import { DISPLAY } from "@/constants/display";
@@ -103,7 +104,13 @@ function ReviewItem({ review }) {
 function ReviewList({ productId, rating, page, onPageChange }) {
   const query = useProductReviews(productId, { page, rating });
 
-  if (query.isPending) return <LoadingState label="Đang tải đánh giá..." />;
+  if (query.isPending) {
+    return (
+      <LoadingState label="Đang tải đánh giá...">
+        <RowsSkeleton rows={3} />
+      </LoadingState>
+    );
+  }
 
   if (query.isError) {
     return (

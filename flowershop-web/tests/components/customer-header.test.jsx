@@ -34,7 +34,7 @@ describe("CustomerHeader", () => {
     vi.mocked(usePathname).mockReturnValue("/products/abc");
     const { rerender } = render(<CustomerHeader />);
     const product = screen.getByRole("link", { name: "Sản phẩm" });
-    expect(product).toHaveClass("border-primary");
+    expect(product).toHaveClass("border-white");
     expect(product).not.toHaveAttribute("aria-current");
     vi.mocked(usePathname).mockReturnValue("/products");
     rerender(<CustomerHeader />);

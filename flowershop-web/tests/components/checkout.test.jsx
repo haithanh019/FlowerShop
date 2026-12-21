@@ -91,7 +91,9 @@ it("orders once with the default address, COD and no voucher", async () => {
   show();
   const button = await readyButton();
   expect(screen.getByRole("radio", { name: /Người nhận 2/ })).toBeChecked();
-  expect(screen.getByText("Tổng thanh toán").nextSibling).toHaveTextContent(/200\.000\s*₫/);
+  expect(screen.getByText("Tổng thanh toán", { selector: "dt" }).nextSibling).toHaveTextContent(
+    /200\.000\s*₫/,
+  );
   expect(screen.getByText("Miễn phí")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Ghi chú cho cửa hàng"), {
     target: { value: "  Giao buổi sáng  " },
@@ -159,7 +161,7 @@ it("checks a voucher before the order and shows the Backend total", async () => 
 
   fireEvent.keyDown(input, { key: "Enter" });
   expect(await screen.findByText(/Đã áp dụng mã HOA10/)).toBeInTheDocument();
-  expect(screen.getByText(/180\.000\s*₫/)).toBeInTheDocument();
+  expect(screen.getByText(/180\.000\s*₫/, { selector: "dd" })).toBeInTheDocument();
   fireEvent.click(await readyButton());
   expect(await screen.findByText("FS-TEST")).toBeInTheDocument();
   expect(bodies("orders.checkout")[0]).toMatchObject({
@@ -237,7 +239,7 @@ it("asks for the amounts again when the total changed, before another order", as
     });
   fireEvent.click(await readyButton());
   expect(await screen.findByText(/Tổng tiền vừa thay đổi/)).toBeInTheDocument();
-  expect(await screen.findByText(/230\.000\s*₫/)).toBeInTheDocument();
+  expect(await screen.findByText(/230\.000\s*₫/, { selector: "dd" })).toBeInTheDocument();
   // The voucher must be applied again at the new amounts.
   expect(screen.queryByText(/Đã áp dụng mã/)).not.toBeInTheDocument();
   fireEvent.click(await readyButton());

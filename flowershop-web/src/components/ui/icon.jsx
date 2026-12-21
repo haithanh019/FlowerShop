@@ -7,6 +7,8 @@ const PATHS = {
   cart: "M3 4h2l2.5 12h11l3-9H6M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
   check: "m5 12.5 4.5 4.5L19 7.5",
   chevron: "m9 5 7 7-7 7",
+  close: "M6 6l12 12M18 6 6 18",
+  expand: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
   filter:
     "M4 7h10M18 7h2M4 17h2M10 17h10M16 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   flower:

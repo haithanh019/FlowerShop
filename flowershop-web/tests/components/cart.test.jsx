@@ -11,6 +11,8 @@ import { notify } from "@/lib/ui/notify";
 const accountId = "10000000-0000-4000-8000-000000000001";
 const auth = vi.hoisted(() => ({ value: {} }));
 vi.mock("@/providers/auth-provider", () => ({ useAuth: () => auth.value }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/ui/notify", () => ({ notify: vi.fn() }));
 
 const item = (number, overrides = {}) => ({
@@ -94,7 +96,7 @@ it("sends one request for a typed quantity and reads the cart again", async () =
   fireEvent.keyDown(input, { key: "Enter" });
   fireEvent.blur(input);
   await waitFor(() => {
-    expect(screen.getAllByText(/1\.200\.000\s*₫/)).toHaveLength(2);
+    expect(screen.getAllByText(/1\.200\.000\s*₫/)).toHaveLength(3);
   });
   expect(calls("PUT")).toHaveLength(1);
   expect(calls("PUT")[0][0]).toBe(`/api/private/cart.updateItem/${item(1).id}`);
@@ -145,6 +147,25 @@ it("adds the chosen quantity once and never retries a failed add", async () => {
     "href",
     "/cart",
   );
+});
+
+it("buys at once: adds the product, then opens the checkout", async () => {
+  push.mockReset();
+  write = () => failure(409, "INSUFFICIENT_STOCK");
+  show(<AddToCart product={product} />);
+  const buy = screen.getByRole("button", { name: "Mua ngay" });
+  fireEvent.click(buy);
+  expect(await screen.findByRole("alert")).toHaveTextContent(/trong kho không đủ/);
+  expect(push).not.toHaveBeenCalled();
+  expect(buy).toBeEnabled();
+  write = () => new Response(null, { status: 204 });
+  fireEvent.click(buy);
+  fireEvent.click(buy);
+  await waitFor(() => {
+    expect(push).toHaveBeenCalledWith("/checkout");
+  });
+  expect(calls("POST")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: "Thêm vào giỏ hàng" })).toBeDisabled();
 });
 
 it("offers buying only to customers and only when in stock", () => {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import RowsSkeleton from "@/components/common/rows-skeleton";
 import Button from "@/components/ui/button";
 import { CHOICE_CLASSES } from "@/components/ui/control-styles";
 import AddressDetails from "@/features/addresses/address-details";
@@ -11,7 +12,13 @@ import AddressForm from "@/features/addresses/address-form";
 export default function ShippingAddress({ accountId, query, selectedId, onSelect, disabled }) {
   const [adding, setAdding] = useState(false);
 
-  if (query.isPending) return <LoadingState label="Đang tải địa chỉ..." />;
+  if (query.isPending) {
+    return (
+      <LoadingState label="Đang tải địa chỉ...">
+        <RowsSkeleton rows={2} />
+      </LoadingState>
+    );
+  }
   if (!query.data) {
     return (
       <ErrorState

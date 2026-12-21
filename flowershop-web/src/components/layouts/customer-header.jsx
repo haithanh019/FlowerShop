@@ -15,7 +15,7 @@ import { cn } from "@/utils/cn";
 import { isActivePath } from "@/utils/navigation";
 
 const actionClasses =
-  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-foreground hover:bg-blush hover:text-primary";
+  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-white hover:bg-white/15";
 
 function AccountMenu() {
   const { status, session, refreshSession } = useAuth();
@@ -41,7 +41,7 @@ function AccountMenu() {
       >
         <Icon name="user" />
       </summary>
-      <div className="absolute top-full right-0 z-20 mt-2 w-56 rounded-control border border-border bg-surface p-1 shadow-panel">
+      <div className="absolute top-full right-0 z-20 mt-2 w-56 rounded-control border border-border bg-surface p-1 shadow-panel [--color-focus:var(--color-primary-hover)]">
         {status === "unavailable" && (
           <div className="px-2 py-2 text-xs text-muted">
             <p>Không thể kiểm tra phiên.</p>
@@ -80,7 +80,7 @@ export default function CustomerHeader() {
   const { session } = useAuth();
 
   return (
-    <header className="z-20 border-b border-border bg-surface/95 backdrop-blur md:sticky md:top-0">
+    <header className="z-20 bg-primary text-white [--color-focus:var(--color-white)] md:sticky md:top-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-control focus:bg-surface focus:p-3 focus:text-primary"
@@ -92,7 +92,7 @@ export default function CustomerHeader() {
           <Link
             href="/"
             aria-label={`${SITE.name} – Trang chủ`}
-            className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold text-primary sm:text-2xl"
+            className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold text-white sm:text-2xl lg:mr-0"
           >
             <Icon name="flower" />
             <span>{SITE.name}</span>
@@ -104,10 +104,10 @@ export default function CustomerHeader() {
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:text-primary",
+                  "inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:border-white",
                   isActivePath(pathname, href)
-                    ? "border-primary text-primary"
-                    : "border-transparent text-foreground",
+                    ? "border-white text-white"
+                    : "border-transparent text-white/90",
                 )}
               >
                 {label}
@@ -138,14 +138,14 @@ export default function CustomerHeader() {
             method="get"
             role="search"
             aria-label="Tìm kiếm sản phẩm"
-            className="relative w-full min-w-0 lg:w-72"
+            className="relative w-full min-w-0 lg:w-auto lg:flex-1"
           >
             <HeaderSearchInput />
             <Button
               type="submit"
               variant="ghost"
               aria-label="Tìm kiếm"
-              className="absolute inset-y-0 right-0 w-12 px-0!"
+              className="absolute inset-y-0 right-0 w-12 px-0! [--color-focus:var(--color-primary-hover)]"
             >
               <Icon name="search" />
             </Button>

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import RowsSkeleton from "@/components/common/rows-skeleton";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -102,7 +103,13 @@ function ProfileFields({ accountId, profile }) {
 export default function ProfileForm({ accountId }) {
   const query = useProfile(accountId);
 
-  if (query.isPending) return <LoadingState label="Đang tải thông tin tài khoản..." />;
+  if (query.isPending) {
+    return (
+      <LoadingState label="Đang tải thông tin tài khoản...">
+        <RowsSkeleton rows={3} />
+      </LoadingState>
+    );
+  }
   if (query.isError) {
     return (
       <ErrorState

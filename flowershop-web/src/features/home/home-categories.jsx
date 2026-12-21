@@ -2,7 +2,7 @@
 
 import CategoryTile from "@/features/categories/category-tile";
 import { useCategories } from "@/features/categories/use-categories";
-import HomeSection from "@/features/home/home-section";
+import PanelSection from "@/components/common/panel-section";
 
 const COUNT = 10;
 
@@ -12,7 +12,7 @@ export default function HomeCategories() {
   if (!data?.items.length) return null;
 
   return (
-    <HomeSection
+    <PanelSection
       id="home-categories-title"
       title="Danh mục hoa"
       href="/categories"
@@ -23,6 +23,6 @@ export default function HomeCategories() {
           <CategoryTile key={category.id} category={category} />
         ))}
       </ul>
-    </HomeSection>
+    </PanelSection>
   );
 }

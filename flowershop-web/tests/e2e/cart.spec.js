@@ -126,6 +126,33 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   await expect(page.getByRole("button", { name: "Hủy đơn hàng" })).toHaveCount(0);
 });
 
+test("buying at once opens the checkout, and its bar stays above the phone navigation", async ({
+  page,
+  context,
+}) => {
+  await setTestSession(context, "Customer");
+  await page.route("**/api/private/addresses.list", (route) => route.fulfill({ json: [address] }));
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(productPath);
+  await page.getByRole("button", { name: "Mua ngay" }).click();
+  await expect(page).toHaveURL("/checkout");
+  const nav = page.getByRole("navigation", { name: "Điều hướng di động" });
+  for (const [path, control] of [
+    ["/checkout", page.getByRole("button", { name: "Đặt hàng" })],
+    ["/cart", page.getByRole("link", { name: "Tiến hành đặt hàng" })],
+  ]) {
+    await page.goto(path);
+    await expect(control).toBeInViewport({ ratio: 1 });
+    const [box, bar] = await Promise.all([control.boundingBox(), nav.boundingBox()]);
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  }
+  await page.getByRole("main").getByRole("button", { name: /^Xóa/ }).click();
+  await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
+});
+
 test("a customer pays by bank transfer and returns to a paid order", async ({ page, context }) => {
   await setTestSession(context, "Customer");
   await page.route("**/api/private/addresses.list", (route) => route.fulfill({ json: [address] }));

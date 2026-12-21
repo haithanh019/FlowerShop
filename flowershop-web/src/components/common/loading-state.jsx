@@ -1,7 +1,16 @@
 import Spinner from "@/components/ui/spinner";
 import { cn } from "@/utils/cn";
 
-export default function LoadingState({ label = "Đang tải dữ liệu...", className }) {
+// With children, their shape stands for the content and only the label is announced.
+export default function LoadingState({ label = "Đang tải dữ liệu...", className, children }) {
+  if (children) {
+    return (
+      <div role="status" className={className}>
+        <span className="sr-only">{label}</span>
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       role="status"

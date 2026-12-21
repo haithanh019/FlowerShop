@@ -1,17 +1,22 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import {
   getProductImagesQueryOptions,
   getProductPhotoQueryOptions,
 } from "@/features/products/product-image-service";
 import {
+  getProductByIdQueryOptions,
   getProductBySlugQueryOptions,
   getProductsQueryOptions,
 } from "@/features/products/product-service";
 
 export function useProducts(options) {
   return useQuery(getProductsQueryOptions(options));
+}
+
+export function useProductsById(ids) {
+  return useQueries({ queries: ids.map(getProductByIdQueryOptions) });
 }
 
 export function useProductImages(productId) {

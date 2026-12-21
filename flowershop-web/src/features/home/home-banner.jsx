@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ButtonLink from "@/components/ui/button-link";
 import Icon from "@/components/ui/icon";
+import { useSlides } from "@/hooks/use-slides";
 import { cn } from "@/utils/cn";
 
 const SLIDE_MS = 6000;
@@ -46,16 +47,10 @@ const CONTROL_CLASSES =
   "grid size-10 place-items-center rounded-full bg-surface/85 text-primary shadow-panel hover:bg-surface";
 
 function Slides() {
-  const track = useRef(null);
-  const [index, setIndex] = useState(0);
+  const [track, index, show, handleScroll] = useSlides(SLIDES.length);
   const [paused, setPaused] = useState(false);
   // While the pointer or the focus is inside, the slide being read must not move away.
   const [held, setHeld] = useState(false);
-
-  function show(next) {
-    const { clientWidth } = track.current;
-    track.current.scrollTo({ left: ((next + SLIDES.length) % SLIDES.length) * clientWidth });
-  }
 
   useEffect(() => {
     if (paused || held || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -63,7 +58,7 @@ function Slides() {
     }
     const timer = setTimeout(() => show(index + 1), SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [index, paused, held]);
+  }, [index, paused, held, show]);
 
   return (
     <section
@@ -76,9 +71,7 @@ function Slides() {
     >
       <ul
         ref={track}
-        onScroll={({ currentTarget }) =>
-          setIndex(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth))
-        }
+        onScroll={handleScroll}
         className="flex h-80 snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto scroll-smooth motion-reduce:scroll-auto lg:h-[25rem]"
       >
         {SLIDES.map(({ image, title, text, links }, position) => {
@@ -104,7 +97,12 @@ function Slides() {
                 <p className="mt-3 text-sm leading-relaxed text-foreground sm:text-base">{text}</p>
                 <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
                   {links.map(([label, href], order) => (
-                    <ButtonLink key={href} href={href} variant={order ? "secondary" : "primary"}>
+                    <ButtonLink
+                      key={href}
+                      href={href}
+                      variant={order ? "secondary" : "primary"}
+                      className="max-sm:px-3.5!"
+                    >
                       {label}
                     </ButtonLink>
                   ))}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BuyBar from "@/components/common/buy-bar";
 import ShopPromises from "@/components/common/shop-promises";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
@@ -9,9 +10,11 @@ import AddToCart from "@/features/cart/add-to-cart";
 import { useCategoryById } from "@/features/categories/use-categories";
 import { ProductRating, ProductStock } from "@/features/products/product-facts";
 import ProductGallery from "@/features/products/product-gallery";
+import RecentlyViewed from "@/features/products/recently-viewed";
 import RelatedProducts from "@/features/products/related-products";
 import { useProductBySlug } from "@/features/products/use-products";
 import ProductReviews from "@/features/reviews/product-reviews";
+import Skeleton from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/currency";
 
 // Secondary data: the product stays usable while the category loads or when it fails.
@@ -31,10 +34,30 @@ function ProductCategory({ categoryId }) {
   );
 }
 
+function ProductDetailSkeleton() {
+  return (
+    <div className="grid gap-5 rounded-control bg-surface p-3 sm:p-5 md:grid-cols-2 md:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+      <Skeleton className="aspect-4/5 w-full" />
+      <div className="grid content-start gap-4">
+        <Skeleton className="h-9 w-2/3" />
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-11 w-full" />
+      </div>
+    </div>
+  );
+}
+
 export default function ProductDetail({ slug, initialProduct }) {
   const query = useProductBySlug(slug, initialProduct);
 
-  if (query.isPending) return <LoadingState label="Đang tải thông tin sản phẩm..." />;
+  if (query.isPending) {
+    return (
+      <LoadingState label="Đang tải thông tin sản phẩm...">
+        <ProductDetailSkeleton />
+      </LoadingState>
+    );
+  }
 
   if (query.isError) {
     return (
@@ -78,12 +101,9 @@ export default function ProductDetail({ slug, initialProduct }) {
             {formatCurrency(product.price)}
           </p>
           <ProductStock product={product} className="self-start" />
-          <div
-            data-buy-bar
-            className="empty:hidden max-md:fixed max-md:inset-x-0 max-md:bottom-(--storefront-nav-clearance) max-md:z-20 max-md:border-t max-md:border-border max-md:bg-surface max-md:px-4 max-md:py-3"
-          >
+          <BuyBar>
             <AddToCart product={product} />
-          </div>
+          </BuyBar>
           <ProductCategory categoryId={product.categoryId} />
           <ShopPromises className="mt-auto gap-4 border-t border-border pt-5 lg:grid-cols-3" />
         </div>
@@ -104,6 +124,7 @@ export default function ProductDetail({ slug, initialProduct }) {
       </section>
       <ProductReviews key={product.id} productId={product.id} />
       <RelatedProducts product={product} />
+      <RecentlyViewed currentId={product.id} className="mt-4 sm:mt-5" />
     </article>
   );
 }

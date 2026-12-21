@@ -158,6 +158,13 @@ export function getProductsQueryOptions({
   return withMappedQuery(publicQueryOptions("products.list", { query }), mapProductODataCollection);
 }
 
+export function getProductByIdQueryOptions(id) {
+  return withMappedQuery(
+    publicQueryOptions("products.detail", { params: { key: id } }),
+    mapProductODataDto,
+  );
+}
+
 export function buildProductSlugQuery(slug) {
   if (typeof slug !== "string" || !slug.trim()) {
     throw new TypeError("A product slug is required");

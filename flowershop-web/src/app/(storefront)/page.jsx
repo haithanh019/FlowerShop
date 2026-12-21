@@ -4,6 +4,7 @@ import HomeCategories from "@/features/home/home-categories";
 import HomeShortcuts from "@/features/home/home-shortcuts";
 import HomeSuggestions from "@/features/home/home-suggestions";
 import HomeTopRated from "@/features/home/home-top-rated";
+import RecentlyViewed from "@/features/products/recently-viewed";
 import { canonicalUrl } from "@/lib/seo/site-url";
 
 export const metadata = { alternates: canonicalUrl("/") };
@@ -16,6 +17,7 @@ export default function HomePage() {
         <HomeShortcuts />
         <HomeCategories />
         <HomeTopRated />
+        <RecentlyViewed />
         <HomeSuggestions />
         <ShopPromises className="gap-5 rounded-control bg-surface p-5 sm:grid-cols-3 sm:p-7" />
       </div>

@@ -2,12 +2,14 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import BuyBar from "@/components/common/buy-bar";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import PageTitle from "@/components/ui/page-title";
+import CartSkeleton from "@/features/cart/cart-skeleton";
 import QuantityField from "@/features/cart/quantity-field";
 import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/features/cart/use-cart";
 import ProductThumbnail from "@/features/products/product-thumbnail";
@@ -93,7 +95,13 @@ export default function CartView({ accountId }) {
   }
 
   function renderCart() {
-    if (query.isPending) return <LoadingState label="Đang tải giỏ hàng..." />;
+    if (query.isPending) {
+      return (
+        <LoadingState label="Đang tải giỏ hàng...">
+          <CartSkeleton />
+        </LoadingState>
+      );
+    }
     if (!query.data) {
       return (
         <ErrorState
@@ -153,9 +161,11 @@ export default function CartView({ accountId }) {
               Tạm tính không gồm các sản phẩm chưa thể đặt mua.
             </p>
           )}
-          <ButtonLink href="/checkout" prefetch={false} size="lg" className="mt-6 w-full">
-            Tiến hành đặt hàng
-          </ButtonLink>
+          <BuyBar label="Tạm tính" amount={subtotal} className="md:mt-6">
+            <ButtonLink href="/checkout" prefetch={false} size="lg" className="md:w-full">
+              Tiến hành đặt hàng
+            </ButtonLink>
+          </BuyBar>
         </section>
       </div>
     );

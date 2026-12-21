@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
+import BuyBar from "@/components/common/buy-bar";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
@@ -15,6 +16,7 @@ import PageTitle from "@/components/ui/page-title";
 import Textarea from "@/components/ui/textarea";
 import { PAYMENT_METHOD } from "@/constants/enums";
 import { useAddresses } from "@/features/addresses/use-addresses";
+import CartSkeleton from "@/features/cart/cart-skeleton";
 import { useCart } from "@/features/cart/use-cart";
 import { isOrderRefused, isOrderUncertain } from "@/features/checkout/checkout-service";
 import { checkoutSchema } from "@/features/checkout/checkout.schema";
@@ -274,16 +276,18 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
             {getSafeErrorMessage(error)}
           </p>
         )}
-        <Button
-          type="submit"
-          form={FORM_ID}
-          size="lg"
-          loading={busy}
-          disabled={locked || unavailable || !address || !price}
-          className="mt-5 w-full"
-        >
-          Đặt hàng
-        </Button>
+        <BuyBar label="Tổng thanh toán" amount={price?.totalAmount} className="md:mt-5">
+          <Button
+            type="submit"
+            form={FORM_ID}
+            size="lg"
+            loading={busy}
+            disabled={locked || unavailable || !address || !price}
+            className="max-md:min-w-36 md:w-full"
+          >
+            Đặt hàng
+          </Button>
+        </BuyBar>
         {addresses.data && !address && (
           <p className="mt-2 text-sm text-muted">Hãy thêm địa chỉ nhận hoa để đặt hàng.</p>
         )}
@@ -343,7 +347,13 @@ export default function CheckoutView({ accountId }) {
         </section>
       );
     }
-    if (query.isPending) return <LoadingState label="Đang tải giỏ hàng..." />;
+    if (query.isPending) {
+      return (
+        <LoadingState label="Đang tải giỏ hàng...">
+          <CartSkeleton />
+        </LoadingState>
+      );
+    }
     if (!query.data) {
       return (
         <ErrorState

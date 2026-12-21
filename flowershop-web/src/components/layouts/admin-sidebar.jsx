@@ -6,6 +6,7 @@ import Badge from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
 import ChatCount from "@/features/chat/chat-count";
+import { useDismissibleDetails } from "@/hooks/use-dismissible-details";
 import { isActiveAdminPath } from "@/utils/admin-navigation";
 import { cn } from "@/utils/cn";
 
@@ -49,15 +50,7 @@ function AdminNavigation({ label, pathname, onNavigate }) {
 
 export default function AdminSidebar() {
   const pathname = usePathname();
-
-  function closeOnEscape(event) {
-    const disclosure = event.currentTarget;
-    if (event.key === "Escape" && disclosure.open) {
-      event.preventDefault();
-      disclosure.open = false;
-      disclosure.querySelector("summary")?.focus();
-    }
-  }
+  const menuRef = useDismissibleDetails();
 
   function closeOnNavigate(event) {
     const disclosure = event.currentTarget.closest("details");
@@ -72,11 +65,12 @@ export default function AdminSidebar() {
         </p>
         <AdminNavigation label="Điều hướng quản trị" pathname={pathname} />
       </aside>
-      <details className="rounded-control bg-surface p-1 lg:hidden" onKeyDown={closeOnEscape}>
+      <details ref={menuRef} className="relative z-10 rounded-control bg-surface p-1 lg:hidden">
         <summary className="min-h-11 cursor-pointer rounded-control px-3 py-3 text-sm font-semibold text-primary">
           Menu quản trị
         </summary>
-        <div className="border-t border-border p-2">
+        {/* Above the page, so that closing it does not move what is being pressed. */}
+        <div className="absolute inset-x-0 top-full mt-1 rounded-control border border-border bg-surface p-2 shadow-panel">
           <AdminNavigation
             label="Điều hướng quản trị di động"
             pathname={pathname}

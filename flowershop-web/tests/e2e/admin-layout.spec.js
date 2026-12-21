@@ -57,6 +57,18 @@ test("mobile admin disclosure supports keyboard, Escape and navigation", async (
     "aria-current",
     "page",
   );
+  // One press outside closes the menu and also reaches what was pressed.
+  await page.getByRole("link", { name: "Về cửa hàng" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("a press outside closes the mobile admin menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/admin");
+  await page.getByText("Menu quản trị", { exact: true }).click();
+  await expect(mobileNav(page)).toBeVisible();
+  await page.mouse.click(195, 790);
+  await expect(mobileNav(page)).toBeHidden();
 });
 
 for (const width of [320, 1024]) {

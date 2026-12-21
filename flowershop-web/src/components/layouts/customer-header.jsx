@@ -9,6 +9,7 @@ import Icon from "@/components/ui/icon";
 import HeaderSearchInput from "@/components/layouts/header-search-input";
 import CartLink from "@/components/layouts/cart-link";
 import { ACCOUNT_LINKS, CUSTOMER_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
+import { useDismissibleDetails } from "@/hooks/use-dismissible-details";
 import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
 import { cn } from "@/utils/cn";
@@ -18,6 +19,7 @@ const actionClasses =
   "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-white hover:bg-white/15";
 
 function AccountMenu() {
+  const menuRef = useDismissibleDetails();
   const { status, session, refreshSession } = useAuth();
   const links =
     session?.role === "Admin"
@@ -25,16 +27,9 @@ function AccountMenu() {
       : session?.role === "Customer"
         ? CUSTOMER_LINKS
         : ACCOUNT_LINKS;
-  function closeOnEscape(event) {
-    if (event.key === "Escape" && event.currentTarget.open) {
-      event.preventDefault();
-      event.currentTarget.open = false;
-      event.currentTarget.querySelector("summary")?.focus();
-    }
-  }
 
   return (
-    <details className="relative" onKeyDown={closeOnEscape}>
+    <details ref={menuRef} className="relative">
       <summary
         aria-label="Tài khoản"
         className={cn(actionClasses, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}

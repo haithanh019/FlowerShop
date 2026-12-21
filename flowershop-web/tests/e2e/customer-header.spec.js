@@ -86,6 +86,28 @@ test("account disclosure supports keyboard and auth routes use a separate layout
   await expect(page.getByRole("heading", { level: 1, name: "Đăng nhập" })).toBeVisible();
 });
 
+test("the account menu closes on a press outside, on Escape and when the focus moves on", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const account = page.getByRole("banner").locator("summary");
+  const signIn = page.getByRole("link", { name: "Đăng nhập" });
+  await account.click();
+  await expect(signIn).toBeVisible();
+  await page.mouse.click(5, 500);
+  await expect(signIn).toBeHidden();
+
+  await account.click();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("Escape");
+  await expect(signIn).toBeHidden();
+
+  await account.click();
+  await expect(signIn).toBeVisible();
+  await page.getByRole("banner").getByRole("searchbox").focus();
+  await expect(signIn).toBeHidden();
+});
+
 for (const width of [320, 1440]) {
   test(`customer header fits ${width}px and supports skip navigation`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

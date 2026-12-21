@@ -23,7 +23,7 @@ At 6.3.7 these read-only layout fixtures were intentionally public for local dev
 
 ## Navigation and accessibility
 
-The dashboard matches exactly; feature routes highlight descendants and use `aria-current=page` only on exact matches. The mobile menu expands in normal document flow (not a modal); Escape closes it and restores focus. Selecting a destination closes it. Keyboard skip navigation targets `#admin-main-content`. Desktop and mobile navigation landmarks are separately named. No fixed bottom bar is present in the admin layout.
+The dashboard matches exactly; feature routes highlight descendants and use `aria-current=page` only on exact matches. The mobile menu opens over the page (not a modal); Escape closes it and restores focus, and a press outside closes it. Selecting a destination closes it. Keyboard skip navigation targets `#admin-main-content`. Desktop and mobile navigation landmarks are separately named. No fixed bottom bar is present in the admin layout.
 
 ## Verification
 

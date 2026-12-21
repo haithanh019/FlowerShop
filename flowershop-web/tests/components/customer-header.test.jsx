@@ -68,6 +68,15 @@ describe("CustomerHeader", () => {
     expect(details).not.toHaveAttribute("open");
     expect(summary).toHaveFocus();
   });
+  it("closes the account menu on a press outside it, not on one inside", () => {
+    render(<CustomerHeader />);
+    const details = screen.getByLabelText("Tài khoản").closest("details");
+    details.open = true;
+    fireEvent.pointerDown(screen.getByText("Đăng nhập"));
+    expect(details).toHaveAttribute("open");
+    fireEvent.pointerDown(document.body);
+    expect(details).not.toHaveAttribute("open");
+  });
   it("provides accessible cart and skip links", () => {
     render(<CustomerHeader />);
     expect(screen.getByRole("link", { name: "Giỏ hàng" })).toHaveAttribute("href", "/cart");

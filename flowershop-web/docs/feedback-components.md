@@ -10,7 +10,7 @@ Install the single runtime dependency with `npm install -E sonner@2` and commit 
 
 ## Toast and badges
 
-`ToastProvider` mounts one Sonner toaster within the root query provider. `notify(type, message, { description })` accepts success, warning, error and info; use safe localized strings, never raw exceptions or secrets. Toasts default to 6 seconds with a close control; persistent or field-level errors must also be shown inline. Do not emit toasts during render. Close a dialog before notifying if the message must be visible outside it.
+`ToastProvider` mounts one Sonner toaster within the root query provider. `notify(type, message, { description })` accepts success, warning, error and info; use safe localized strings, never raw exceptions or secrets. They open in the top left corner, `--notice-top` in `globals.css` keeps them below a header that stays on screen, and the same file gives each type its colors. Toasts default to 6 seconds with a close control; persistent or field-level errors must also be shown inline. Do not emit toasts during render. Close a dialog before notifying if the message must be visible outside it.
 
 `Badge` renders text with neutral, primary, success, warning, danger or info variants. Feature code maps domain statuses and labels to visual variants; a badge does not imply permissions or enforce transitions. Meaning is communicated by text, not color alone.
 

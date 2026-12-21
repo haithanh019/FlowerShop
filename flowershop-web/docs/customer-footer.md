@@ -4,7 +4,7 @@ Storefront Layout composes Header, page content, Footer and a fixed mobile bar. 
 
 ## Responsive behavior
 
-Below Tailwind `md` (48rem), the four-item bar is fixed at the bottom. Its 4.5rem row, top border and `env(safe-area-inset-bottom, 0px)` are reserved in Storefront Layout through `--storefront-nav-clearance`. The same root-scoped variable sets scroll padding and adjusts Sonner's desktop and mobile offsets. This keeps the single global toaster and avoids coupling it to Next.js navigation hooks. At `md` and above, and on non-storefront routes, the clearance is zero. Safe area behavior on actual iOS devices requires later device validation. No viewport restrictions or forced zoom disabling.
+Below Tailwind `md` (48rem), the four-item bar is fixed at the bottom. Its 4.5rem row, top border and `env(safe-area-inset-bottom, 0px)` are reserved in Storefront Layout through `--storefront-nav-clearance`. The same root-scoped variable sets scroll padding. At `md` and above, and on non-storefront routes, the clearance is zero. Safe area behavior on actual iOS devices requires later device validation. No viewport restrictions or forced zoom disabling.
 
 Native links have accessible text, decorative SVG icons and exact-page `aria-current`. Nested paths are visually highlighted without a false current-page claim. Footer navigation landmarks have distinct accessible names. Header behavior is unchanged. The footer deliberately omits unapproved phone, email, addresses, legal commitments and opening hours.
 

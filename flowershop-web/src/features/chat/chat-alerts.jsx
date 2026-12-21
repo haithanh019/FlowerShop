@@ -21,7 +21,8 @@ function describe({ customerCount, latest }, isShop) {
 }
 
 // One popup for all unread messages: it is updated in place, so many customers writing at once
-// give one number instead of a pile of popups. It stays until it is opened, closed or read.
+// give one number instead of a pile of popups. It closes by itself, as it covers part of the page;
+// the number at the bubble stays. Sonner stops the clock while the tab is in the background.
 function ChatAlerts({ accountId, role }) {
   useChatEvents(accountId);
   const { data } = useQuery(getUnreadQueryOptions(accountId, role));
@@ -59,7 +60,7 @@ function ChatAlerts({ accountId, role }) {
     notify("info", `Bạn có ${data.messageCount} tin nhắn mới${isShop ? "" : " từ cửa hàng"}`, {
       id: NOTICE_ID,
       description: describe(data, isShop),
-      duration: Infinity,
+      duration: 15_000,
       action: { label: "Xem", onClick: show },
     });
   }, [accountId, data, isShop, router]);

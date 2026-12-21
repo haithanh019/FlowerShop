@@ -115,13 +115,12 @@
   background-size: 1.125rem;
 }
 
-/* One clearance shared by the fixed navigation, page content and global toaster. */
+/* One clearance shared by the fixed navigation, the buy bar, the chat and the page content. */
 :root {
   --mobile-nav-height: 4.5rem;
   --storefront-nav-clearance: 0px;
   --buy-bar-clearance: 0px;
-  --corner-clearance: 0px;
-  --notice-lift: 0px;
+  --notice-top: calc(0.75rem + env(safe-area-inset-top, 0px));
 }
 
 /* Guests get the chat on the shop pages only, not beside the sign-in form. */
@@ -129,26 +128,106 @@
   display: none;
 }
 
-/* Notices open beside the chat bubble and the open chat, or above them where the screen is narrow. */
-:root:has([data-chat]) {
-  --corner-clearance: 4rem;
-}
-
-@media (width >= 52rem) {
-  :root:has([data-chat-panel]) {
-    --corner-clearance: 25rem;
+/* Notices open in the top left corner, below the header where that one stays on screen. */
+@media (width >= 48rem) {
+  :root:has(.storefront-shell) {
+    --notice-top: 8.75rem;
   }
 }
 
-@media (width < 52rem) {
-  :root:has([data-chat-panel]) {
-    --notice-lift: calc(11rem + var(--buy-bar-clearance));
+@media (width >= 64rem) {
+  :root:has(.storefront-shell, #admin-main-content) {
+    --notice-top: 5.25rem;
   }
 }
 
-@media (width <= 600px) {
-  :root:has([data-chat]):not(:has([data-chat-panel])) {
-    --notice-lift: calc(4rem + var(--buy-bar-clearance));
+/* Sonner adds its own styles outside the layers, so these need the longer selectors. */
+[data-sonner-toaster] {
+  [data-sonner-toast][data-styled="true"] {
+    --notice-color: var(--color-info);
+    --notice-soft: var(--color-info-soft);
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--notice-color);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+
+    &[data-type="success"] {
+      --notice-color: var(--color-success);
+      --notice-soft: var(--color-success-soft);
+    }
+
+    &[data-type="warning"] {
+      --notice-color: var(--color-warning);
+      --notice-soft: var(--color-warning-soft);
+    }
+
+    &[data-type="error"] {
+      --notice-color: var(--color-danger);
+      --notice-soft: var(--color-danger-soft);
+    }
+
+    [data-icon] {
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      margin: 0;
+      border-radius: 50%;
+      background: var(--notice-soft);
+      color: var(--notice-color);
+
+      svg {
+        margin: 0;
+      }
+    }
+
+    [data-title] {
+      font-weight: 600;
+    }
+
+    [data-description] {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--color-muted);
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    [data-button] {
+      height: 2rem;
+      padding-inline: 0.875rem;
+      border-radius: 999px;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    [data-close-button],
+    &:hover [data-close-button]:hover {
+      position: static;
+      flex-shrink: 0;
+      order: 1;
+      width: 2rem;
+      height: 2rem;
+      border: 0;
+      background: transparent;
+      color: var(--color-muted);
+      transform: none;
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+
+    &:hover [data-close-button]:hover {
+      background: var(--color-blush);
+      color: var(--color-primary);
+    }
   }
 }
 

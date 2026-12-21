@@ -159,21 +159,9 @@ describe("Badge", () => {
 });
 
 describe("notify", () => {
-  it.each([
-    ["success", "success-soft", "success"],
-    ["warning", "warning-soft", "warning"],
-    ["error", "danger-soft", "danger"],
-    ["info", "info-soft", "info"],
-  ])("maps %s to its safe semantic colors", (type, background, foreground) => {
+  it.each(["success", "warning", "error", "info"])("opens a %s notice", (type) => {
     notify(type, "Localized message", { description: "Hint" });
-    expect(toast[type]).toHaveBeenCalledWith("Localized message", {
-      description: "Hint",
-      style: {
-        background: `var(--color-${background})`,
-        color: `var(--color-${foreground})`,
-        borderColor: `var(--color-${foreground})`,
-      },
-    });
+    expect(toast[type]).toHaveBeenCalledWith("Localized message", { description: "Hint" });
   });
   it("rejects unknown types and empty messages", () => {
     expect(() => notify("unknown", "Message")).toThrow(TypeError);

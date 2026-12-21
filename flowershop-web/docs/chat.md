@@ -18,7 +18,7 @@ A server in front of the website must not buffer `/api/chat-events` or close it 
 
 ## Popup
 
-- One popup for all unread messages, updated in place: "Bạn có 3 tin nhắn mới", with the number of customers and the newest message. It stays until it is opened, closed or read.
+- One popup for all unread messages, updated in place: "Bạn có 3 tin nhắn mới", with the number of customers and the newest message. It closes after 15 seconds or once read; the clock stops while the tab is in the background, and the number at the bubble stays.
 - "Xem" opens the conversation in the bubble, or the list when several customers wrote. On the message pages of the shop it opens the page instead.
 - The open conversation gives no popup. A message is announced once in a tab, also after a reload; only its time is kept in `sessionStorage`.
 - The numbers on the bubble and in the admin menu use the same query.

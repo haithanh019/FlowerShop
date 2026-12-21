@@ -59,7 +59,9 @@ test("mobile navigation links remain usable and reflect the current route", asyn
 });
 
 for (const width of [320, 767]) {
-  test(`mobile footer and toast clear the fixed navigation at ${width}px`, async ({ page }) => {
+  test(`mobile footer clears the fixed navigation and a toast opens at the top at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/design-system-preview");
     const nav = mobileNav(page);
@@ -83,10 +85,10 @@ for (const width of [320, 767]) {
     await expect(toast).toBeVisible();
     await expect
       .poll(async () => {
-        const [t, n] = await Promise.all([toast.boundingBox(), nav.boundingBox()]);
-        return Boolean(t && n && t.y + t.height <= n.y);
+        const box = await toast.boundingBox();
+        return box && [Math.round(box.x), Math.round(box.y)];
       })
-      .toBe(true);
+      .toEqual(width < 601 ? [12, 12] : [16, 12]);
   });
 }
 
@@ -126,7 +128,7 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
   await expect(page).toHaveURL(/\/login\?next=%2Fcart/);
 });
 
-test("notices open beside the quick links", async ({ page }) => {
+test("notices open in the top left corner below the header", async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 730 });
   await page.goto("/design-system-preview");
   await page
@@ -135,11 +137,13 @@ test("notices open beside the quick links", async ({ page }) => {
     .click();
   const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Thông báo mẫu." });
   await expect(toast).toBeVisible();
-  const [t, links] = await Promise.all([
-    toast.boundingBox(),
-    page.getByRole("navigation", { name: "Truy cập nhanh" }).boundingBox(),
-  ]);
-  expect(t.x + t.width).toBeLessThanOrEqual(links.x);
+  const header = await page.getByRole("banner").boundingBox();
+  await expect
+    .poll(async () => {
+      const box = await toast.boundingBox();
+      return box.x === 16 && box.y > header.height && box.y < header.height + 24;
+    })
+    .toBe(true);
 });
 
 test("auth and global not-found routes do not inherit storefront footer or mobile bar", async ({

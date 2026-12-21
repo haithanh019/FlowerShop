@@ -725,6 +725,127 @@
     "query": [],
     "protocol": "REST"
   },
+  "chat.messages": {
+    "controller": "ChatController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/chat/messages",
+    "request": null,
+    "response": "ChatPageDto<ChatMessageDto>",
+    "success": [200],
+    "query": ["page", "pageSize"],
+    "protocol": "REST"
+  },
+  "chat.send": {
+    "controller": "ChatController",
+    "role": "Customer",
+    "method": "POST",
+    "path": "/api/chat/messages",
+    "request": "SendChatMessageDto",
+    "response": "ChatMessageDto",
+    "success": [201],
+    "query": [],
+    "protocol": "REST"
+  },
+  "chat.markRead": {
+    "controller": "ChatController",
+    "role": "Customer",
+    "method": "PATCH",
+    "path": "/api/chat/read",
+    "request": null,
+    "response": "ChatReadResultDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "chat.unread": {
+    "controller": "ChatController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/chat/unread",
+    "request": null,
+    "response": "ChatUnreadDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "chat.events": {
+    "controller": "ChatController",
+    "role": "Customer",
+    "method": "GET",
+    "path": "/api/chat/events",
+    "request": null,
+    "response": "text/event-stream",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "adminChat.conversations": {
+    "controller": "AdminChatController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/chat/conversations",
+    "request": null,
+    "response": "ChatPageDto<ChatConversationDto>",
+    "success": [200],
+    "query": ["customerId", "page", "pageSize"],
+    "protocol": "REST"
+  },
+  "adminChat.messages": {
+    "controller": "AdminChatController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/chat/conversations/{customerId}/messages",
+    "request": null,
+    "response": "ChatPageDto<ChatMessageDto>",
+    "success": [200],
+    "query": ["page", "pageSize"],
+    "protocol": "REST"
+  },
+  "adminChat.send": {
+    "controller": "AdminChatController",
+    "role": "Admin",
+    "method": "POST",
+    "path": "/api/admin/chat/conversations/{customerId}/messages",
+    "request": "SendChatMessageDto",
+    "response": "ChatMessageDto",
+    "success": [201],
+    "query": [],
+    "protocol": "REST"
+  },
+  "adminChat.markRead": {
+    "controller": "AdminChatController",
+    "role": "Admin",
+    "method": "PATCH",
+    "path": "/api/admin/chat/conversations/{customerId}/read",
+    "request": null,
+    "response": "ChatReadResultDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "adminChat.unread": {
+    "controller": "AdminChatController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/chat/unread",
+    "request": null,
+    "response": "ChatUnreadDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
+  "adminChat.events": {
+    "controller": "AdminChatController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/chat/events",
+    "request": null,
+    "response": "text/event-stream",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
   "products.list": {
     "controller": "ProductsController",
     "role": "Public",

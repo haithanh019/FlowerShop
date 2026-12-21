@@ -1,5 +1,6 @@
 import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import { SITE } from "@/constants/site";
+import ChatAlerts from "@/features/chat/chat-alerts";
 import SessionRouteBoundary from "@/features/auth/session-route-boundary";
 import AuthProvider from "@/providers/auth-provider";
 import QueryProvider from "@/providers/query-provider";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
         <QueryProvider>
           <AuthProvider>
             <SessionRouteBoundary>{children}</SessionRouteBoundary>
+            <ChatAlerts />
           </AuthProvider>
           <ToastProvider />
         </QueryProvider>

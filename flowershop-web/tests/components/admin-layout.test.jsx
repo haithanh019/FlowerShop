@@ -72,12 +72,12 @@ describe("admin layout", () => {
     fireEvent.click(link);
     expect(disclosure).not.toHaveAttribute("open");
   });
-  it("renders a single main landmark and links to the five sections", async () => {
+  it("renders a single main landmark and links to the six sections", async () => {
     const dashboard = await AdminDashboardPage();
     render(<AdminLayout>{dashboard}</AdminLayout>);
     expect(screen.getByRole("main")).toHaveAttribute("id", "admin-main-content");
     expect(screen.getByRole("heading", { level: 1, name: "Tổng quan quản trị" })).toBeVisible();
-    expect(within(screen.getByRole("main")).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(screen.getByRole("main")).getAllByRole("listitem")).toHaveLength(6);
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   });
 });

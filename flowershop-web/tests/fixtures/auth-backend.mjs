@@ -7,6 +7,7 @@ import { handleReviewFixture } from "./review-fixture.mjs";
 import { handleNotificationFixture } from "./notification-fixture.mjs";
 import { handleAdminFixture } from "./admin-fixture.mjs";
 import { handleAdminCatalog, isAdminCatalog } from "./admin-catalog-fixture.mjs";
+import { handleChatFixture } from "./chat-fixture.mjs";
 import { readCatalogFixture } from "./catalog-fixture.mjs";
 
 const profile = (userId, changes) => ({
@@ -51,6 +52,10 @@ const server = createServer(
     }
     if (/^\/api\/(cart|vouchers|orders)/.test(url.pathname)) {
       void handleCartFixture(request, response, url);
+      return;
+    }
+    if (/^\/api\/(admin\/)?chat\//.test(url.pathname)) {
+      void handleChatFixture(request, response, url);
       return;
     }
     if (isAdminCatalog(url)) {

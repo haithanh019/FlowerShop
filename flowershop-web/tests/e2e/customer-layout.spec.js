@@ -90,6 +90,55 @@ for (const width of [320, 767]) {
   });
 }
 
+test("quick links stay beside the content and lead back to the top", async ({ page }) => {
+  const links = page.getByRole("navigation", { name: "Truy cập nhanh" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(links).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1536, height: 730 });
+  await expect(links.getByRole("link")).toHaveText(["Chat với shop", "Giỏ hàng"]);
+  const [box, content] = await Promise.all([
+    links.boundingBox(),
+    page.getByRole("region", { name: "Trao hoa, gửi yêu thương" }).boundingBox(),
+  ]);
+  expect(box.x).toBeGreaterThan(content.x + content.width);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await links.getByRole("button", { name: "Lên đầu trang" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(links.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("main")).toBeFocused();
+
+  // The side banners of the home page leave the corner free, also in a low window.
+  await page.setViewportSize({ width: 1920, height: 600 });
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect(links.getByRole("button")).toBeVisible();
+  const [low, banner] = await Promise.all([
+    links.boundingBox(),
+    page.getByRole("link", { name: /^Miễn phí giao/ }).boundingBox(),
+  ]);
+  expect(banner.y + banner.height).toBeLessThan(low.y);
+  await links.getByRole("link", { name: "Giỏ hàng" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fcart/);
+});
+
+test("notices open beside the quick links", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 730 });
+  await page.goto("/design-system-preview");
+  await page
+    .getByRole("region", { name: "Mẫu phản hồi giao diện" })
+    .getByRole("button", { name: "Hiện thông báo" })
+    .click();
+  const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Thông báo mẫu." });
+  await expect(toast).toBeVisible();
+  const [t, links] = await Promise.all([
+    toast.boundingBox(),
+    page.getByRole("navigation", { name: "Truy cập nhanh" }).boundingBox(),
+  ]);
+  expect(t.x + t.width).toBeLessThanOrEqual(links.x);
+});
+
 test("auth and global not-found routes do not inherit storefront footer or mobile bar", async ({
   page,
 }) => {

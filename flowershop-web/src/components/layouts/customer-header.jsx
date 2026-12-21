@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import CartCount from "@/features/cart/cart-count";
 import UnreadCount from "@/features/notifications/unread-count";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import HeaderSearchInput from "@/components/layouts/header-search-input";
+import { CartLink, ChatLink } from "@/components/layouts/shop-links";
 import { ACCOUNT_LINKS, CUSTOMER_LINKS, STOREFRONT_LINKS } from "@/constants/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { SITE } from "@/constants/site";
@@ -127,11 +127,12 @@ export default function CustomerHeader() {
                 <UnreadCount accountId={session.accountId} />
               </Link>
             )}
-            <Link href="/cart" prefetch={false} className={actionClasses}>
-              <Icon name="cart" />
+            <ChatLink className={actionClasses}>
+              <span className="sr-only">Nhắn tin</span>
+            </ChatLink>
+            <CartLink className={actionClasses}>
               <span className="sr-only">Giỏ hàng</span>
-              {session?.role === "Customer" && <CartCount accountId={session.accountId} />}
-            </Link>
+            </CartLink>
           </div>
           <form
             action="/products"

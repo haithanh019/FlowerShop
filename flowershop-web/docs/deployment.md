@@ -40,6 +40,7 @@ npm run start -- --hostname 127.0.0.1 --port 3000
 
 - Terminate TLS, redirect HTTP to HTTPS and send `Strict-Transport-Security`.
 - Allow request bodies of at least 6 MB and at least 70 seconds per request under `/api/private/`, otherwise product images cannot be uploaded.
+- Do not buffer `/api/chat-events`, and keep it open for at least 60 seconds of silence (nginx: `proxy_buffering off`).
 - Never cache `/api/` or pages; only `/_next/static/` may be cached for long. Do not log cookies.
 
 ## Before opening to customers

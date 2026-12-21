@@ -14,6 +14,7 @@ export const CUSTOMER_LINKS = Object.freeze([
   Object.freeze({ href: "/orders", label: "Đơn hàng của tôi" }),
   Object.freeze({ href: "/reviews", label: "Đánh giá của tôi" }),
   Object.freeze({ href: "/notifications", label: "Thông báo" }),
+  Object.freeze({ href: "/messages", label: "Nhắn tin" }),
 ]);
 
 export const MOBILE_NAV_LINKS = Object.freeze([

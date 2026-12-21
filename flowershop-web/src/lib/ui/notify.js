@@ -10,12 +10,14 @@ const colors = Object.freeze({
 });
 
 // Pass localized, safe messages only; never pass an upstream exception or response body.
-export function notify(type, message, { description } = {}) {
+// A second notice with the same id replaces the first one.
+export function notify(type, message, { description, ...options } = {}) {
   if (!Object.hasOwn(colors, type) || typeof message !== "string" || !message.trim()) {
     throw new TypeError("Unsupported toast type or empty message");
   }
   const [background, foreground] = colors[type];
   return toast[type](message, {
+    ...options,
     description,
     style: {
       background: `var(--color-${background})`,
@@ -23,4 +25,8 @@ export function notify(type, message, { description } = {}) {
       borderColor: `var(--color-${foreground})`,
     },
   });
+}
+
+export function closeNotice(id) {
+  toast.dismiss(id);
 }

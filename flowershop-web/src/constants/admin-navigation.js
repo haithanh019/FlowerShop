@@ -30,4 +30,10 @@ export const ADMIN_LINKS = Object.freeze([
     icon: "star",
     description: "Ẩn hoặc hiển thị lại đánh giá của khách.",
   }),
+  Object.freeze({
+    href: "/admin/messages",
+    label: "Tin nhắn",
+    icon: "chat",
+    description: "Trả lời câu hỏi của khách hàng.",
+  }),
 ]);

@@ -5,6 +5,7 @@ const PATHS = {
   box: "m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9",
   card: "M3 6h18v12H3zM3 10h18M7 15h3",
   cart: "M3 4h2l2.5 12h11l3-9H6M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
+  chat: "M4 5h16v11H10l-5 4v-4H4V5ZM8 9h8M8 12h5",
   check: "m5 12.5 4.5 4.5L19 7.5",
   chevron: "m9 5 7 7-7 7",
   close: "M6 6l12 12M18 6 6 18",

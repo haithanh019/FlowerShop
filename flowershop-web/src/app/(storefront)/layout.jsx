@@ -1,6 +1,7 @@
 import CustomerFooter from "@/components/layouts/customer-footer";
 import CustomerHeader from "@/components/layouts/customer-header";
 import MobileNavigation from "@/components/layouts/mobile-navigation";
+import QuickLinks from "@/components/layouts/quick-links";
 
 export default function StorefrontLayout({ children }) {
   return (
@@ -10,6 +11,7 @@ export default function StorefrontLayout({ children }) {
       <div className="min-h-[calc(100dvh-4rem)] flex-1">{children}</div>
       <CustomerFooter />
       <MobileNavigation />
+      <QuickLinks />
     </div>
   );
 }

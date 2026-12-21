@@ -16,7 +16,7 @@ const OPTIONS = Object.freeze({ vary: "Cookie" });
 const failure = (code, status) => bffFailure(code, status, OPTIONS);
 
 // Reads may omit Origin, as browsers do; writes must always prove the same origin.
-function isTrustedRequest(request, configuredOrigin) {
+export function isTrustedRequest(request, configuredOrigin) {
   if (request.method !== "GET" || request.headers.has("origin")) {
     return isAllowedAuthOrigin(request, configuredOrigin);
   }

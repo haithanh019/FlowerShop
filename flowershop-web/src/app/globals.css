@@ -52,6 +52,14 @@
 :root {
   --mobile-nav-height: 4.5rem;
   --storefront-nav-clearance: 0px;
+  --quick-links-clearance: 0px;
+}
+
+/* Notices open beside the quick links in the corner, not over them. */
+@media (width >= 96rem) {
+  :root:has(.storefront-shell) {
+    --quick-links-clearance: 4rem;
+  }
 }
 
 /* The buy button stays above the fixed navigation; the page end must clear both. */

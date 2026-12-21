@@ -4,7 +4,7 @@ import { ADMIN_LINKS } from "@/constants/admin-navigation";
 import { isActiveAdminPath } from "@/utils/admin-navigation";
 
 describe("admin navigation", () => {
-  it("has six unique immutable admin routes", () => {
+  it("has seven unique immutable admin routes", () => {
     expect(ADMIN_LINKS.map(({ href }) => href)).toEqual([
       "/admin",
       "/admin/categories",
@@ -12,6 +12,7 @@ describe("admin navigation", () => {
       "/admin/orders",
       "/admin/vouchers",
       "/admin/reviews",
+      "/admin/messages",
     ]);
     expect(Object.isFrozen(ADMIN_LINKS)).toBe(true);
     expect(ADMIN_LINKS.every(Object.isFrozen)).toBe(true);

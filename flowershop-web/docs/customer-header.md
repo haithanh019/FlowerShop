@@ -16,3 +16,9 @@ No new dependency, API request, backend change, fake categories, stock, or cart 
 ## Verification
 
 Run `npm run format`, `npm run check`, `npm run test -- tests/unit/navigation.test.js tests/components/customer-header.test.jsx`, and `npm run verify`. Stop dev server before the full gate. New tests: 4 unit, 5 component, 5 Playwright; the earlier tests remain unchanged. Inspect 320px, tablet and desktop widths manually; verify keyboard Escape, search and skip link. No backend needed.
+
+## Quick links
+
+From `2xl` (96rem) `QuickLinks` offers the chat, the cart and, after scrolling, the way back to the top. It sits in the free space at the right of the content on every storefront page. Narrower screens have no such space; there the header has the same links. Both use `ChatLink` and `CartLink` from `shop-links.jsx`, so the numbers are always equal. An administrator gets the shop's messages and no cart.
+
+`--quick-links-clearance` in `globals.css` makes notices open beside the quick links instead of over them.

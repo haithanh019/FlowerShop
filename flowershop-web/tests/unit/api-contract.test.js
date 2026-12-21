@@ -21,16 +21,16 @@ describe("Backend API contract", () => {
     expect(sortedActions(actions)).toEqual(sortedActions(manifest));
   });
 
-  it("contains exactly 72 unique method and path combinations", () => {
-    expect(actions).toHaveLength(72);
-    expect(new Set(actions.map(signature)).size).toBe(72);
+  it("contains exactly 83 unique method and path combinations", () => {
+    expect(actions).toHaveLength(83);
+    expect(new Set(actions.map(signature)).size).toBe(83);
   });
 
   it("preserves role and protocol counts", () => {
     expect(actions.filter((action) => action.role === "Public")).toHaveLength(13);
-    expect(actions.filter((action) => action.role === "Customer")).toHaveLength(31);
-    expect(actions.filter((action) => action.role === "Admin")).toHaveLength(28);
-    expect(actions.filter((action) => action.protocol === "REST")).toHaveLength(66);
+    expect(actions.filter((action) => action.role === "Customer")).toHaveLength(36);
+    expect(actions.filter((action) => action.role === "Admin")).toHaveLength(34);
+    expect(actions.filter((action) => action.protocol === "REST")).toHaveLength(77);
     expect(actions.filter((action) => action.protocol === "OData")).toHaveLength(6);
   });
 

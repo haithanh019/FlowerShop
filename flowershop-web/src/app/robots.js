@@ -17,6 +17,7 @@ export default async function robots() {
         "/orders",
         "/reviews",
         "/notifications",
+        "/messages",
       ],
     },
     ...(origin && { sitemap: `${origin}/sitemap.xml` }),

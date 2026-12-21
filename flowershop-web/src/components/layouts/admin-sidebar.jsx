@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Badge from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
+import ChatCount from "@/features/chat/chat-count";
 import { isActiveAdminPath } from "@/utils/admin-navigation";
 import { cn } from "@/utils/cn";
 
@@ -27,6 +29,16 @@ function AdminNavigation({ label, pathname, onNavigate }) {
             >
               <Icon name={icon} />
               {label}
+              {href === "/admin/messages" && (
+                <ChatCount>
+                  {(count) => (
+                    <Badge className="ml-auto px-2 py-0.5">
+                      {count}
+                      <span className="sr-only"> tin mới</span>
+                    </Badge>
+                  )}
+                </ChatCount>
+              )}
             </Link>
           </li>
         ))}

@@ -40,7 +40,15 @@ const SECTIONS = [
   },
   {
     title: "Liên hệ",
-    content: "Thông tin liên hệ chính thức của cửa hàng chưa được công bố.",
+    content: (
+      <>
+        Đăng nhập và{" "}
+        <Link href="/messages" prefetch={false} className={LINK_CLASSES}>
+          nhắn tin cho cửa hàng
+        </Link>
+        . Khi cửa hàng trả lời, bạn nhận được thông báo ngay trên trang đang xem.
+      </>
+    ),
   },
 ];
 

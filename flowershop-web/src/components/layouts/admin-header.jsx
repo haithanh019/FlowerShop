@@ -1,8 +1,7 @@
 import Link from "next/link";
+import Brand from "@/components/common/brand";
 import ButtonLink from "@/components/ui/button-link";
-import Icon from "@/components/ui/icon";
 import LogoutButton from "@/features/auth/logout-button";
-import { SITE } from "@/constants/site";
 
 export default function AdminHeader() {
   return (
@@ -19,8 +18,7 @@ export default function AdminHeader() {
           prefetch={false}
           className="inline-flex min-h-11 items-center gap-2 font-display text-xl sm:text-2xl font-semibold text-primary"
         >
-          <Icon name="flower" />
-          {SITE.name}{" "}
+          <Brand />
           <span className="rounded-full bg-blush px-3 py-1 max-sm:hidden font-sans text-xs font-semibold">
             Admin
           </span>

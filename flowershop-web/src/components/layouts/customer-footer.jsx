@@ -37,7 +37,7 @@ export default function CustomerFooter() {
               {SITE.name}
             </Link>
             <p className="max-w-sm text-sm">
-              Trao hoa, gửi yêu thương. Khám phá các bộ sưu tập hoa của FlowerShop.
+              Trao hoa, gửi yêu thương. Khám phá các bộ sưu tập hoa của {SITE.name}.
             </p>
           </div>
           <FooterLinks title="Khám phá cửa hàng" links={MOBILE_NAV_LINKS} />

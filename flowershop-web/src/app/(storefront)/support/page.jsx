@@ -2,10 +2,11 @@ import Link from "next/link";
 import OpenChatButton from "@/features/chat/open-chat-button";
 import InfoPage from "@/components/layouts/info-page";
 import { canonicalUrl } from "@/lib/seo/site-url";
+import { SITE } from "@/constants/site";
 
 export const metadata = {
   title: "Hỗ trợ khách hàng",
-  description: "Hướng dẫn tìm hoa, xem đánh giá và sử dụng tài khoản tại FlowerShop.",
+  description: `Hướng dẫn tìm hoa, xem đánh giá và sử dụng tài khoản tại ${SITE.name}.`,
   alternates: canonicalUrl("/support"),
 };
 
@@ -54,7 +55,7 @@ export default function SupportPage() {
   return (
     <InfoPage
       title="Hỗ trợ khách hàng"
-      intro="Một số hướng dẫn để bạn sử dụng FlowerShop dễ dàng hơn."
+      intro={`Một số hướng dẫn để bạn sử dụng ${SITE.name} dễ dàng hơn.`}
       sections={SECTIONS}
     />
   );

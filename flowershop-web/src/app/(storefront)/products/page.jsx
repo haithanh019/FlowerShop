@@ -5,13 +5,14 @@ import ProductGrid from "@/features/products/product-grid";
 import ProductSort from "@/features/products/product-sort";
 import { buildProductsHref, parseProductParams } from "@/features/products/product-params";
 import { canonicalUrl } from "@/lib/seo/site-url";
+import { SITE } from "@/constants/site";
 
 // Search, filter and sort variations repeat the same products, so only the plain pages are indexed.
 export async function generateMetadata({ searchParams }) {
   const { page, ...criteria } = parseProductParams(await searchParams);
   return {
     title: criteria.search ? `Kết quả tìm kiếm: ${criteria.search}` : "Sản phẩm",
-    description: "Khám phá các sản phẩm hoa tại FlowerShop.",
+    description: `Khám phá các sản phẩm hoa tại ${SITE.name}.`,
     ...(Object.keys(criteria).length > 0
       ? { robots: { index: false, follow: true } }
       : { alternates: canonicalUrl(buildProductsHref("/products", { page })) }),

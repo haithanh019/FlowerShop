@@ -5,6 +5,7 @@ import CategoryDetail from "@/features/categories/category-detail";
 import { buildProductsHref, parseProductParams } from "@/features/products/product-params";
 import { canonicalUrl } from "@/lib/seo/site-url";
 import { truncateText } from "@/utils/text";
+import { SITE } from "@/constants/site";
 
 async function readCategory(params) {
   const slug = parseCatalogSlug((await params).slug);
@@ -21,8 +22,8 @@ export async function generateMetadata({ params, searchParams }) {
     description:
       truncateText(category?.description) ||
       (category
-        ? `Các sản phẩm thuộc danh mục ${category.name} tại FlowerShop.`
-        : "Thông tin danh mục hoa tại FlowerShop."),
+        ? `Các sản phẩm thuộc danh mục ${category.name} tại ${SITE.name}.`
+        : `Thông tin danh mục hoa tại ${SITE.name}.`),
     alternates: canonicalUrl(
       buildProductsHref(`/categories/${encodeURIComponent(slug)}`, { page }),
     ),

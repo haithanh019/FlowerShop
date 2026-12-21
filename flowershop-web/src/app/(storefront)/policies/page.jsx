@@ -1,9 +1,10 @@
 import InfoPage from "@/components/layouts/info-page";
 import { canonicalUrl } from "@/lib/seo/site-url";
+import { SITE } from "@/constants/site";
 
 export const metadata = {
   title: "Chính sách cửa hàng",
-  description: "Thông tin về đánh giá sản phẩm, tài khoản và các chính sách của FlowerShop.",
+  description: `Thông tin về đánh giá sản phẩm, tài khoản và các chính sách của ${SITE.name}.`,
   alternates: canonicalUrl("/policies"),
 };
 
@@ -29,7 +30,7 @@ export default function PoliciesPage() {
   return (
     <InfoPage
       title="Chính sách cửa hàng"
-      intro="Những quy định đang được áp dụng trên website FlowerShop."
+      intro={`Những quy định đang được áp dụng trên website ${SITE.name}.`}
       sections={SECTIONS}
     />
   );

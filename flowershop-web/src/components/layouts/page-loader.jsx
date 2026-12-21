@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useIsFetching } from "@tanstack/react-query";
-import Icon from "@/components/ui/icon";
-import { SITE } from "@/constants/site";
+import Brand from "@/components/common/brand";
 import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/utils/cn";
 
@@ -83,9 +82,8 @@ export default function PageLoader() {
         stage === "leaving" && "pointer-events-none opacity-0",
       )}
     >
-      <p className="flex items-center gap-2 font-display text-3xl font-semibold text-primary">
-        <Icon name="flower" className="size-8" />
-        {SITE.name}
+      <p className="flex flex-col items-center gap-3 font-display text-3xl font-semibold text-primary">
+        <Brand className="size-20" />
       </p>
       <div className="h-1.5 w-56 overflow-hidden rounded-full bg-accent/40">
         <div

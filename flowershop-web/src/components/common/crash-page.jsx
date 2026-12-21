@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import MessagePage from "@/components/layouts/message-page";
 import Button from "@/components/ui/button";
 import { getButtonClasses } from "@/components/ui/button-styles";
+import { SITE } from "@/constants/site";
 
 // Shown when a page cannot render. The cause goes to the browser console, never to the customer.
 export default function CrashPage({ error, retry }) {
@@ -13,7 +14,7 @@ export default function CrashPage({ error, retry }) {
 
   return (
     <>
-      <title>Trang gặp sự cố | FlowerShop</title>
+      <title>{`Trang gặp sự cố | ${SITE.name}`}</title>
       <MessagePage
         role="alert"
         icon="warning"

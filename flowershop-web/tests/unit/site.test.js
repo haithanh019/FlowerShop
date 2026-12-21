@@ -5,7 +5,7 @@ import { SITE } from "@/constants/site";
 describe("SITE configuration", () => {
   it("defines the website identity and Vietnamese locale", () => {
     expect(SITE).toEqual({
-      name: "FlowerShop",
+      name: "Chi Uôn",
       description: "Cửa hàng hoa trực tuyến.",
       locale: "vi",
     });

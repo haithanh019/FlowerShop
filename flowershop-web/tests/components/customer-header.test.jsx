@@ -16,7 +16,7 @@ describe("CustomerHeader", () => {
   it("renders the brand, navigation and current page", () => {
     render(<CustomerHeader />);
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "FlowerShop – Trang chủ" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Chi Uôn – Trang chủ" })).toHaveAttribute("href", "/");
     const nav = screen.getByRole("navigation", { name: "Điều hướng cửa hàng" });
     expect(within(nav).getByRole("link", { name: "Trang chủ" })).toHaveAttribute(
       "aria-current",

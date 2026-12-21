@@ -4,7 +4,7 @@ test("homepage renders with Vietnamese metadata", async ({ page }) => {
   const response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("FlowerShop");
+  await expect(page).toHaveTitle("Chi Uôn");
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
   await expect(
     page.getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" }),

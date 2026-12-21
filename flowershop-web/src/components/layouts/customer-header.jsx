@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import CartPreview from "@/features/cart/cart-preview";
 import NotificationBell from "@/features/notifications/notification-bell";
 import LogoutButton from "@/features/auth/logout-button";
+import Brand from "@/components/common/brand";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import HeaderSearchInput from "@/components/layouts/header-search-input";
@@ -93,10 +94,9 @@ export default function CustomerHeader() {
           <Link
             href="/"
             aria-label={`${SITE.name} – Trang chủ`}
-            className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold sm:text-2xl lg:mr-0"
+            className="mr-auto flex min-h-11 min-w-0 items-center gap-2 font-display text-xl font-semibold sm:text-2xl lg:mr-0"
           >
-            <Icon name="flower" />
-            <span>{SITE.name}</span>
+            <Brand />
           </Link>
           <nav aria-label="Điều hướng cửa hàng" className="hidden gap-x-7 md:flex">
             {STOREFRONT_LINKS.map(({ href, label }) => (

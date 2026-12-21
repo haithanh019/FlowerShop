@@ -17,7 +17,7 @@ test("storefront header links navigate and show the active page", async ({ page,
   await header.getByRole("link", { name: "Giỏ hàng" }).click();
   await expect(page).toHaveURL("/cart");
   await expect(page.getByRole("heading", { level: 1, name: "Giỏ hàng" })).toBeVisible();
-  await header.getByRole("link", { name: "FlowerShop – Trang chủ" }).click();
+  await header.getByRole("link", { name: "Chi Uôn – Trang chủ" }).click();
   await expect(page).toHaveURL("/");
 });
 

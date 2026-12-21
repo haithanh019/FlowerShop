@@ -24,12 +24,12 @@ test("renders product content, metadata and structured data on the server", asyn
     if (url.pathname.startsWith("/api/bff/products.detail")) lookups.push(item.url());
   });
   await page.goto(productPath);
-  await expect(page).toHaveTitle("Bó hồng SEO | FlowerShop");
+  await expect(page).toHaveTitle("Bó hồng SEO | Chi Uôn");
   await expect(page.getByRole("heading", { level: 1, name: "Bó hồng SEO" })).toBeVisible();
   await expect(canonical(page)).toHaveAttribute("href", `${APP_ORIGIN}${productPath}`);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",
-    "Bó hồng SEO | FlowerShop",
+    "Bó hồng SEO | Chi Uôn",
   );
   const data = JSON.parse(
     await page.locator('script[type="application/ld+json"]').first().textContent(),
@@ -41,7 +41,7 @@ test("renders product content, metadata and structured data on the server", asyn
 
 test("renders category metadata on the server", async ({ page }) => {
   await page.goto("/categories/seo-hoa-hong?page=2");
-  await expect(page).toHaveTitle("Hoa hồng SEO | FlowerShop");
+  await expect(page).toHaveTitle("Hoa hồng SEO | Chi Uôn");
   await expect(canonical(page)).toHaveAttribute(
     "href",
     `${APP_ORIGIN}/categories/seo-hoa-hong?page=2`,
@@ -67,7 +67,7 @@ test("indexes plain product pages but not search or filter variations", async ({
   await expect(canonical(page)).toHaveAttribute("href", `${APP_ORIGIN}/products?page=2`);
   await expect(robots(page)).toHaveCount(0);
   await page.goto("/products?q=lan");
-  await expect(page).toHaveTitle("Kết quả tìm kiếm: lan | FlowerShop");
+  await expect(page).toHaveTitle("Kết quả tìm kiếm: lan | Chi Uôn");
   await expect(robots(page)).toHaveAttribute("content", "noindex, follow");
   await expect(canonical(page)).toHaveCount(0);
   for (const path of ["/login", "/register"]) {

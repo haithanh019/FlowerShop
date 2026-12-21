@@ -5,6 +5,7 @@ import ProductDetail from "@/features/products/product-detail";
 import { productJsonLd } from "@/lib/seo/product-json-ld";
 import { canonicalUrl } from "@/lib/seo/site-url";
 import { truncateText } from "@/utils/text";
+import { SITE } from "@/constants/site";
 
 async function readProduct(params) {
   const slug = parseCatalogSlug((await params).slug);
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }) {
     title: product?.name ?? "Chi tiết sản phẩm",
     description:
       truncateText(product?.description) ||
-      (product ? `${product.name} tại FlowerShop.` : "Thông tin sản phẩm hoa tại FlowerShop."),
+      (product ? `${product.name} tại ${SITE.name}.` : `Thông tin sản phẩm hoa tại ${SITE.name}.`),
     alternates: canonicalUrl(`/products/${encodeURIComponent(slug)}`),
   };
 }

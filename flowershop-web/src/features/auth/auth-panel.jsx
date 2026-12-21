@@ -1,7 +1,6 @@
 import Image from "next/image";
-import Icon from "@/components/ui/icon";
+import Brand from "@/components/common/brand";
 import PageTitle from "@/components/ui/page-title";
-import { SITE } from "@/constants/site";
 import SessionLink from "@/features/auth/session-link";
 
 export default function AuthPanel({ title, description, children }) {
@@ -23,8 +22,7 @@ export default function AuthPanel({ title, description, children }) {
       >
         <div className="flex flex-col rounded-control bg-surface p-5 shadow-panel sm:p-8">
           <p className="flex items-center gap-2 font-display text-2xl font-semibold text-primary">
-            <Icon name="flower" />
-            {SITE.name}
+            <Brand className="size-14" />
           </p>
           <PageTitle className="mt-6">{title}</PageTitle>
           <p className="mt-3 text-muted">{description}</p>

@@ -39,6 +39,11 @@ Telegram setup: create a bot with BotFather, add it to one private group, write 
 - `GET .../events` is a stream of server-sent events: `changed` means read again, `idle` comes every 20 seconds. It carries no content and ends when the token expires.
 - The signals live in the memory of one server. A second server would need a shared channel, such as Redis.
 
+## Simultaneous requests
+
+- When two statements wait for each other, SQL Server ends one with error 1205. Reading and marking chat messages and notifications then run again by themselves, at most three times (`DeadlockRetry`). It is not for work inside a transaction.
+- Keep `READ_COMMITTED_SNAPSHOT` on, so reading never waits for writing. `dotnet ef database update` switches it on only when it creates the database itself.
+
 ## Accounts and limits
 
 - Codes in mails: 30 minutes for a password, 24 hours for an email, one use, only the newest. The database keeps the hash.

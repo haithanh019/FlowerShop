@@ -66,6 +66,8 @@ test("account disclosure supports keyboard and auth routes use a separate layout
   page,
 }) => {
   await page.goto("/");
+  // Before that the menu opens, but the scripts that close it may not run yet.
+  await expect(page.locator("[data-page-loader]")).toHaveCount(0);
   const account = page.getByRole("banner").getByLabel("Tài khoản");
   await account.focus();
   await page.keyboard.press("Enter");

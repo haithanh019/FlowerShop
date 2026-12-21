@@ -1,5 +1,9 @@
 # 6.3.4 — Loading, Skeleton & Empty State
 
+## Opening a page
+
+`PageLoader` in the root layout covers a new or reloaded page until the session is known, no first read is running, and the pictures on the screen and the fonts are there; at most 5 seconds. Then the parts keep their own loading states. Moving inside the website shows only a thin line at the top.
+
 This step adds reusable presentation primitives, not data fetching or business actions.
 The existing Tailwind semantic tokens, Button, ApiError, cn and providers remain unchanged.
 

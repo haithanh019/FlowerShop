@@ -30,17 +30,17 @@ it("preserves password and uses current-password autocomplete", () => {
   expect(password()).toHaveAttribute("type", "text");
   expect(password()).toHaveValue(" pass ");
 });
-it("submits normalized credentials and removes password inputs on success", async () => {
+it("submits normalized credentials, then empties and locks the form until the next page opens", async () => {
   vi.mocked(requestLogin).mockResolvedValue(true);
   render(<LoginForm />);
   fill();
   fireEvent.click(submit());
-  expect(await screen.findByRole("status")).toHaveTextContent("Đăng nhập thành công.");
+  await waitFor(() => expect(password()).toHaveValue(""));
   expect(requestLogin).toHaveBeenCalledExactlyOnceWith({
     email: "test@example.com",
     password: " pass ",
   });
-  expect(screen.queryByLabelText(/^Mật khẩu\s*\*?$/)).not.toBeInTheDocument();
+  expect(submit()).toBeDisabled();
 });
 it("shows a safe 401 error and allows correction", async () => {
   vi.mocked(requestLogin).mockRejectedValue(
@@ -69,5 +69,6 @@ it("blocks repeated submission while a request is pending", async () => {
   fireEvent.click(submit());
   expect(requestLogin).toHaveBeenCalledTimes(1);
   finish(true);
-  await screen.findByRole("status");
+  await waitFor(() => expect(password()).toHaveValue(""));
+  expect(submit()).toBeDisabled();
 });

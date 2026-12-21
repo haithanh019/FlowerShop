@@ -92,7 +92,7 @@ test("client session claims cannot authorize a server page", async ({ page }) =>
   await expectLogin(page, "/admin");
 });
 
-test("login offers only an allowlisted continuation and the destination rechecks the role", async ({
+test("login continues only to an allowlisted page and the destination rechecks the role", async ({
   page,
   context,
 }) => {
@@ -108,8 +108,7 @@ test("login offers only an allowlisted continuation and the destination rechecks
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   }
   await login("//evil.example");
-  await expect(page.getByRole("main").getByRole("status")).toHaveText("Đăng nhập thành công.");
-  await expect(page.getByRole("link", { name: "Tiếp tục đến trang yêu cầu" })).toHaveCount(0);
+  await expect(page).toHaveURL("/");
   await login("/admin/orders");
   await expect(page).toHaveURL("/forbidden");
 });

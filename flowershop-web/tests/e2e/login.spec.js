@@ -47,8 +47,7 @@ test("login success uses a mocked HttpOnly cookie without returning credentials"
   await page.goto("/login");
   await fill(page);
   await submit(page).click();
-  await expect(page.getByRole("main").getByRole("status")).toHaveText("Đăng nhập thành công.");
-  await expect(password(page)).toHaveCount(0);
+  await expect(page).toHaveURL("/");
   const cookie = (await context.cookies()).find((item) => item.name === "flowershop-session-dev");
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });
   expect(await page.evaluate(() => document.cookie.includes("flowershop-session-dev="))).toBe(
@@ -61,8 +60,6 @@ test("login success uses a mocked HttpOnly cookie without returning credentials"
       ),
     ),
   ).toBe(false);
-  await page.getByRole("link", { name: "Về trang chủ" }).click();
-  await expect(page).toHaveURL("/");
 });
 
 test("invalid credentials are rendered without leaking raw error details", async ({ page }) => {

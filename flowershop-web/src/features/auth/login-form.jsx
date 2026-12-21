@@ -13,15 +13,13 @@ import { useAuth } from "@/providers/auth-provider";
 import { loginSchema } from "./auth.schema";
 import { requestLogin } from "./login-client";
 import PasswordField from "./password-field";
-import SessionLink from "./session-link";
 
 const defaultValues = { email: "", password: "" };
 
-export default function LoginForm({ returnTo = null }) {
+export default function LoginForm({ returnTo }) {
   const { refreshSession } = useAuth();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
   const {
     register,
     handleSubmit,
@@ -39,15 +37,13 @@ export default function LoginForm({ returnTo = null }) {
     lock.current = true;
     setBusy(true);
     clearErrors("root");
-    let succeeded = false;
     try {
       await requestLogin(values);
-      succeeded = true;
       reset();
-      setAuthenticated(true);
       void refreshSession({ broadcast: true });
-      // A full page load, as in SessionLink, which stays available below.
-      if (returnTo) window.location.assign(returnTo);
+      // A full page load discards the old router state. The form stays locked until it happens,
+      // and the back button does not return to it.
+      window.location.replace(returnTo ?? "/");
     } catch (error) {
       if (error instanceof ApiError) {
         for (const field of Object.keys(defaultValues)) {
@@ -61,30 +57,9 @@ export default function LoginForm({ returnTo = null }) {
           ? getErrorMessage(error.code, error.status)
           : getErrorMessage("UNKNOWN_ERROR");
       setError("root.server", { type: "server", message });
-    } finally {
-      if (!succeeded) lock.current = false;
+      lock.current = false;
       setBusy(false);
     }
-  }
-
-  if (authenticated) {
-    return (
-      <div className="mt-6 grid gap-4">
-        <p
-          role="status"
-          className="rounded-control bg-success-soft p-4 text-sm font-medium text-success"
-        >
-          Đăng nhập thành công.
-        </p>
-        {returnTo ? (
-          <SessionLink href={returnTo} className="font-semibold text-primary underline">
-            Tiếp tục đến trang yêu cầu
-          </SessionLink>
-        ) : (
-          <p className="text-sm text-muted">Bạn có thể trở về cửa hàng để tiếp tục.</p>
-        )}
-      </div>
-    );
   }
 
   return (

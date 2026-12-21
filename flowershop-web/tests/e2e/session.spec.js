@@ -53,8 +53,7 @@ test("login success refreshes the public session before storefront navigation", 
   await page.getByLabel(/^Email\s*\*?$/).fill("TEST@EXAMPLE.COM");
   await page.getByLabel(/^Mật khẩu\s*\*?$/).fill(" Pass1234 ");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("status")).toHaveText("Đăng nhập thành công.");
-  await page.getByRole("link", { name: "Về trang chủ" }).click();
+  await expect(page).toHaveURL("/");
   await header(page).locator("summary").click();
   await expect(header(page).getByRole("link", { name: "Tài khoản khách hàng" })).toBeVisible();
 });

@@ -16,10 +16,7 @@ describe("CustomerHeader", () => {
   it("renders the brand, navigation and current page", () => {
     render(<CustomerHeader />);
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "FlowerShop – Trang chủ" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    expect(screen.getByRole("link", { name: "FlowerShop – Trang chủ" })).toHaveAttribute("href", "/");
     const nav = screen.getByRole("navigation", { name: "Điều hướng cửa hàng" });
     expect(within(nav).getByRole("link", { name: "Trang chủ" })).toHaveAttribute(
       "aria-current",
@@ -34,7 +31,7 @@ describe("CustomerHeader", () => {
     vi.mocked(usePathname).mockReturnValue("/products/abc");
     const { rerender } = render(<CustomerHeader />);
     const product = screen.getByRole("link", { name: "Sản phẩm" });
-    expect(product).toHaveClass("border-white");
+    expect(product).toHaveClass("border-on-accent");
     expect(product).not.toHaveAttribute("aria-current");
     vi.mocked(usePathname).mockReturnValue("/products");
     rerender(<CustomerHeader />);

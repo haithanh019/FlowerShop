@@ -1,21 +1,22 @@
 /* FlowerShop semantic design tokens. Keep Tailwind's spacing and breakpoint scales. */
 @theme static {
-  --color-primary: #8f2f4a;
-  --color-primary-hover: #74233a;
+  --color-primary: #1f6a8c;
+  --color-primary-hover: #17526d;
   --color-on-primary: #ffffff;
-  --color-accent: #e3a3b1;
-  --color-on-accent: #3b1522;
-  --color-leaf: #46634f;
-  --color-blush: #f7e4e4;
-  --color-deep: #3b1522;
-  --color-on-deep: #f7e4e4;
-  --color-background: #fbefee;
+  --color-accent: #80c4de;
+  --color-on-accent: #33241c;
+  --color-leaf: #8a5a3c;
+  --color-cherry: #c8232f;
+  --color-blush: #e3f3fa;
+  --color-deep: #17384a;
+  --color-on-deep: #e3f3fa;
+  --color-background: #f3fafd;
   --color-surface: #ffffff;
-  --color-foreground: #2b1d22;
-  --color-muted: #6b5960;
-  --color-border: #eaddda;
-  --color-control-border: #8d7a80;
-  --color-focus: #74233a;
+  --color-foreground: #33241c;
+  --color-muted: #5f5650;
+  --color-border: #d5e6ee;
+  --color-control-border: #6f8791;
+  --color-focus: #17526d;
   --color-success: #28623b;
   --color-success-soft: #e7f3e9;
   --color-warning: #805414;
@@ -29,7 +30,7 @@
   --font-display: var(--font-playfair), "Times New Roman", serif;
   --radius-control: 0.625rem;
   --radius-panel: 1rem;
-  --shadow-panel: 0 8px 32px rgb(59 21 34 / 0.08);
+  --shadow-panel: 0 8px 32px rgb(23 56 74 / 0.1);
   --container-content: 87.5rem;
   --ease-brand: cubic-bezier(0.2, 0, 0, 1);
   --animate-appear: appear var(--motion-duration-normal) var(--ease-brand);

@@ -7,7 +7,7 @@ test("product skeletons reserve space and use compiled semantic styles", async (
   const grid = preview(page).getByTestId("product-skeleton-grid");
   await expect(grid.locator(":scope > div")).toHaveCount(3);
   const image = grid.locator(".aspect-4\\/5").first();
-  await expect(image).toHaveCSS("background-color", "rgb(234, 221, 218)");
+  await expect(image).toHaveCSS("background-color", "rgb(213, 230, 238)");
   await expect(image).toHaveCSS("aspect-ratio", "4 / 5");
   await expect(preview(page).getByRole("status")).toHaveText("Đang tải danh sách sản phẩm...");
 });

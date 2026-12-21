@@ -109,7 +109,7 @@
 @utility select-arrow {
   appearance: none;
   padding-right: 2.5rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b5960' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5650' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 0.75rem center;
   background-repeat: no-repeat;
   background-size: 1.125rem;
@@ -128,7 +128,7 @@
   display: none;
 }
 
-/* Notices open in the top left corner, below the header where that one stays on screen. */
+/* Notices open in the top right corner, below the header where that one stays on screen. */
 @media (width >= 48rem) {
   :root:has(.storefront-shell) {
     --notice-top: 8.75rem;

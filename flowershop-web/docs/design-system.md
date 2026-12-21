@@ -10,24 +10,28 @@ This step establishes a light, floral, restrained visual foundation using the ex
 
 | Role               | Token                      | Value                 |
 | ------------------ | -------------------------- | --------------------- |
-| Primary            | `primary`                  | `#46634f`             |
-| Primary hover      | `primary-hover`            | `#36503e`             |
+| Primary            | `primary`                  | `#1f6a8c`             |
+| Primary hover      | `primary-hover`            | `#17526d`             |
 | Primary content    | `on-primary`               | `#ffffff`             |
-| Accent             | `accent`                   | `#c98793`             |
-| Accent content     | `on-accent`                | `#26332b`             |
-| Page               | `background`               | `#f8f5f0`             |
+| Accent             | `accent`                   | `#80c4de`             |
+| Accent content     | `on-accent`                | `#33241c`             |
+| Counts             | `cherry`                   | `#c8232f`             |
+| Warm icons         | `leaf`                     | `#8a5a3c`             |
+| Soft panel         | `blush`                    | `#e3f3fa`             |
+| Footer, overlays   | `deep` / `on-deep`         | `#17384a` / `#e3f3fa` |
+| Page               | `background`               | `#f3fafd`             |
 | Surface            | `surface`                  | `#ffffff`             |
-| Body text          | `foreground`               | `#26332b`             |
-| Secondary text     | `muted`                    | `#58655c`             |
-| Decorative divider | `border`                   | `#dcddd5`             |
-| Control boundary   | `control-border`           | `#7d897f`             |
-| Focus              | `focus`                    | `#36503e`             |
+| Body text          | `foreground`               | `#33241c`             |
+| Secondary text     | `muted`                    | `#5f5650`             |
+| Decorative divider | `border`                   | `#d5e6ee`             |
+| Control boundary   | `control-border`           | `#6f8791`             |
+| Focus              | `focus`                    | `#17526d`             |
 | Success            | `success` / `success-soft` | `#28623b` / `#e7f3e9` |
 | Warning            | `warning` / `warning-soft` | `#805414` / `#fff3d7` |
-| Danger             | `danger` / `danger-soft`   | `#9e3440` / `#fce9eb` |
+| Danger             | `danger` / `danger-soft`   | `#b3261e` / `#fdecea` |
 | Info               | `info` / `info-soft`       | `#285977` / `#e7f1f7` |
 
-Use white text on primary and dark text on accent; do not use white text on pink. Decorative borders are not intended to identify input controls. Use control-border for boundaries and focus for keyboard outlines on light surfaces. Future controls with dark backgrounds must verify focus contrast on their actual surrounding surfaces. Status colors must be accompanied by text or another non-color cue. Intended text pairs meet 4.5:1; boundary/focus pairs tested on light surfaces meet 3:1. This is not a comprehensive WCAG audit.
+The colors come from the shop's logo: its light blue is the accent, its outline the brown text, its cherry the counts. Use white text on primary and brown text on accent; white on the light blue is unreadable (1.9:1). Decorative borders are not intended to identify input controls. Use control-border for boundaries and focus for keyboard outlines on light surfaces. Future controls with dark backgrounds must verify focus contrast on their actual surrounding surfaces. Status colors must be accompanied by text or another non-color cue. Intended text pairs meet 4.5:1; boundary/focus pairs tested on light surfaces meet 3:1. This is not a comprehensive WCAG audit.
 
 ## Typography and layout
 

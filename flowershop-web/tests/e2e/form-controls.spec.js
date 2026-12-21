@@ -5,11 +5,11 @@ test("form controls use compiled semantic tokens and native disabled state", asy
   const preview = page.getByRole("region", { name: "Mẫu thành phần giao diện" });
   await expect(preview.getByRole("button", { name: "Kiểm tra mẫu" })).toHaveCSS(
     "background-color",
-    "rgb(143, 47, 74)",
+    "rgb(31, 106, 140)",
   );
   const input = preview.getByRole("textbox", { name: "Tên" });
   await expect(input).toHaveCSS("border-radius", "10px");
-  await expect(input).toHaveCSS("border-top-color", "rgb(141, 122, 128)");
+  await expect(input).toHaveCSS("border-top-color", "rgb(111, 135, 145)");
   await expect(preview.getByRole("button", { name: "Không khả dụng" })).toBeDisabled();
   const busy = preview.getByRole("button", { name: "Đang xử lý" });
   await expect(busy).toBeDisabled();

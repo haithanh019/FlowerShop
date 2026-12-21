@@ -14,22 +14,23 @@ function contrast(a, b) {
 }
 
 const palette = {
-  primary: "#8f2f4a",
-  "primary-hover": "#74233a",
+  primary: "#1f6a8c",
+  "primary-hover": "#17526d",
   "on-primary": "#ffffff",
-  accent: "#e3a3b1",
-  "on-accent": "#3b1522",
-  leaf: "#46634f",
-  blush: "#f7e4e4",
-  deep: "#3b1522",
-  "on-deep": "#f7e4e4",
-  background: "#fbefee",
+  accent: "#80c4de",
+  "on-accent": "#33241c",
+  leaf: "#8a5a3c",
+  cherry: "#c8232f",
+  blush: "#e3f3fa",
+  deep: "#17384a",
+  "on-deep": "#e3f3fa",
+  background: "#f3fafd",
   surface: "#ffffff",
-  foreground: "#2b1d22",
-  muted: "#6b5960",
-  border: "#eaddda",
-  "control-border": "#8d7a80",
-  focus: "#74233a",
+  foreground: "#33241c",
+  muted: "#5f5650",
+  border: "#d5e6ee",
+  "control-border": "#6f8791",
+  focus: "#17526d",
   success: "#28623b",
   "success-soft": "#e7f3e9",
   warning: "#805414",
@@ -76,6 +77,7 @@ test("publishes all palette tokens and accessible intended color pairs", async (
     ["on-primary", "primary"],
     ["on-primary", "primary-hover"],
     ["on-accent", "accent"],
+    ["on-primary", "cherry"],
     ["foreground", "background"],
     ["foreground", "surface"],
     ["primary", "surface"],
@@ -104,14 +106,14 @@ test("publishes all palette tokens and accessible intended color pairs", async (
 
 test("applies global body styles and semantic Tailwind utilities", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(251, 239, 238)");
-  await expect(page.locator("body")).toHaveCSS("color", "rgb(43, 29, 34)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 250, 253)");
+  await expect(page.locator("body")).toHaveCSS("color", "rgb(51, 36, 28)");
   await expect(page.locator('section[aria-labelledby="home-title"]')).toHaveCSS(
     "background-color",
-    "rgb(247, 228, 228)",
+    "rgb(227, 243, 250)",
   );
   const heading = page.getByRole("heading", { level: 1, name: "Trao hoa, gửi yêu thương" });
-  await expect(heading).toHaveCSS("color", "rgb(43, 29, 34)");
+  await expect(heading).toHaveCSS("color", "rgb(51, 36, 28)");
   await expect(heading).toHaveCSS("font-family", /Playfair Display/);
   // Stacked Vietnamese diacritics must come from the display font, not a system fallback.
   const loaded = await page.evaluate(async () => {
@@ -145,7 +147,7 @@ test("not-found home link supports keyboard navigation and a visible focus outli
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS("outline-style", "solid");
   await expect(link).toHaveCSS("outline-width", "2px");
-  await expect(link).toHaveCSS("outline-color", "rgb(116, 35, 58)");
+  await expect(link).toHaveCSS("outline-color", "rgb(23, 82, 109)");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/");
 });

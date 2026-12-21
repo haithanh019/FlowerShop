@@ -17,7 +17,7 @@ import { cn } from "@/utils/cn";
 import { isActivePath } from "@/utils/navigation";
 
 const actionClasses =
-  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-white hover:bg-white/15";
+  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-on-accent hover:bg-white/30";
 
 function AccountMenu() {
   const menuRef = useDismissibleDetails();
@@ -81,7 +81,7 @@ export default function CustomerHeader() {
   );
 
   return (
-    <header className="z-20 bg-primary text-white [--color-focus:var(--color-white)] md:sticky md:top-0">
+    <header className="z-20 bg-accent text-on-accent [--color-focus:var(--color-on-accent)] md:sticky md:top-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-control focus:bg-surface focus:p-3 focus:text-primary"
@@ -93,7 +93,7 @@ export default function CustomerHeader() {
           <Link
             href="/"
             aria-label={`${SITE.name} – Trang chủ`}
-            className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold text-white sm:text-2xl lg:mr-0"
+            className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 font-display text-xl font-semibold sm:text-2xl lg:mr-0"
           >
             <Icon name="flower" />
             <span>{SITE.name}</span>
@@ -105,10 +105,8 @@ export default function CustomerHeader() {
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:border-white",
-                  isActivePath(pathname, href)
-                    ? "border-white text-white"
-                    : "border-transparent text-white/90",
+                  "inline-flex min-h-11 items-center border-b-2 text-sm font-medium hover:border-on-accent",
+                  isActivePath(pathname, href) ? "border-on-accent" : "border-transparent",
                 )}
               >
                 {label}

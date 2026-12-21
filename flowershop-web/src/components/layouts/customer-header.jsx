@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import UnreadCount from "@/features/notifications/unread-count";
+import NotificationBell from "@/features/notifications/notification-bell";
 import LogoutButton from "@/features/auth/logout-button";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
@@ -83,7 +83,7 @@ export default function CustomerHeader() {
         Đến nội dung chính
       </a>
       <div className="mx-auto max-w-content px-4 sm:px-6">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 py-3 md:gap-x-8">
+        <div className="relative flex flex-wrap items-center gap-x-3 gap-y-3 py-3 md:gap-x-8">
           <Link
             href="/"
             aria-label={`${SITE.name} – Trang chủ`}
@@ -112,15 +112,10 @@ export default function CustomerHeader() {
           <div className="flex items-center gap-1 lg:order-last">
             <AccountMenu />
             {session?.role === "Customer" && (
-              <Link
-                href="/notifications"
-                prefetch={false}
+              <NotificationBell
+                accountId={session.accountId}
                 className={cn(actionClasses, "max-[22rem]:hidden")}
-              >
-                <Icon name="bell" />
-                <span className="sr-only">Thông báo</span>
-                <UnreadCount accountId={session.accountId} />
-              </Link>
+              />
             )}
             <CartLink className={actionClasses}>
               <span className="sr-only">Giỏ hàng</span>

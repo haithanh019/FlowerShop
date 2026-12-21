@@ -85,7 +85,7 @@ test("client session claims cannot authorize a server page", async ({ page }) =>
     }),
   );
   await page.goto("/");
-  await page.getByRole("banner").locator("summary").click();
+  await page.getByRole("banner").getByLabel("Tài khoản").click();
   const link = page.getByRole("link", { name: "Quản trị cửa hàng" });
   await expect(link).toBeVisible();
   await link.click();

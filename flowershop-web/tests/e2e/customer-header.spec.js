@@ -66,7 +66,7 @@ test("account disclosure supports keyboard and auth routes use a separate layout
   page,
 }) => {
   await page.goto("/");
-  const account = page.getByRole("banner").locator("summary");
+  const account = page.getByRole("banner").getByLabel("Tài khoản");
   await account.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
@@ -80,7 +80,7 @@ test("account disclosure supports keyboard and auth routes use a separate layout
   await expect(page.getByRole("banner")).toHaveCount(0);
   await page.getByRole("link", { name: "Về trang chủ" }).click();
   await expect(page).toHaveURL("/");
-  await page.locator("summary").click();
+  await page.getByLabel("Tài khoản").click();
   await page.getByRole("link", { name: "Đăng nhập" }).click();
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("heading", { level: 1, name: "Đăng nhập" })).toBeVisible();
@@ -90,7 +90,7 @@ test("the account menu closes on a press outside, on Escape and when the focus m
   page,
 }) => {
   await page.goto("/");
-  const account = page.getByRole("banner").locator("summary");
+  const account = page.getByRole("banner").getByLabel("Tài khoản");
   const signIn = page.getByRole("link", { name: "Đăng nhập" });
   await account.click();
   await expect(signIn).toBeVisible();

@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import NotificationBell from "@/features/notifications/notification-bell";
 import NotificationList from "@/features/notifications/notification-list";
 import { mapNotification } from "@/features/notifications/notification-service";
 import { createQueryClient } from "@/lib/query/query-client";
@@ -30,7 +31,13 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path, { method }) =>
-      method === "GET" ? Response.json({ items, totalPages: 3 }) : write(),
+      method === "GET"
+        ? Response.json(
+            path.includes("unreadCount")
+              ? { unreadCount: items.filter(({ isRead }) => !isRead).length }
+              : { items, totalPages: 3 },
+          )
+        : write(),
     ),
   );
 });
@@ -92,4 +99,53 @@ it("reports a failed change and keeps the notification unread", async () => {
   });
   expect(writes()[0][0]).toBe("/api/private/notifications.markAllRead");
   expect(screen.getByRole("button", { name: /^Đánh dấu đã đọc/ })).toBeInTheDocument();
+});
+
+function showBell() {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <NotificationBell accountId={accountId} />
+    </QueryClientProvider>,
+  );
+  const details = screen.getByText("Thông báo", { selector: "summary *" }).closest("details");
+  const lists = () => fetch.mock.calls.filter(([path]) => path.includes("notifications.list"));
+  return { details, lists };
+}
+
+it("reads the newest notifications only when the bell is opened", async () => {
+  const { details, lists } = showBell();
+  await screen.findByText(/chưa đọc/);
+  expect(lists()).toHaveLength(0);
+  details.open = true;
+  const link = await screen.findByRole("link", { name: new RegExp(item.title) });
+  expect(link).toHaveAttribute("href", `/orders/${orderId}`);
+  expect(lists()).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Xem tất cả thông báo" })).toHaveAttribute(
+    "href",
+    "/notifications",
+  );
+
+  link.addEventListener("click", (event) => event.preventDefault());
+  fireEvent.click(link);
+  expect(details).not.toHaveAttribute("open");
+  await waitFor(() => {
+    expect(writes()[0]?.[0]).toBe(`/api/private/notifications.markRead/${item.notificationId}`);
+  });
+});
+
+it("marks everything as read from the bell and stays open", async () => {
+  write = () => {
+    items = [{ ...item, isRead: true }];
+    return new Response(null, { status: 204 });
+  };
+  const { details } = showBell();
+  details.open = true;
+  await screen.findByText(item.title);
+  const all = screen.getByRole("button", { name: "Đánh dấu tất cả đã đọc" });
+  fireEvent.click(all);
+  await waitFor(() => {
+    expect(screen.queryByText(/chưa đọc/i)).not.toBeInTheDocument();
+  });
+  expect(all).toBeDisabled();
+  expect(details).toHaveAttribute("open");
 });

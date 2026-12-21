@@ -20,7 +20,7 @@ test("customer logout clears the actual HttpOnly cookie and protected routes rej
   await setTestSession(context, "Customer");
   await page.goto("/account");
   await expect(page.getByRole("heading", { level: 1, name: "Tài khoản" })).toBeVisible();
-  await page.getByRole("banner").locator("summary").click();
+  await page.getByRole("banner").getByLabel("Tài khoản").click();
   const response = page.waitForResponse(
     (r) => r.url().endsWith("/api/auth/logout") && r.request().method() === "POST",
   );

@@ -49,7 +49,7 @@ test("guests are sent to login and administrators cannot buy", async ({ page, co
   );
   await setTestSession(context, "Admin");
   await page.goto(productPath);
-  await page.getByRole("banner").locator("summary").click();
+  await page.getByRole("banner").getByLabel("Tài khoản").click();
   await expect(page.getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Thêm vào giỏ hàng" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveCount(0);

@@ -9,8 +9,8 @@ import {
   notificationsKey,
 } from "@/features/notifications/notification-service";
 
-export function useNotifications(accountId, filter) {
-  const query = useQuery(getNotificationsQueryOptions(accountId, filter));
+export function useNotifications(accountId, filter, options) {
+  const query = useQuery({ ...getNotificationsQueryOptions(accountId, filter), ...options });
   useSessionRecovery(query.error);
   return query;
 }

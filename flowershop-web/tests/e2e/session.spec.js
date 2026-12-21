@@ -27,14 +27,14 @@ test("verified customer and admin navigation uses the public session projection"
 }) => {
   await setTestSession(context, "Customer");
   await page.goto("/");
-  await header(page).locator("summary").click();
+  await header(page).getByLabel("Tài khoản").click();
   await expect(header(page).getByRole("link", { name: "Tài khoản", exact: true })).toBeVisible();
   await header(page).getByRole("link", { name: "Tài khoản", exact: true }).click();
   await expect(page).toHaveURL("/account");
   await expect(page.getByRole("heading", { level: 1, name: "Tài khoản" })).toBeVisible();
   await setTestSession(context, "Admin");
   await page.goto("/");
-  await header(page).locator("summary").click();
+  await header(page).getByLabel("Tài khoản").click();
   await expect(header(page).getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();
   await expect(header(page).getByRole("link", { name: "Tài khoản", exact: true })).toHaveCount(0);
 });
@@ -54,7 +54,7 @@ test("login success refreshes the public session before storefront navigation", 
   await page.getByLabel(/^Mật khẩu\s*\*?$/).fill(" Pass1234 ");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL("/");
-  await header(page).locator("summary").click();
+  await header(page).getByLabel("Tài khoản").click();
   await expect(header(page).getByRole("link", { name: "Tài khoản", exact: true })).toBeVisible();
 });
 test("session outage is not treated as verified identity and permits explicit refresh", async ({
@@ -68,7 +68,7 @@ test("session outage is not treated as verified identity and permits explicit re
     }),
   );
   await page.goto("/");
-  await header(page).locator("summary").click();
+  await header(page).getByLabel("Tài khoản").click();
   await expect(header(page).getByText("Không thể kiểm tra phiên.")).toBeVisible();
   await expect(header(page).getByRole("link", { name: "Quản trị cửa hàng" })).toHaveCount(0);
   unavailable = false;
@@ -91,7 +91,7 @@ test("the UI drops an expired session without renewing its token", async ({ page
     }),
   );
   await page.goto("/");
-  await header(page).locator("summary").click();
+  await header(page).getByLabel("Tài khoản").click();
   await expect(header(page).getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();
   await page.clock.fastForward(600_001);
   await expect(header(page).getByRole("link", { name: "Quản trị cửa hàng" })).toHaveCount(0);

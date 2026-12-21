@@ -49,6 +49,17 @@ it("provides the existing catalog and support destinations", () => {
   }
 });
 
+it("fills the sides with a birthday banner and a free delivery banner", () => {
+  show();
+  expect(screen.getByRole("link", { name: /^Hoa sinh nhật/ })).toHaveAttribute(
+    "href",
+    "/products?q=sinh+nh%E1%BA%ADt",
+  );
+  const delivery = screen.getByRole("link", { name: /^Miễn phí giao/ });
+  expect(delivery).toHaveAttribute("href", "/products");
+  expect(delivery).toHaveTextContent(/1\.000\.000/);
+});
+
 it("retains a single named main heading and skip target", () => {
   show();
   expect(screen.getAllByRole("main")).toHaveLength(1);

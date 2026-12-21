@@ -35,6 +35,38 @@ for (const width of [320, 768, 1440]) {
   });
 }
 
+test("very wide screens show a banner on each side that follows the scrolling", async ({
+  page,
+}) => {
+  const banners = main(page).getByRole("link", { name: /Xem ngay$/ });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(main(page).getByRole("region", { name: "Gợi ý hôm nay" })).toBeVisible();
+  await expect(banners).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await expect(banners).toHaveCount(2);
+  for (const position of [0, 500]) {
+    await page.evaluate((top) => window.scrollTo(0, top), position);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+    const content = await main(page).getByRole("region", { name: "Gợi ý hôm nay" }).boundingBox();
+    const [left, right] = await Promise.all([
+      banners.first().boundingBox(),
+      banners.last().boundingBox(),
+    ]);
+    expect(left.x).toBeGreaterThanOrEqual(0);
+    expect(left.x + left.width).toBeLessThanOrEqual(content.x);
+    expect(right.x).toBeGreaterThanOrEqual(content.x + content.width);
+    expect(right.x + right.width).toBeLessThanOrEqual(1920);
+    for (const { y, height } of [left, right]) {
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y + height).toBeLessThanOrEqual(900);
+    }
+  }
+  await banners.first().click();
+  await expect(page).toHaveURL(/\/products\?q=sinh/);
+});
+
 test("homepage shopping links navigate to the existing public pages", async ({ page }) => {
   await page.goto("/");
   const hero = main(page).getByRole("region", { name: "Trao hoa, gửi yêu thương" });

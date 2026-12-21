@@ -83,7 +83,7 @@ function Slides() {
                 alt=""
                 fill
                 preload={position === 0}
-                sizes="(min-width: 80rem) 54rem, 100vw"
+                sizes="(min-width: 87.5rem) 56rem, (min-width: 64rem) 66vw, 100vw"
                 className="object-cover object-right"
               />
               <div className="absolute inset-0 bg-linear-to-r from-blush via-blush/80 to-transparent" />
@@ -173,7 +173,7 @@ export default function HomeBanner() {
               src={image}
               alt=""
               fill
-              sizes="(min-width: 80rem) 27rem, 50vw"
+              sizes="(min-width: 87.5rem) 28rem, (min-width: 64rem) 33vw, 50vw"
               className="object-cover transition-transform duration-500 ease-brand motion-safe:group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-linear-to-t from-deep/85 to-transparent" />

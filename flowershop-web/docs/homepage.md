@@ -23,3 +23,10 @@ Expected additions: five component tests (three homepage, two preview-gate) and 
 ## Newest products (added after 6.14)
 
 `HomeNewProducts` shows up to four of the newest products in stock, read in the browser through the public BFF. Without products, or when they cannot be read, the section is left out. This replaces the earlier rule that the homepage makes no catalog requests.
+
+## Side banners
+
+`HomeSideBanners` fills the empty space beside the content on screens from 116rem (1856px). It follows the scrolling and stops above the footer.
+
+- "Hoa sinh nhật" opens the search for "sinh nhật", which finds the flowers with these words in their name.
+- "Miễn phí giao" shows `FREE_SHIPPING_FROM` from `src/constants/shipping.js`. The Backend has no public endpoint for its delivery fees, so a unit test compares this amount with `Shipping` in `FlowerShop.API/appsettings.json`. A server that overrides `Shipping` needs the same amount here.

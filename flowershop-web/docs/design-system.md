@@ -33,7 +33,7 @@ Use white text on primary and dark text on accent; do not use white text on pink
 
 - Body: system-ui, Segoe UI, Arial, sans-serif. Display: Playfair Display (latin and vietnamese subsets), Times New Roman, serif (opt-in for headings). `next/font/google` downloads the files at build time and serves them from the app, so the browser never contacts Google; the first build needs network access. Georgia was replaced because it misplaces stacked Vietnamese diacritics such as ầ, ồ and ấ. Be Vietnam Pro for body text is still deferred.
 - Spacing: Tailwind default `0.25rem` base unit; common increments 4, 8, 12, 16, 24, 32, 48 and 64px at default 16px root size.
-- Responsive breakpoints: `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem, `2xl` 96rem. Mobile-first. Content max width 80rem via `max-w-content` when appropriate; foundation pages deliberately use `max-w-3xl`.
+- Responsive breakpoints: `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem, `2xl` 96rem. Mobile-first. Content max width 87.5rem (1400px) via `max-w-content` when appropriate; foundation pages deliberately use `max-w-3xl`.
 - Control radius 10px, panel radius 16px at default root size. Panel shadow is subtle and not a substitute for control boundaries.
 - Light-only theme in this phase. Use motion duration variables for future transitions; reduced-motion preference sets them to zero. Other animations introduced later must honor the preference themselves. Do not remove keyboard focus outlines without an accessible replacement.
 

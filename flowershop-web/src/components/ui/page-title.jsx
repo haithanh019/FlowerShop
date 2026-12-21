@@ -7,7 +7,7 @@ export default function PageTitle({ className, children, ...props }) {
       {...props}
       tabIndex={props.ref ? -1 : undefined}
       className={cn(
-        "font-display text-3xl leading-tight font-semibold text-balance wrap-break-word text-foreground sm:text-5xl",
+        "font-display text-2xl leading-tight font-semibold text-balance wrap-break-word text-foreground sm:text-4xl",
         className,
       )}
     >

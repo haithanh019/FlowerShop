@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import { setTestSession } from "../fixtures/auth-fixture.mjs";
 
 async function saveForm(page, values) {
+  // An opening form moves the focus to its first field; text filled before that lands in it.
+  if (Object.keys(values).length) {
+    await expect(page.getByLabel(/^Tên người nhận/)).toBeFocused();
+  }
   for (const [label, value] of Object.entries(values)) {
     await page.getByLabel(new RegExp(`^${label}`)).fill(value);
   }

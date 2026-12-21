@@ -29,14 +29,14 @@ import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { formatCurrency } from "@/utils/currency";
 
 const FORM_ID = "checkout-form";
-const PANEL_CLASSES = "rounded-panel border border-border bg-surface p-5 sm:p-7";
+const PANEL_CLASSES = "rounded-control bg-surface p-4 sm:p-6";
 
 function Panel({ id, title, step, className = PANEL_CLASSES, children }) {
   return (
     <section aria-labelledby={id} className={className}>
       <h2
         id={id}
-        className="mb-5 flex items-center gap-3 font-display text-2xl font-semibold text-foreground"
+        className="mb-5 flex items-center gap-3 font-display text-xl font-semibold text-foreground"
       >
         {step && (
           <span
@@ -134,8 +134,8 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-10">
-      <div className="grid min-w-0 gap-6">
+    <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid min-w-0 gap-3 sm:gap-4">
         <Panel id="checkout-address" step={1} title="Địa chỉ nhận hoa">
           <ShippingAddress
             accountId={accountId}
@@ -149,7 +149,7 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           id={FORM_ID}
           noValidate
           onSubmit={(event) => handleSubmit(submit)(event)}
-          className="grid min-w-0 gap-6"
+          className="grid min-w-0 gap-3 sm:gap-4"
         >
           <Panel id="checkout-voucher" step={2} title="Mã giảm giá">
             <div className="grid gap-4">
@@ -230,9 +230,9 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
       <Panel
         id="checkout-summary"
         title="Đơn hàng của bạn"
-        className="rounded-panel bg-blush p-5 sm:p-7 lg:sticky lg:top-24"
+        className="rounded-control border-t-4 border-primary bg-surface p-4 sm:p-6 lg:sticky lg:top-24"
       >
-        <ul className="mb-5 grid gap-4 border-b border-primary/15 pb-5 text-sm">
+        <ul className="mb-5 grid gap-4 border-b border-border pb-5 text-sm">
           {cart.items.map((item) => (
             <li key={item.id} className="flex items-center gap-4">
               <div className="w-14 shrink-0">
@@ -377,7 +377,7 @@ export default function CheckoutView({ accountId }) {
   if (order) return <OrderSuccess accountId={accountId} order={order} />;
   return (
     <>
-      <PageTitle className="mb-8">Thanh toán</PageTitle>
+      <PageTitle className="mb-3 px-2 sm:mb-4 sm:px-0">Thanh toán</PageTitle>
       {renderContent()}
     </>
   );

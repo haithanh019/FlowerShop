@@ -8,7 +8,7 @@ import {
 import { getProductsQueryOptions } from "@/features/products/product-service";
 
 const categoryId = "8a4aa123-9912-4393-b07c-5fd7de454baa";
-const form = { categoryId: "", minPrice: "", maxPrice: "", inStock: false, sort: "newest" };
+const form = { categoryId: "", minPrice: "", maxPrice: "", inStock: false };
 
 describe("product URL criteria", () => {
   it("round-trips every supported criterion through the URL", () => {

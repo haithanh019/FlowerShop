@@ -146,7 +146,7 @@ export default function AddressBook({ accountId }) {
           id="addresses-title"
           ref={titleRef}
           tabIndex={-1}
-          className="font-display text-2xl font-semibold text-foreground"
+          className="font-display text-xl font-semibold text-foreground"
         >
           Địa chỉ nhận hoa
         </h2>

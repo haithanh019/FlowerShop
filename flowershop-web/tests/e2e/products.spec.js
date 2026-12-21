@@ -32,7 +32,7 @@ test("lists backend products with price, rating and stock", async ({ page }) => 
     ),
   );
   await page.goto("/products");
-  const cards = page.getByRole("main").getByRole("listitem");
+  const cards = page.getByRole("list", { name: "Danh sách sản phẩm" }).getByRole("listitem");
   await expect(cards).toHaveCount(2);
   await expect(cards.nth(0)).toContainText("Bó hồng đỏ");
   await expect(cards.nth(0)).toContainText("4,5/5 (2 đánh giá)");
@@ -50,7 +50,7 @@ test("shows only matching products and returns to the full list", async ({ page 
     return fulfill(route, collection(filter === "contains(Name,'hồng')" ? [all[0]] : all));
   });
   await page.goto(`/products?q=${encodeURIComponent("hồng")}`);
-  const cards = page.getByRole("main").getByRole("listitem");
+  const cards = page.getByRole("list", { name: "Danh sách sản phẩm" }).getByRole("listitem");
   await expect(page.getByRole("heading", { level: 1, name: "Kết quả tìm kiếm" })).toBeVisible();
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText("Bó hồng đỏ");
@@ -91,7 +91,6 @@ test("filters and sorts through the URL and restores them on reload and back", a
     return fulfill(route, collection([product(1)]));
   });
   await page.goto("/products?q=lan");
-  await page.getByText("Lọc và sắp xếp", { exact: true }).click();
   await page.getByLabel("Danh mục", { exact: true }).selectOption({ label: "Hoa hồng" });
   await page.getByLabel("Giá từ (₫)").fill("500000");
   await page.getByLabel("Giá đến (₫)").fill("100000");
@@ -100,8 +99,9 @@ test("filters and sorts through the URL and restores them on reload and back", a
   await expect(page).toHaveURL("/products?q=lan");
   await page.getByLabel("Giá đến (₫)").fill("900000");
   await page.getByLabel("Chỉ hiện sản phẩm còn hàng").check();
-  await page.getByLabel("Sắp xếp", { exact: true }).selectOption("price-asc");
   await page.getByRole("button", { name: "Áp dụng" }).click();
+  await expect(page).toHaveURL(/inStock=true/);
+  await page.getByRole("link", { name: "Giá thấp đến cao" }).click();
   await expect(page).toHaveURL(/sort=price-asc/);
   const filter = `CategoryId eq ${categoryId} and contains(Name,'lan') and Price ge 500000 and Price le 900000 and IsInStock eq true`;
   await expect.poll(() => params.get("$filter")).toBe(filter);
@@ -111,9 +111,13 @@ test("filters and sorts through the URL and restores them on reload and back", a
   await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("500000");
   await expect(page.getByLabel("Chỉ hiện sản phẩm còn hàng")).toBeChecked();
   await page.getByRole("link", { name: "Xóa bộ lọc" }).click();
-  await expect(page).toHaveURL("/products?q=lan");
+  await expect(page).toHaveURL("/products?q=lan&sort=price-asc");
   await page.goBack();
-  await expect(page.getByLabel("Sắp xếp", { exact: true })).toHaveValue("price-asc");
+  await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("500000");
+  await expect(page.getByRole("link", { name: "Giá thấp đến cao" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
 });
 
 test("pages through products with shareable URLs", async ({ page }) => {
@@ -170,7 +174,7 @@ test("opens a product from its card and reaches its category", async ({ page }) 
   );
   await page.goto("/products");
   // Click the middle of the card, not the name: the whole card is the target.
-  await page.getByRole("main").getByRole("listitem").click();
+  await page.getByRole("list", { name: "Danh sách sản phẩm" }).getByRole("listitem").click();
   await expect(page).toHaveURL("/products/bo-hong-do");
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: "Bó hồng đỏ" })).toBeVisible();
@@ -317,7 +321,7 @@ test("recovers from a backend error after an explicit retry", async ({ page }) =
 for (const [width, columns] of [
   [320, 2],
   [768, 3],
-  [1440, 4],
+  [1440, 5],
 ]) {
   test(`product grid uses ${columns} columns and fits ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -334,7 +338,7 @@ for (const [width, columns] of [
       ),
     );
     await page.goto("/products");
-    const list = page.getByRole("main").getByRole("list");
+    const list = page.getByRole("list", { name: "Danh sách sản phẩm" });
     await expect(list.getByRole("listitem")).toHaveCount(5);
     expect(
       await list.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length),

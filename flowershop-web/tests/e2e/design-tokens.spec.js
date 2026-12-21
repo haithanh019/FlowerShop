@@ -23,7 +23,7 @@ const palette = {
   blush: "#f7e4e4",
   deep: "#3b1522",
   "on-deep": "#f7e4e4",
-  background: "#fffaf7",
+  background: "#fbefee",
   surface: "#ffffff",
   foreground: "#2b1d22",
   muted: "#6b5960",
@@ -104,7 +104,7 @@ test("publishes all palette tokens and accessible intended color pairs", async (
 
 test("applies global body styles and semantic Tailwind utilities", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 250, 247)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(251, 239, 238)");
   await expect(page.locator("body")).toHaveCSS("color", "rgb(43, 29, 34)");
   await expect(page.locator('section[aria-labelledby="home-title"]')).toHaveCSS(
     "background-color",

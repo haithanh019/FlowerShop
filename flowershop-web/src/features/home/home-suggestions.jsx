@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import ErrorState from "@/components/common/error-state";
-import ProductCardSkeleton from "@/components/common/product-card-skeleton";
 import ButtonLink from "@/components/ui/button-link";
-import ProductCard from "@/features/products/product-card";
 import { buildProductsHref } from "@/features/products/product-params";
+import ProductTiles from "@/features/products/product-tiles";
 import { useProducts } from "@/features/products/use-products";
 import { cn } from "@/utils/cn";
 
@@ -56,23 +55,14 @@ export default function HomeSuggestions() {
           retrying={query.isFetching}
         />
       ) : (
-        <ul
-          aria-busy={query.isPending || undefined}
-          className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
-        >
-          {(query.data?.items ?? Array.from({ length: COUNT })).map((product, index) => (
-            <li
-              key={product?.id ?? index}
-              className="min-w-0 rounded-control border border-transparent bg-surface p-2 pb-4 transition-[border-color,translate,box-shadow] duration-(--motion-duration-fast) hover:border-primary hover:shadow-panel motion-safe:hover:-translate-y-0.5"
-            >
-              {product ? (
-                <ProductCard product={product} headingLevel="h3" />
-              ) : (
-                <ProductCardSkeleton />
-              )}
-            </li>
-          ))}
-        </ul>
+        <div aria-busy={query.isPending || undefined} className="mt-2">
+          <ProductTiles
+            products={query.data?.items}
+            skeletons={COUNT}
+            headingLevel="h3"
+            className="lg:grid-cols-6"
+          />
+        </div>
       )}
       <div className="mt-6 text-center">
         <ButtonLink

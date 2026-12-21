@@ -67,7 +67,7 @@ export default function VoucherForm({ accountId, voucher }) {
     <form noValidate onSubmit={(event) => handleSubmit(submit)(event)}>
       <fieldset
         disabled={isSubmitting}
-        className="grid min-w-0 items-start gap-5 rounded-panel border border-border bg-surface p-5 sm:grid-cols-2"
+        className="grid min-w-0 items-start gap-5 rounded-control bg-surface p-5 sm:grid-cols-2"
       >
         <legend className="sr-only">Thông tin mã giảm giá</legend>
         {voucher?.usedCount > 0 && (

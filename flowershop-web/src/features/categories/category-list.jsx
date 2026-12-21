@@ -28,19 +28,19 @@ export default function CategoryList() {
   return (
     <section
       aria-labelledby="categories-title"
-      className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
+      className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6"
     >
-      <div className="max-w-2xl">
+      <div className="rounded-control bg-surface px-4 py-4 sm:px-6">
         <PageTitle id="categories-title">Danh mục hoa</PageTitle>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+        <p className="mt-1 text-sm leading-relaxed text-muted sm:text-base">
           Khám phá các danh mục để tìm những sản phẩm phù hợp với dịp tặng và người bạn trân quý.
         </p>
       </div>
 
       {query.isPending && (
-        <div role="status" className="mt-8">
+        <div role="status" className="mt-3 sm:mt-4">
           <span className="sr-only">Đang tải danh mục...</span>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {Array.from({ length: SKELETON_COUNT }, (_, index) => (
               <CategoryCardSkeleton key={index} />
             ))}
@@ -49,7 +49,7 @@ export default function CategoryList() {
       )}
 
       {query.isError && (
-        <div className="mt-8">
+        <div className="mt-3 sm:mt-4">
           <ErrorState
             error={query.error}
             onRetry={() => void query.refetch()}
@@ -59,7 +59,7 @@ export default function CategoryList() {
       )}
 
       {query.isSuccess && query.data.items.length === 0 && (
-        <div className="mt-8">
+        <div className="mt-3 sm:mt-4">
           <EmptyState
             title="Chưa có danh mục"
             description="Các danh mục hoa sẽ được cập nhật tại đây. Vui lòng quay lại sau."
@@ -69,7 +69,7 @@ export default function CategoryList() {
 
       {query.isSuccess && query.data.items.length > 0 && (
         <>
-          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
+          <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {query.data.items.map((category) => (
               <CategoryCard key={category.id} category={category} />
             ))}
@@ -77,7 +77,7 @@ export default function CategoryList() {
           {pagination?.totalPages > 1 && (
             <nav
               aria-label="Phân trang danh mục"
-              className="mt-8 flex flex-wrap items-center justify-center gap-3"
+              className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-3"
             >
               <Button
                 variant="secondary"

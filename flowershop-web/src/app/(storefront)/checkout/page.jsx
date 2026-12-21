@@ -9,7 +9,7 @@ export default async function CheckoutPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
+      className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6"
     >
       <CheckoutView accountId={accountId} />
     </main>

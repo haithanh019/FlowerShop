@@ -25,7 +25,7 @@ export default function FilterForm({ path, filters, children }) {
       key={JSON.stringify(filters)}
       role="search"
       onSubmit={handleSubmit}
-      className="mb-6 grid items-end gap-4 rounded-panel border border-border bg-surface p-5 sm:grid-cols-2 xl:grid-cols-4"
+      className="mb-3 grid items-end gap-4 rounded-control bg-surface p-4 sm:mb-4 sm:p-5 sm:grid-cols-2 xl:grid-cols-4"
     >
       {children}
       <div className="flex flex-wrap items-center gap-3">

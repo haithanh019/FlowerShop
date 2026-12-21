@@ -15,7 +15,7 @@ export default function OrderProgress({ status }) {
   const current = STEPS.findIndex(([step]) => step === status);
   if (current < 0) return null;
   return (
-    <ol aria-label="Tiến trình đơn hàng" className="grid grid-cols-5">
+    <ol aria-label="Tiến trình đơn hàng" className="mt-3 grid grid-cols-5">
       {STEPS.map(([step, label], index) => {
         const reached = index <= current;
         return (

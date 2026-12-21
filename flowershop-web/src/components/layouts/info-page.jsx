@@ -5,11 +5,13 @@ export default function InfoPage({ title, intro, sections }) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12"
+      className="mx-auto grid w-full max-w-5xl gap-3 px-2 py-4 sm:gap-4 sm:px-6 sm:py-6"
     >
-      <PageTitle>{title}</PageTitle>
-      <p className="mt-4 text-lg leading-relaxed text-muted">{intro}</p>
-      <div className="mt-8 divide-y divide-border border-y border-border">
+      <header className="rounded-control bg-surface p-4 sm:p-6">
+        <PageTitle>{title}</PageTitle>
+        <p className="mt-2 leading-relaxed text-muted">{intro}</p>
+      </header>
+      <div className="divide-y divide-border rounded-control bg-surface px-4 sm:px-6">
         {sections.map((section) => (
           <section
             key={section.title}

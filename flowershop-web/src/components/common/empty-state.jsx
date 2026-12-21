@@ -10,7 +10,10 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={cn("grid min-w-0 justify-items-center gap-3 px-4 py-10 text-center", className)}
+      className={cn(
+        "grid min-w-0 justify-items-center gap-3 rounded-control bg-surface px-4 py-10 text-center",
+        className,
+      )}
     >
       <span className="mb-2 grid size-20 place-items-center rounded-full bg-blush text-primary">
         <Icon name={icon} className="size-9" />

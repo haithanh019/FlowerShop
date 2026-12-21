@@ -5,7 +5,7 @@ export default function ProductNotFoundPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
+      className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6"
     >
       <h1 className="sr-only">Không tìm thấy trang</h1>
       <ProductNotFound />

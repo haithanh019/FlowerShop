@@ -17,7 +17,10 @@ export default function OrderSuccess({ accountId, order }) {
   }, []);
 
   return (
-    <section aria-labelledby="order-success-title" className="mx-auto grid max-w-2xl gap-6">
+    <section
+      aria-labelledby="order-success-title"
+      className="mx-auto grid max-w-3xl gap-6 rounded-control bg-surface px-4 py-8 sm:px-10 sm:py-10"
+    >
       <div className="grid justify-items-center gap-4 text-center">
         <span className="grid size-20 place-items-center rounded-full bg-success-soft text-success">
           <Icon name={isOnline ? "card" : "check"} className="size-10" />
@@ -29,7 +32,7 @@ export default function OrderSuccess({ accountId, order }) {
           Mã đơn hàng: <strong>{order.orderCode}</strong>
         </p>
       </div>
-      <div className="grid gap-5 rounded-panel border border-border bg-surface p-5 sm:p-7">
+      <div className="grid gap-5 rounded-control border border-border p-4 sm:p-6">
         <OrderItems items={order.items} />
         <PriceSummary price={order} />
       </div>

@@ -20,7 +20,6 @@ export const productFilterSchema = z
     minPrice: priceField,
     maxPrice: priceField,
     inStock: z.boolean(),
-    sort: z.string(),
   })
   .refine(
     ({ minPrice, maxPrice }) => !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice),

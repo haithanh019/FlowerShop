@@ -90,7 +90,7 @@ export default function AdminCategoryList({ accountId, page }) {
     <>
       <div className="mb-6">
         {editing === "new" ? (
-          <div className="rounded-panel border border-border bg-surface p-5 sm:p-6">
+          <div className="rounded-control bg-surface p-5 sm:p-6">
             <CategoryForm
               onSubmit={(values) => handleSave(undefined, values)}
               onCancel={() => setEditing(null)}

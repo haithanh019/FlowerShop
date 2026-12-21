@@ -19,7 +19,7 @@ function AdminNavigation({ label, pathname, onNavigate }) {
               aria-current={pathname === href ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm wrap-break-word",
+                "flex min-h-11 items-center gap-3 rounded-control px-4 py-2 text-sm wrap-break-word",
                 isActiveAdminPath(pathname, href)
                   ? "bg-primary font-semibold text-on-primary"
                   : "font-medium text-muted hover:bg-blush hover:text-primary",
@@ -54,16 +54,13 @@ export default function AdminSidebar() {
 
   return (
     <>
-      <aside className="sticky top-24 hidden lg:block">
-        <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-wide text-muted">
+      <aside className="sticky top-24 hidden rounded-control bg-surface p-2 lg:block">
+        <p className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted">
           Quản lý cửa hàng
         </p>
         <AdminNavigation label="Điều hướng quản trị" pathname={pathname} />
       </aside>
-      <details
-        className="rounded-panel border border-border bg-surface p-1 lg:hidden"
-        onKeyDown={closeOnEscape}
-      >
+      <details className="rounded-control bg-surface p-1 lg:hidden" onKeyDown={closeOnEscape}>
         <summary className="min-h-11 cursor-pointer rounded-control px-3 py-3 text-sm font-semibold text-primary">
           Menu quản trị
         </summary>

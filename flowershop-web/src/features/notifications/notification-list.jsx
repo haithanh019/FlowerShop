@@ -59,7 +59,7 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
       <>
         <RowList>
           {items.map((item) => (
-            <li key={item.id} className={cn("flex gap-4", !item.isRead && "bg-blush/50")}>
+            <li key={item.id} className="flex gap-4">
               <span
                 className={cn(
                   "grid size-10 shrink-0 place-items-center rounded-full",
@@ -118,8 +118,10 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
 
   return (
     <>
-      <PageTitle ref={titleRef}>Thông báo</PageTitle>
-      <div className="my-6 flex flex-wrap items-center justify-between gap-3">
+      <PageTitle ref={titleRef} className="px-2 sm:px-0">
+        Thông báo
+      </PageTitle>
+      <div className="my-3 flex flex-wrap items-center justify-between gap-3 rounded-control bg-surface px-4 py-2 sm:my-4 sm:px-6">
         <nav aria-label="Lọc thông báo" className="flex gap-4 text-sm font-semibold">
           {[
             [false, "Tất cả"],

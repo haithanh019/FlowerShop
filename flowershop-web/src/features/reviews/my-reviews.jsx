@@ -60,12 +60,12 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
   }
 
   return (
-    <section aria-labelledby={id} className="mt-8">
+    <section aria-labelledby={id} className="mt-4">
       <h2
         id={id}
         ref={titleRef}
         tabIndex={-1}
-        className="mb-4 font-display text-2xl font-semibold text-foreground"
+        className="mb-3 px-2 font-display text-lg sm:px-0 sm:text-xl font-semibold text-foreground"
       >
         {title}
       </h2>

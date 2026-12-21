@@ -5,7 +5,10 @@ import PageTitle from "@/components/ui/page-title";
 export default function MessagePage({ title, text, icon = "flower", role, children }) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-2xl content-center px-4 py-12 text-center sm:px-6">
-      <section role={role} className="grid justify-items-center gap-5">
+      <section
+        role={role}
+        className="grid justify-items-center gap-5 rounded-control bg-surface px-4 py-12 shadow-panel sm:px-10"
+      >
         <span className="grid size-24 place-items-center rounded-full bg-blush text-primary">
           <Icon name={icon} className="size-11" />
         </span>

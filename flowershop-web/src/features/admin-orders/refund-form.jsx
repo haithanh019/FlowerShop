@@ -42,7 +42,7 @@ export default function RefundForm({ accountId, orderId, amount, onDone }) {
       noValidate
       aria-labelledby="refund-title"
       onSubmit={(event) => handleSubmit(submit)(event)}
-      className="grid w-full gap-4 rounded-panel border border-border bg-surface p-5"
+      className="grid w-full gap-4 rounded-control bg-surface p-5"
     >
       <h2 id="refund-title" className="text-lg font-semibold text-foreground">
         Cần hoàn tiền cho khách hàng

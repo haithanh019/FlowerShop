@@ -28,7 +28,7 @@ const OPEN_ORDERS = [
 function OrderTile({ accountId, filter, search, label }) {
   const { data, isPending } = useOrderCount(accountId, filter);
   return (
-    <li className="relative rounded-panel border border-border bg-surface p-5 transition-colors hover:border-primary">
+    <li className="relative rounded-control border border-transparent bg-surface p-5 transition-colors hover:border-primary">
       <Link
         href={buildListHref("/admin/orders", search)}
         prefetch={false}
@@ -74,7 +74,7 @@ export default function AdminOverview({ accountId }) {
           {({ items, totalCount }) =>
             items.length ? (
               <>
-                <ul className="divide-y divide-border rounded-panel border border-border bg-surface px-4">
+                <ul className="divide-y divide-border rounded-control bg-surface px-4">
                   {items.map(({ id, name, stockQuantity }) => (
                     <li key={id} className="flex items-center justify-between gap-4 text-sm">
                       <Link

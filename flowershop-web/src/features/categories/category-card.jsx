@@ -11,9 +11,9 @@ export default function CategoryCard({ category }) {
   const product = data?.items[0];
 
   return (
-    <article className="group relative min-w-0">
+    <article className="group relative min-w-0 rounded-control border border-transparent bg-surface p-2 pb-4 hover:border-primary hover:shadow-panel">
       {product ? <ProductPhoto productId={product.id} /> : <ProductArtwork />}
-      <h2 className="mt-4 font-display text-xl font-semibold text-foreground wrap-break-word sm:text-2xl">
+      <h2 className="mt-3 px-1 font-display text-lg font-semibold text-foreground wrap-break-word sm:text-xl">
         <Link
           href={`/categories/${encodeURIComponent(category.slug)}`}
           className="rounded-sm after:absolute after:inset-0 group-hover:text-primary"
@@ -21,7 +21,7 @@ export default function CategoryCard({ category }) {
           {category.name}
         </Link>
       </h2>
-      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted wrap-break-word">
+      <p className="mt-1 line-clamp-2 px-1 text-sm leading-relaxed text-muted wrap-break-word">
         {category.description || "Khám phá các sản phẩm thuộc danh mục này."}
       </p>
     </article>

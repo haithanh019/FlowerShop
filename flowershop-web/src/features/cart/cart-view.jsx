@@ -17,8 +17,8 @@ import { formatCurrency } from "@/utils/currency";
 
 function CartRow({ item, disabled, onQuantityChange, onRemove }) {
   return (
-    <li className="flex gap-4 py-6 sm:gap-6">
-      <div className="w-24 shrink-0 sm:w-32">
+    <li className="flex gap-4 rounded-control bg-surface p-3 sm:gap-6 sm:p-5">
+      <div className="w-24 shrink-0 sm:w-28">
         <ProductThumbnail key={item.imageUrl} url={item.imageUrl} />
       </div>
       <div className="grid min-w-0 flex-1 content-start gap-2">
@@ -115,8 +115,8 @@ export default function CartView({ accountId }) {
       );
     }
     return (
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
-        <ul aria-busy={busy || undefined} className="divide-y divide-border border-y border-border">
+      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <ul aria-busy={busy || undefined} className="grid gap-2 sm:gap-3">
           {items.map((item) => (
             <CartRow
               key={item.id}
@@ -129,11 +129,11 @@ export default function CartView({ accountId }) {
         </ul>
         <section
           aria-labelledby="cart-summary-title"
-          className="rounded-panel bg-blush p-6 lg:sticky lg:top-24"
+          className="rounded-control border-t-4 border-primary bg-surface p-5 lg:sticky lg:top-24"
         >
           <h2
             id="cart-summary-title"
-            className="font-display text-2xl font-semibold text-foreground"
+            className="font-display text-xl font-semibold text-foreground"
           >
             Tóm tắt giỏ hàng
           </h2>
@@ -163,7 +163,7 @@ export default function CartView({ accountId }) {
 
   return (
     <>
-      <PageTitle ref={titleRef} className="mb-8">
+      <PageTitle ref={titleRef} className="mb-3 px-2 sm:mb-4 sm:px-0">
         Giỏ hàng
       </PageTitle>
       {renderCart()}

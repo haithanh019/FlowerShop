@@ -14,7 +14,7 @@ export default function AdminLayout({ children }) {
   return (
     <div className="min-h-dvh bg-background">
       <AdminHeader />
-      <div className="mx-auto grid max-w-content items-start gap-4 px-4 py-6 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 lg:py-10">
+      <div className="mx-auto grid max-w-content items-start gap-3 px-2 py-4 sm:gap-4 sm:px-6 sm:py-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <AdminSidebar />
         <main id="admin-main-content" tabIndex={-1} className="min-w-0">
           {children}

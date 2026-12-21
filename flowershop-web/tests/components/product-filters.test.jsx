@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useCategories } from "@/features/categories/use-categories";
 import ProductFilters from "@/features/products/product-filters";
+import ProductSort from "@/features/products/product-sort";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -17,11 +18,13 @@ beforeEach(() => {
 });
 
 it("applies filters to the URL, keeps the keyword and resets the page", async () => {
-  render(<ProductFilters criteria={{ search: "lan", page: 4 }} />);
-  fireEvent.click(screen.getByText("Lọc và sắp xếp"));
+  render(<ProductFilters criteria={{ search: "lan", sort: "price-desc", page: 4 }} />);
+  const toggle = screen.getByRole("button", { name: "Bộ lọc" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
   fireEvent.change(screen.getByLabelText("Danh mục"), { target: { value: category.id } });
   fireEvent.change(screen.getByLabelText("Giá từ (₫)"), { target: { value: "100000" } });
-  fireEvent.change(screen.getByLabelText("Sắp xếp"), { target: { value: "price-desc" } });
   fireEvent.click(screen.getByLabelText("Chỉ hiện sản phẩm còn hàng"));
   fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
   await waitFor(() => {
@@ -67,4 +70,19 @@ it("says when categories are unavailable or incomplete", () => {
   useCategories.mockReturnValue({ ...loaded, data: { items: [category], totalCount: 30 } });
   view.rerender(<ProductFilters criteria={{}} />);
   expect(screen.getByText("Chỉ hiện 1 danh mục đầu tiên.")).toBeInTheDocument();
+});
+
+it("changes the order through links that keep the filters and start at the first page", () => {
+  render(<ProductSort criteria={{ search: "lan", minPrice: "500", sort: "price-asc", page: 3 }} />);
+  expect(screen.getByRole("link", { name: "Giá thấp đến cao" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  expect(screen.getByRole("link", { name: "Đánh giá cao" })).toHaveAttribute(
+    "href",
+    "/products?q=lan&minPrice=500&sort=rating-desc",
+  );
+  const newest = screen.getByRole("link", { name: "Mới nhất" });
+  expect(newest).toHaveAttribute("href", "/products?q=lan&minPrice=500");
+  expect(newest).not.toHaveAttribute("aria-current");
 });

@@ -14,7 +14,7 @@ export default async function AdminDashboardPage() {
         {ADMIN_LINKS.slice(1).map(({ href, label, description, icon }) => (
           <li
             key={href}
-            className="relative rounded-panel border border-border bg-surface p-5 transition-colors hover:border-primary"
+            className="relative rounded-control border border-transparent bg-surface p-5 transition-colors hover:border-primary"
           >
             <Icon name={icon} className="mb-3 size-6 text-primary" />
             <h2 className="font-semibold text-foreground">

@@ -10,7 +10,7 @@ export const metadata = { alternates: canonicalUrl("/") };
 
 export default function HomePage() {
   return (
-    <main id="main-content" tabIndex={-1} className="bg-blush/50">
+    <main id="main-content" tabIndex={-1}>
       <div className="mx-auto grid max-w-content gap-4 px-2 pt-2 pb-10 *:min-w-0 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-14">
         <HomeBanner />
         <HomeShortcuts />

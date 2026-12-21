@@ -9,7 +9,7 @@ import { formatDateTime } from "@/utils/date-time";
 
 function Section({ title, children }) {
   return (
-    <section className="rounded-panel border border-border bg-surface p-5 sm:p-6">
+    <section className="rounded-control bg-surface p-4 sm:p-6">
       <h2 className="mb-4 text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
@@ -20,7 +20,7 @@ function Section({ title, children }) {
 export default function OrderContent({ order, customerEmail, titleRef, notice, children }) {
   return (
     <>
-      <div className="mb-8 grid gap-3">
+      <div className="mb-3 grid gap-2 rounded-control bg-surface p-4 sm:mb-4 sm:gap-3 sm:p-6">
         <PageTitle ref={titleRef}>Chi tiết đơn hàng</PageTitle>
         <p className="text-sm wrap-anywhere text-muted">
           Mã đơn hàng: <strong className="text-foreground">{order.code}</strong>
@@ -34,18 +34,18 @@ export default function OrderContent({ order, customerEmail, titleRef, notice, c
             Đặt lúc <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
           </span>
         </div>
-      </div>
-      <div className="grid gap-6">
         <OrderProgress status={order.status} />
+      </div>
+      <div className="grid gap-3 sm:gap-4">
         {notice}
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <Section title="Sản phẩm">
             <OrderItems items={order.items} />
             <div className="mt-4">
               <PriceSummary price={order} />
             </div>
           </Section>
-          <div className="grid gap-6">
+          <div className="grid gap-3 sm:gap-4">
             <Section title="Địa chỉ nhận hoa">
               <AddressDetails address={order.address} />
             </Section>

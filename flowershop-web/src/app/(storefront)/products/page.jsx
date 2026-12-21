@@ -2,6 +2,7 @@ import Link from "next/link";
 import PageTitle from "@/components/ui/page-title";
 import ProductFilters from "@/features/products/product-filters";
 import ProductGrid from "@/features/products/product-grid";
+import ProductSort from "@/features/products/product-sort";
 import { buildProductsHref, parseProductParams } from "@/features/products/product-params";
 import { canonicalUrl } from "@/lib/seo/site-url";
 
@@ -25,11 +26,11 @@ export default async function ProductsPage({ searchParams }) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-12"
+      className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6"
     >
-      <header className="mb-8 max-w-3xl">
+      <header className="mb-3 rounded-control bg-surface px-4 py-4 sm:mb-4 sm:px-6">
         <PageTitle>{keyword ? "Kết quả tìm kiếm" : "Sản phẩm"}</PageTitle>
-        <p className="mt-3 text-sm leading-relaxed text-muted wrap-break-word sm:text-base">
+        <p className="mt-1 text-sm leading-relaxed text-muted wrap-break-word sm:text-base">
           {keyword ? `Từ khóa: ${keyword}` : "Khám phá các sản phẩm hoa của cửa hàng."}
         </p>
         {keyword && (
@@ -41,8 +42,15 @@ export default async function ProductsPage({ searchParams }) {
           </Link>
         )}
       </header>
-      <ProductFilters criteria={criteria} />
-      <ProductGrid basePath="/products" criteria={criteria} />
+      <div className="grid grid-cols-1 items-start gap-3 sm:gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <ProductFilters criteria={criteria} />
+        <div className="grid min-w-0 grid-cols-1 gap-3">
+          <ProductSort criteria={criteria} />
+          <div>
+            <ProductGrid basePath="/products" criteria={criteria} className="xl:grid-cols-5" />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

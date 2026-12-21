@@ -11,7 +11,7 @@ export default async function OrdersPage({ searchParams }) {
   const { page } = await searchParams;
   return (
     <AccountShell current="/orders">
-      <PageTitle className="mb-8">Đơn hàng của tôi</PageTitle>
+      <PageTitle className="mb-3 px-2 sm:mb-4 sm:px-0">Đơn hàng của tôi</PageTitle>
       <OrderList accountId={accountId} page={parsePage(page)} />
     </AccountShell>
   );

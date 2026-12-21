@@ -2,20 +2,24 @@
 
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
-import ProductCardSkeleton from "@/components/common/product-card-skeleton";
 import Pager from "@/components/common/pager";
 import ButtonLink from "@/components/ui/button-link";
-import ProductCard from "@/features/products/product-card";
 import { buildProductsHref } from "@/features/products/product-params";
 import { PRODUCT_MAX_PAGE, PRODUCT_PAGE_SIZE } from "@/features/products/product-service";
+import ProductTiles from "@/features/products/product-tiles";
 import { useProducts } from "@/features/products/use-products";
 import { getPagination } from "@/utils/pagination";
 
 const SKELETON_COUNT = 8;
-const GRID_CLASSES =
-  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4";
+
 // criteria mirrors the URL of basePath; categoryId is a fixed scope that is not part of the query string.
-export default function ProductGrid({ basePath, criteria = {}, categoryId, headingLevel }) {
+export default function ProductGrid({
+  basePath,
+  criteria = {},
+  categoryId,
+  headingLevel,
+  className,
+}) {
   const query = useProducts(categoryId ? { ...criteria, categoryId } : criteria);
   const { page = 1, ...filters } = criteria;
   const pageHref = (target) => buildProductsHref(basePath, { ...filters, page: target });
@@ -24,11 +28,7 @@ export default function ProductGrid({ basePath, criteria = {}, categoryId, headi
     return (
       <div role="status">
         <span className="sr-only">Đang tải sản phẩm...</span>
-        <div className={GRID_CLASSES}>
-          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-            <ProductCardSkeleton key={index} />
-          ))}
-        </div>
+        <ProductTiles skeletons={SKELETON_COUNT} className={className} />
       </div>
     );
   }
@@ -80,16 +80,15 @@ export default function ProductGrid({ basePath, criteria = {}, categoryId, headi
 
   return (
     <>
-      <p className="text-sm text-muted">
+      <p className="mb-2 px-1 text-sm text-muted">
         Hiển thị {first}–{first + items.length - 1} trên {totalCount} sản phẩm
       </p>
-      <ul className={`mt-4 ${GRID_CLASSES}`}>
-        {items.map((product) => (
-          <li key={product.id} className="min-w-0">
-            <ProductCard product={product} headingLevel={headingLevel} />
-          </li>
-        ))}
-      </ul>
+      <ProductTiles
+        products={items}
+        label="Danh sách sản phẩm"
+        headingLevel={headingLevel}
+        className={className}
+      />
       <Pager
         label="Phân trang sản phẩm"
         page={page}

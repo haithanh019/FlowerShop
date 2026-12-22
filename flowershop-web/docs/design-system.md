@@ -16,14 +16,16 @@ This step establishes a light, floral, restrained visual foundation using the ex
 | Accent             | `accent`                   | `#80c4de`             |
 | Accent content     | `on-accent`                | `#33241c`             |
 | Counts             | `cherry`                   | `#c8232f`             |
+| Stars              | `star`                     | `#c98200`             |
 | Warm icons         | `leaf`                     | `#8a5a3c`             |
 | Soft panel         | `blush`                    | `#e3f3fa`             |
 | Footer, overlays   | `deep` / `on-deep`         | `#17384a` / `#e3f3fa` |
-| Page               | `background`               | `#f3fafd`             |
+| Page               | `background`               | `#ffffff`             |
+| Hover, admin page  | `subtle`                   | `#f5f0ec`             |
 | Surface            | `surface`                  | `#ffffff`             |
 | Body text          | `foreground`               | `#33241c`             |
 | Secondary text     | `muted`                    | `#5f5650`             |
-| Decorative divider | `border`                   | `#d5e6ee`             |
+| Decorative divider | `border`                   | `#eadfd6`             |
 | Control boundary   | `control-border`           | `#6f8791`             |
 | Focus              | `focus`                    | `#17526d`             |
 | Success            | `success` / `success-soft` | `#28623b` / `#e7f3e9` |
@@ -31,7 +33,7 @@ This step establishes a light, floral, restrained visual foundation using the ex
 | Danger             | `danger` / `danger-soft`   | `#b3261e` / `#fdecea` |
 | Info               | `info` / `info-soft`       | `#285977` / `#e7f1f7` |
 
-The colors come from the shop's logo: its light blue is the accent, its outline the brown text, its cherry the counts. Use white text on primary and brown text on accent; white on the light blue is unreadable (1.9:1). Decorative borders are not intended to identify input controls. Use control-border for boundaries and focus for keyboard outlines on light surfaces. Future controls with dark backgrounds must verify focus contrast on their actual surrounding surfaces. Status colors must be accompanied by text or another non-color cue. Intended text pairs meet 4.5:1; boundary/focus pairs tested on light surfaces meet 3:1. This is not a comprehensive WCAG audit.
+The colors come from the shop's logo: its light blue is the accent, its outline the brown text, its cherry the counts. The shop pages are white; prices are bold brown text and only controls and links are blue, so the main button of a screen stands out. Section titles use `SectionTitle`, page titles `PageTitle`. Use white text on primary and brown text on accent; white on the light blue is unreadable (1.9:1). Decorative borders are not intended to identify input controls. Use control-border for boundaries and focus for keyboard outlines on light surfaces. Future controls with dark backgrounds must verify focus contrast on their actual surrounding surfaces. Status colors must be accompanied by text or another non-color cue. Intended text pairs meet 4.5:1; boundary/focus pairs tested on light surfaces meet 3:1. This is not a comprehensive WCAG audit.
 
 ## Typography and layout
 

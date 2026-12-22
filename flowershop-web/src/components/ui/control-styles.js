@@ -1,5 +1,5 @@
 export const CONTROL_CLASSES =
-  "w-full min-w-0 rounded-control border border-control-border bg-surface px-3 py-2.5 text-base text-foreground transition-colors duration-(--motion-duration-fast) placeholder:text-muted hover:border-primary disabled:bg-background disabled:cursor-not-allowed disabled:opacity-70 aria-invalid:border-danger";
+  "w-full min-w-0 rounded-control border border-control-border bg-surface px-3 py-2.5 text-base text-foreground transition-colors duration-(--motion-duration-fast) placeholder:text-muted hover:border-primary disabled:bg-subtle disabled:cursor-not-allowed disabled:opacity-70 aria-invalid:border-danger";
 
 // A radio button whose whole card can be pressed.
 export const CHOICE_CLASSES =

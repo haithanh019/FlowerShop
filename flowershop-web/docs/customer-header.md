@@ -9,7 +9,7 @@ The storefront route group owns the customer header. Root layout, providers, API
 - `/categories`, `/cart`: temporary placeholder pages replaced by their feature phases.
 - `/login`, `/register`: temporary auth pages, not real login or registration; no credentials collected. Replace them in Phase 6.4. No session or cart count is simulated.
 
-`CustomerHeader` uses semantic banner, navigation, search landmarks, links and native `details`/`summary` for account disclosure. The account menu closes on Escape, on a press outside it, when the focus moves on, and on link activation (`useDismissibleDetails`). There is no hamburger, sticky header or mobile bottom navigation yet. The navigation remains visible at all widths. Skip link targets `main#main-content`; subsequent storefront pages must preserve that target and `tabIndex={-1}`. The decorative SVG icons have no accessible names; parent actions are labelled. Active nested route styling is separate from exact `aria-current="page"`.
+`CustomerHeader` uses semantic banner, navigation, search landmarks, links and native `details`/`summary` for account disclosure. The account menu closes on Escape, on a press outside it, when the focus moves on, and on link activation (`useDismissibleDetails`). From `md` the header is sticky and holds the account menu, the notifications, the chat and the cart, with words beside the icons from `xl`. On a phone it is one row of about 60px: the logo, the search field and the notifications of a signed-in customer; everything else is in the bar at the bottom (see `customer-footer.md`). Skip link targets `main#main-content`; subsequent storefront pages must preserve that target and `tabIndex={-1}`. The decorative SVG icons have no accessible names; parent actions are labelled. Active nested route styling is separate from exact `aria-current="page"`.
 
 No new dependency, API request, backend change, fake categories, stock, or cart quantity. Header icons are local inline SVGs; the planned icon library can be introduced when needed. No business feature is considered implemented merely because a placeholder route exists.
 
@@ -19,6 +19,6 @@ Run `npm run format`, `npm run check`, `npm run test -- tests/unit/navigation.te
 
 ## Quick links
 
-From `2xl` (96rem) `QuickLinks` offers the cart and, after scrolling, the way back to the top, above the chat bubble (see `chat.md`). It sits in the free space at the right of the content on every storefront page. Narrower screens have no such space; there the header has the cart. Both use `CartLink`, so the numbers are always equal. An administrator gets no cart.
+From `2xl` (96rem) `QuickLinks` offers the cart and, after scrolling, the way back to the top. It sits in the free space at the right of the content on every storefront page. Narrower screens have no such space; there the header has the cart. Both use `CartLink`, so the numbers are always equal. An administrator gets no cart.
 
-Notices open in the top right corner (see `feedback-components.md`), so they never cover the bubble, the open chat or the quick links.
+Notices open in the top right corner (see `feedback-components.md`), so they never cover the quick links.

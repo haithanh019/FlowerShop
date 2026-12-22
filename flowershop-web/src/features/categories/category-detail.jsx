@@ -71,7 +71,7 @@ export default function CategoryDetail({ slug, page, initialCategory }) {
             criteria={page ? { page } : {}}
             categoryId={query.data.id}
             headingLevel="h3"
-            className="lg:grid-cols-5"
+            className="sm:grid-cols-3 lg:grid-cols-4"
           />
         </div>
       </section>

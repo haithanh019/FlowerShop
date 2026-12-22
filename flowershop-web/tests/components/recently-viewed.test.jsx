@@ -5,6 +5,8 @@ import { parseRecentProducts } from "@/features/products/recent-products";
 import RecentlyViewed from "@/features/products/recently-viewed";
 import { createQueryClient } from "@/lib/query/query-client";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 const KEY = "flowershop:recent-products";
 const id = (number) => `5d1c3a52-7d0b-4c51-9f8a-1f2e3d4c5b6${number}`;
 const saved = () => JSON.parse(window.localStorage.getItem(KEY));

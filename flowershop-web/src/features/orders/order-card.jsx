@@ -5,7 +5,7 @@ import { formatDateTime } from "@/utils/date-time";
 
 export default function OrderCard({ order, href, children }) {
   return (
-    <li className="relative grid gap-2 hover:bg-background">
+    <li className="relative grid gap-2 hover:bg-subtle">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">
           <Link
@@ -24,7 +24,7 @@ export default function OrderCard({ order, href, children }) {
           <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time> ·{" "}
           {order.totalQuantity} sản phẩm
         </p>
-        <p className="font-semibold text-primary">{formatCurrency(order.totalAmount)}</p>
+        <p className="font-semibold text-foreground">{formatCurrency(order.totalAmount)}</p>
       </div>
     </li>
   );

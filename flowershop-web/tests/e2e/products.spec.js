@@ -321,7 +321,7 @@ test("recovers from a backend error after an explicit retry", async ({ page }) =
 for (const [width, columns] of [
   [320, 2],
   [768, 3],
-  [1440, 5],
+  [1440, 4],
 ]) {
   test(`product grid uses ${columns} columns and fits ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

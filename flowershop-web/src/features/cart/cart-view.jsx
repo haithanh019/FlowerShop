@@ -6,6 +6,7 @@ import BuyBar from "@/components/common/buy-bar";
 import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
+import SectionTitle from "@/components/ui/section-title";
 import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import Icon from "@/components/ui/icon";
@@ -55,7 +56,7 @@ function CartRow({ item, disabled, onQuantityChange, onRemove }) {
           disabled={disabled}
           onChange={onQuantityChange}
         />
-        <p className="text-lg font-semibold text-primary sm:text-right">
+        <p className="text-lg font-semibold text-foreground sm:text-right">
           {formatCurrency(item.lineTotal)}
         </p>
       </div>
@@ -163,12 +164,7 @@ export default function CartView({ accountId }) {
           aria-labelledby="cart-summary-title"
           className="rounded-control border-t-4 border-primary bg-surface p-5 lg:sticky lg:top-24"
         >
-          <h2
-            id="cart-summary-title"
-            className="font-display text-xl font-semibold text-foreground"
-          >
-            Tóm tắt giỏ hàng
-          </h2>
+          <SectionTitle id="cart-summary-title">Tóm tắt giỏ hàng</SectionTitle>
           <dl
             aria-live="polite"
             className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 text-sm text-muted"
@@ -176,7 +172,7 @@ export default function CartView({ accountId }) {
             <dt>Số lượng</dt>
             <dd className="text-right text-foreground">{totalQuantity}</dd>
             <dt>Tạm tính</dt>
-            <dd className="text-right text-lg font-semibold text-primary">
+            <dd className="text-right text-lg font-semibold text-foreground">
               {formatCurrency(subtotal)}
             </dd>
           </dl>

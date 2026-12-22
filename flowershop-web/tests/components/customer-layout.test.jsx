@@ -1,9 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePathname } from "next/navigation";
 import CustomerFooter from "@/components/layouts/customer-footer";
 import MobileNavigation from "@/components/layouts/mobile-navigation";
 import StorefrontLayout from "@/app/(storefront)/layout";
+import { getChatPanel } from "@/features/chat/chat-panel-state";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("q=hoa+lan"),
@@ -37,10 +38,18 @@ describe("CustomerFooter", () => {
 });
 
 describe("MobileNavigation", () => {
-  it("renders four named destinations and a single exact current page", () => {
+  it("renders the main destinations, the chat and a single exact current page", () => {
     render(<MobileNavigation />);
     const nav = screen.getByRole("navigation", { name: "Điều hướng di động" });
     expect(within(nav).getAllByRole("link")).toHaveLength(4);
+    expect(within(nav).getByRole("link", { name: "Tài khoản" })).toHaveAttribute(
+      "href",
+      "/account",
+    );
+    fireEvent.click(within(nav).getByRole("button", { name: "Nhắn tiệm" }));
+    expect(getChatPanel().open).toBe(true);
+    fireEvent.click(within(nav).getByRole("button", { name: "Nhắn tiệm" }));
+    expect(getChatPanel().open).toBe(false);
     expect(within(nav).getByRole("link", { name: "Trang chủ" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -57,6 +66,11 @@ describe("MobileNavigation", () => {
     rerender(<MobileNavigation />);
     expect(screen.getByRole("link", { name: "Giỏ hàng" })).toHaveAttribute("aria-current", "page");
     expect(product).not.toHaveClass("font-semibold");
+  });
+  it("keeps the account tab active on the customer's other pages", () => {
+    vi.mocked(usePathname).mockReturnValue("/orders/abc");
+    render(<MobileNavigation />);
+    expect(screen.getByRole("link", { name: "Tài khoản" })).toHaveClass("text-primary");
   });
   it("keeps the links semantic and icons decorative", () => {
     render(<MobileNavigation />);

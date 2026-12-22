@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import QueryState from "@/components/common/query-state";
 import FormError from "@/components/forms/form-error";
 import FormField from "@/components/forms/form-field";
+import SectionTitle from "@/components/ui/section-title";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -83,9 +84,7 @@ function SignInSettings({ accountId, profile }) {
   });
   return (
     <section aria-labelledby="sign-in-title" className="border-t border-border pt-5">
-      <h2 id="sign-in-title" className="font-display text-xl font-semibold text-foreground">
-        Đăng nhập và bảo mật
-      </h2>
+      <SectionTitle id="sign-in-title">Đăng nhập và bảo mật</SectionTitle>
       <div className="divide-y divide-border">
         <AccountRow
           title="Email"

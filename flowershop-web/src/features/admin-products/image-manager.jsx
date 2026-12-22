@@ -69,7 +69,7 @@ export default function ImageManager({ accountId, productId }) {
           width={320}
           height={320}
           unoptimized
-          className="aspect-square w-full rounded-control bg-background object-contain"
+          className="aspect-square w-full rounded-control bg-subtle object-contain"
         />
         <div className="flex flex-wrap items-center gap-2">
           {isPrimary ? (

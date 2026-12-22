@@ -116,7 +116,8 @@ for (const width of [320, 1440]) {
     await page.goto("/");
     const header = page.getByRole("banner");
     await expect(header.getByRole("searchbox")).toBeVisible();
-    await expect(header.getByRole("link", { name: "Giỏ hàng" })).toBeVisible();
+    // On a phone the cart is in the bar at the bottom.
+    await expect(header.getByRole("link", { name: "Giỏ hàng" })).toHaveCount(width < 768 ? 0 : 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

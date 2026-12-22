@@ -66,7 +66,7 @@ export default function AdminProductList({ accountId, page, ...filters }) {
                 {items.map((product) => (
                   <li
                     key={product.id}
-                    className="group relative flex items-center gap-4 hover:bg-background"
+                    className="group relative flex items-center gap-4 hover:bg-subtle"
                   >
                     <div className="w-14 shrink-0">
                       <ProductPhoto productId={product.id} />

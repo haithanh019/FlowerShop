@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Brand from "@/components/common/brand";
 import ButtonLink from "@/components/ui/button-link";
+import ChatButton from "@/features/chat/chat-button";
 import LogoutButton from "@/features/auth/logout-button";
 
 export default function AdminHeader() {
@@ -24,6 +25,10 @@ export default function AdminHeader() {
           </span>
         </Link>
         <div className="flex flex-wrap items-center sm:gap-2">
+          <ChatButton
+            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold text-primary hover:bg-blush sm:px-4 sm:[--icon-center:1.625rem]"
+            labelClassName="max-sm:sr-only"
+          />
           <ButtonLink href="/" variant="ghost" className="max-sm:px-2!">
             Về cửa hàng
           </ButtonLink>

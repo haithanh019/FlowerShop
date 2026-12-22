@@ -13,6 +13,7 @@ import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import Input from "@/components/ui/input";
 import PageTitle from "@/components/ui/page-title";
+import SectionTitle from "@/components/ui/section-title";
 import Textarea from "@/components/ui/textarea";
 import { PAYMENT_METHOD } from "@/constants/enums";
 import { useAddresses } from "@/features/addresses/use-addresses";
@@ -36,10 +37,7 @@ const PANEL_CLASSES = "rounded-control bg-surface p-4 sm:p-6";
 function Panel({ id, title, step, className = PANEL_CLASSES, children }) {
   return (
     <section aria-labelledby={id} className={className}>
-      <h2
-        id={id}
-        className="mb-5 flex items-center gap-3 font-display text-xl font-semibold text-foreground"
-      >
+      <SectionTitle id={id} className="mb-5 flex items-center gap-3">
         {step && (
           <span
             aria-hidden="true"
@@ -49,7 +47,7 @@ function Panel({ id, title, step, className = PANEL_CLASSES, children }) {
           </span>
         )}
         {title}
-      </h2>
+      </SectionTitle>
       {children}
     </section>
   );

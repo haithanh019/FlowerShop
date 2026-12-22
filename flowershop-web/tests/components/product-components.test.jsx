@@ -5,6 +5,8 @@ import ProductCard from "@/features/products/product-card";
 import ProductGrid from "@/features/products/product-grid";
 import { createQueryClient } from "@/lib/query/query-client";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 const categoryId = "8a4aa123-9912-4393-b07c-5fd7de454baa";
 const product = {
   id: "5d1c3a52-7d0b-4c51-9f8a-1f2e3d4c5b6a",

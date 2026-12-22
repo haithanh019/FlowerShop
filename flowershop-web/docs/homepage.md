@@ -20,9 +20,11 @@ Tests for form, feedback, data states, landscape confirmation and mobile toast c
 
 Expected additions: five component tests (three homepage, two preview-gate) and five Playwright tests. The previous 441 Vitest and 74 Playwright tests remain; expected totals 446 and 79. Live connectivity tests remain separate. Preserve `onSubmit={(event) => handleSubmit(submit)(event)}`, block-bodied lifecycle hooks, ESM scope and the existing Tailwind loader. No new dependencies or changes to backend.
 
-## Newest products (added after 6.14)
+## Content (replaces the earlier sections)
 
-`HomeNewProducts` shows up to four of the newest products in stock, read in the browser through the public BFF. Without products, or when they cannot be read, the section is left out. This replaces the earlier rule that the homepage makes no catalog requests.
+From top to bottom: one banner with one button, the categories as round pictures with "Tất cả" at the end, "Khách khen nhiều" (up to 4 rated products in stock), "Gợi ý hôm nay" (8 products, sorted by the visitor), "Sản phẩm vừa xem" and the promises of the shop. On a phone the first products show without scrolling. All data is read in the browser through the public BFF; a part without data is left out.
+
+`QuickAdd` on the picture of every product card adds one piece and answers with a notice that leads to the cart. A guest signs in and comes back to the product; an administrator does not see it.
 
 ## Side banners
 

@@ -1,10 +1,10 @@
 "use client";
 
 import PanelSection from "@/components/common/panel-section";
-import ProductRow from "@/features/products/product-row";
+import ProductTiles from "@/features/products/product-tiles";
 import { useProducts } from "@/features/products/use-products";
 
-const COUNT = 6;
+const COUNT = 4;
 
 export default function HomeTopRated() {
   const { data } = useProducts({ sort: "rating-desc", inStock: true, pageSize: COUNT });
@@ -14,11 +14,11 @@ export default function HomeTopRated() {
   return (
     <PanelSection
       id="top-rated-title"
-      title="Được đánh giá cao"
+      title="Khách khen nhiều"
       href="/products?sort=rating-desc"
       linkLabel="Xem tất cả"
     >
-      <ProductRow products={items} />
+      <ProductTiles products={items} headingLevel="h3" className="sm:grid-cols-4" />
     </PanelSection>
   );
 }

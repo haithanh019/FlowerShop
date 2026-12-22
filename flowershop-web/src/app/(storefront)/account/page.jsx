@@ -1,6 +1,8 @@
 import AccountShell from "@/components/layouts/account-shell";
+import SectionTitle from "@/components/ui/section-title";
 import PageTitle from "@/components/ui/page-title";
 import AddressBook from "@/features/addresses/address-book";
+import LogoutButton from "@/features/auth/logout-button";
 import ProfileForm from "@/features/profile/profile-form";
 import { requireRouteRole } from "@/lib/auth/server-route-guard";
 
@@ -15,9 +17,9 @@ export default async function AccountPage() {
         aria-labelledby="profile-title"
         className="mt-3 sm:mt-4 rounded-control bg-surface p-4 sm:p-6"
       >
-        <h2 id="profile-title" className="mb-5 font-display text-xl font-semibold text-foreground">
+        <SectionTitle id="profile-title" className="mb-5">
           Thông tin cá nhân
-        </h2>
+        </SectionTitle>
         <ProfileForm accountId={accountId} />
       </section>
       <section
@@ -26,6 +28,8 @@ export default async function AccountPage() {
       >
         <AddressBook accountId={accountId} />
       </section>
+      {/* Wider screens have it in the account menu of the header. */}
+      <LogoutButton className="mt-4 w-full md:hidden" />
     </AccountShell>
   );
 }

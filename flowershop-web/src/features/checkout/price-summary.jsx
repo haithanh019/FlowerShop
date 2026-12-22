@@ -21,7 +21,7 @@ export default function PriceSummary({ price }) {
       {price.totalAmount !== undefined && (
         <div className="contents">
           <dt className="font-semibold text-foreground">Tổng thanh toán</dt>
-          <dd className="text-right text-xl font-semibold text-primary">
+          <dd className="text-right text-xl font-semibold text-foreground">
             {formatCurrency(price.totalAmount)}
           </dd>
         </div>

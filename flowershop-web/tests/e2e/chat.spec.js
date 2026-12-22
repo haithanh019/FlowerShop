@@ -22,7 +22,7 @@ test("messages and popups reach the other side while both are online", async ({ 
   const admin = await adminContext.newPage();
   await admin.goto("/admin/orders");
   await customer.goto("/products");
-  await customer.getByRole("button", { name: "Chat với shop" }).click();
+  await customer.getByRole("button", { name: "Nhắn tiệm" }).click();
   await expect(customer.getByLabel("Nội dung tin nhắn")).toBeFocused();
   await expect(customer.getByText("Hãy gửi câu hỏi đầu tiên cho cửa hàng.")).toBeVisible();
 
@@ -46,9 +46,9 @@ test("messages and popups reach the other side while both are online", async ({ 
   await expect(customer.getByRole("dialog")).toHaveCount(0);
   await send(admin, "Dạ còn ạ, shop giao trước 17 giờ.");
   await expect(customer.getByText("Bạn có 1 tin nhắn mới từ cửa hàng")).toBeVisible();
-  await expect(customer.getByRole("button", { name: /^Chat với shop.*1 tin mới$/ })).toBeVisible();
+  await expect(customer.getByRole("button", { name: /^Nhắn tiệm.*1 tin mới$/ })).toBeVisible();
   await customer.getByRole("button", { name: "Xem" }).click();
-  await expect(customer.getByRole("dialog", { name: "Chat với shop" })).toBeVisible();
+  await expect(customer.getByRole("dialog", { name: "Nhắn tiệm" })).toBeVisible();
   await expect(customer).toHaveURL("/categories");
 
   // No popup for the open conversation: the message is on screen.
@@ -83,37 +83,42 @@ test("the event stream needs a session and the same origin", async ({ request })
 test("a guest finds the chat on the shop pages and not beside the sign-in form", async ({
   page,
 }) => {
-  const bubble = page.getByRole("button", { name: "Chat với shop" });
+  const button = page.getByRole("button", { name: "Nhắn tiệm" });
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/products");
-  await expect(bubble).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Điều hướng di động" });
-  const [button, bar] = await Promise.all([bubble.boundingBox(), nav.boundingBox()]);
-  expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
-  await bubble.click();
-  // The panel opens above the button, which stays in reach and closes it again.
+  await expect(button).toBeVisible();
+  await button.click();
+  // The panel stays between the header or the top and the bar at the bottom.
   for (const size of [
     { width: 390, height: 800 },
+    { width: 800, height: 900 },
     { width: 1366, height: 700 },
     { width: 1920, height: 1000 },
   ]) {
     await page.setViewportSize(size);
     await expect(async () => {
-      const [panel, box] = await Promise.all([
+      const [panel, header] = await Promise.all([
         page.getByRole("dialog").boundingBox(),
-        bubble.boundingBox(),
+        page.getByRole("banner").boundingBox(),
       ]);
-      // From the tablet width the header is fixed at the top.
-      expect(panel.y).toBeGreaterThanOrEqual(size.width < 768 ? 0 : 70);
-      expect(panel.y + panel.height).toBeLessThanOrEqual(box.y);
+      expect(panel.y).toBeGreaterThanOrEqual(size.width < 768 ? 0 : header.height);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(size.height);
     }).toPass({ timeout: 5000 });
   }
   await page.setViewportSize({ width: 390, height: 800 });
-  await bubble.click();
+  const nav = page.getByRole("navigation", { name: "Điều hướng di động" });
+  await expect(async () => {
+    const [panel, bar] = await Promise.all([
+      page.getByRole("dialog").boundingBox(),
+      nav.boundingBox(),
+    ]);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(bar.y);
+  }).toPass({ timeout: 5000 });
+  await button.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await bubble.click();
+  await button.click();
   await page.getByRole("dialog").getByRole("link", { name: "Đăng nhập" }).click();
   await expect(page).toHaveURL("/login?next=%2Fproducts");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(bubble).toHaveCount(0);
+  await expect(button).toHaveCount(0);
 });

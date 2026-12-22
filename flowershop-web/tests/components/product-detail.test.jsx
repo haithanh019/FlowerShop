@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ProductDetail from "@/features/products/product-detail";
 import { createQueryClient } from "@/lib/query/query-client";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 const id = "5d1c3a52-7d0b-4c51-9f8a-1f2e3d4c5b6a";
 const categoryId = "8a4aa123-9912-4393-b07c-5fd7de454baa";
 const product = {

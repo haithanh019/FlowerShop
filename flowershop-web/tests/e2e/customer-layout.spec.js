@@ -56,6 +56,17 @@ test("mobile navigation links remain usable and reflect the current route", asyn
   await expect(page).toHaveURL("/cart");
   await expect(nav.getByRole("link", { name: "Giỏ hàng" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 1, name: "Giỏ hàng" })).toBeVisible();
+  await nav.getByRole("link", { name: "Tài khoản" }).click();
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
+});
+
+test("the phone header is one row", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("searchbox")).toBeVisible();
+  expect((await header.boundingBox()).height).toBeLessThanOrEqual(64);
 });
 
 for (const width of [320, 767]) {
@@ -106,9 +117,6 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
     page.getByRole("region", { name: "Trao hoa, gửi yêu thương" }).boundingBox(),
   ]);
   expect(box.x).toBeGreaterThan(content.x + content.width);
-  const chat = await page.getByRole("button", { name: "Chat với shop" }).boundingBox();
-  expect(chat.x).toBeGreaterThan(content.x + content.width);
-  expect(box.y + box.height).toBeLessThan(chat.y);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await links.getByRole("button", { name: "Lên đầu trang" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

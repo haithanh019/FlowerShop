@@ -8,7 +8,9 @@ export function ProductRating({ product, className }) {
         "Chưa có đánh giá"
       ) : (
         <>
-          <span aria-hidden="true">★ </span>
+          <span aria-hidden="true" className="text-star">
+            ★{" "}
+          </span>
           {product.averageRating.toLocaleString(DISPLAY.locale)}/5 ({product.reviewCount} đánh giá)
         </>
       )}

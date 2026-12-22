@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mockHomeProducts } from "../fixtures/home-products.mjs";
 
 const main = (page) => page.getByRole("main");
 
@@ -69,33 +70,23 @@ test("very wide screens show a banner on each side that follows the scrolling", 
 
 test("homepage shopping links navigate to the existing public pages", async ({ page }) => {
   await page.goto("/");
-  const hero = main(page).getByRole("region", { name: "Trao hoa, gửi yêu thương" });
-  await hero.getByRole("link", { name: "Mua ngay" }).click();
+  await main(page).getByRole("link", { name: "Chọn quà ngay" }).click();
   await expect(page).toHaveURL("/products");
   await expect(main(page).getByRole("heading", { level: 1, name: "Sản phẩm" })).toBeVisible();
   await page.goto("/");
-  await hero.getByRole("link", { name: "Xem danh mục" }).click();
+  const categories = main(page).getByRole("region", { name: "Danh mục sản phẩm" });
+  await categories.getByRole("link", { name: "Tất cả" }).click();
   await expect(page).toHaveURL("/categories");
   await expect(main(page).getByRole("heading", { level: 1, name: "Danh mục" })).toBeVisible();
-  await page.goto("/");
-  await main(page).getByRole("link", { name: "Hỗ trợ", exact: true }).click();
-  await expect(page).toHaveURL("/support");
-  await expect(
-    main(page).getByRole("heading", { level: 1, name: "Hỗ trợ khách hàng" }),
-  ).toBeVisible();
 });
 
-test("the banner changes with its buttons and its links stay reachable", async ({ page }) => {
+test("a phone shows the first products without scrolling", async ({ page }) => {
+  await mockHomeProducts(page);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const dot = (number) =>
-    main(page).getByRole("button", { name: new RegExp(`^Banner ${number}:`) });
-  await expect(dot(1)).toHaveAttribute("aria-current", "true");
-  await main(page).getByRole("button", { name: "Banner tiếp theo" }).click();
-  await expect(dot(2)).toHaveAttribute("aria-current", "true");
-  await dot(3).click();
-  await expect(dot(3)).toHaveAttribute("aria-current", "true");
-  await main(page).getByRole("link", { name: "Xem sản phẩm được đánh giá cao" }).click();
-  await expect(page).toHaveURL("/products?sort=rating-desc");
+  const photo = main(page).getByRole("article").first();
+  await expect(photo).toBeVisible();
+  expect((await photo.boundingBox()).y).toBeLessThan(600);
 });
 
 test("developer previews are isolated from the public homepage", async ({ page }) => {

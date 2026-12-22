@@ -59,11 +59,11 @@ export default function NotificationList({ accountId, page, unreadOnly }) {
       <>
         <RowList>
           {items.map((item) => (
-            <li key={item.id} className="relative flex gap-4 hover:bg-background">
+            <li key={item.id} className="relative flex gap-4 hover:bg-subtle">
               <span
                 className={cn(
                   "grid size-10 shrink-0 place-items-center rounded-full",
-                  item.isRead ? "bg-background text-muted" : "bg-primary text-on-primary",
+                  item.isRead ? "bg-subtle text-muted" : "bg-primary text-on-primary",
                 )}
               >
                 <Icon name="bell" />

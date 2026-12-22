@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { setTestSession } from "../fixtures/auth-fixture.mjs";
+import { mockHomeProducts } from "../fixtures/home-products.mjs";
 
 const productPath = "/products/seo-san-pham-2";
 
@@ -48,7 +49,28 @@ test("a customer adds a product, changes its quantity and removes it", async ({
 
   await items.getByRole("button", { name: /^Xóa/ }).click();
   await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
-  await expect(cartLink).toHaveAccessibleName("Giỏ hàng");
+  // On a phone the count is in the bar at the bottom.
+  await expect(
+    page.getByRole("navigation", { name: "Điều hướng di động" }).getByRole("link", {
+      name: "Giỏ hàng",
+    }),
+  ).toHaveAccessibleName("Giỏ hàng");
+});
+
+test("a product goes from its picture into the cart", async ({ page, context }) => {
+  await setTestSession(context, "Customer");
+  await mockHomeProducts(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Thêm Sản phẩm SEO 2 vào giỏ hàng" }).first().click();
+  await expect(page.getByText("Đã thêm vào giỏ hàng")).toBeVisible();
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: /^Giỏ hàng/ }),
+  ).toHaveAccessibleName(/1 sản phẩm/);
+  await page.getByRole("button", { name: "Xem giỏ hàng" }).click();
+  await expect(page).toHaveURL("/cart");
+  await page.getByRole("main").getByRole("button", { name: /^Xóa/ }).click();
+  await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
 });
 
 test("guests are sent to login and administrators cannot buy", async ({ page, context }) => {

@@ -6,6 +6,7 @@ import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import RowsSkeleton from "@/components/common/rows-skeleton";
 import Pager from "@/components/common/pager";
+import SectionTitle from "@/components/ui/section-title";
 import Button from "@/components/ui/button";
 import { DISPLAY } from "@/constants/display";
 import StarRating from "@/features/reviews/star-rating";
@@ -43,7 +44,7 @@ function ReviewSummary({ productId, rating, onRatingChange }) {
   return (
     <div className="grid gap-4 rounded-control bg-blush/50 p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:px-6 sm:py-4">
       <div className="text-center">
-        <p className="text-4xl font-semibold text-primary">
+        <p className="text-4xl font-semibold text-foreground">
           {averageRating.toLocaleString(DISPLAY.locale)}
           <span className="text-lg text-muted">/5</span>
         </p>
@@ -66,7 +67,7 @@ function ReviewSummary({ productId, rating, onRatingChange }) {
               <span className="w-12 shrink-0 text-left">{star} sao</span>
               <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-border">
                 <span
-                  className="block h-full bg-primary"
+                  className="block h-full bg-star"
                   style={{ width: `${(count / reviewCount) * 100}%` }}
                 />
               </span>
@@ -175,12 +176,7 @@ export default function ProductReviews({ productId }) {
       aria-labelledby="product-reviews-title"
       className="mt-4 rounded-control bg-surface p-4 sm:mt-5 sm:p-6"
     >
-      <h2
-        id="product-reviews-title"
-        className="font-display text-lg font-semibold text-primary sm:text-2xl"
-      >
-        Đánh giá sản phẩm
-      </h2>
+      <SectionTitle id="product-reviews-title">Đánh giá sản phẩm</SectionTitle>
       <div className="mt-4">
         <ReviewSummary
           productId={productId}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CartPreview from "@/features/cart/cart-preview";
+import ChatButton from "@/features/chat/chat-button";
 import NotificationBell from "@/features/notifications/notification-bell";
 import LogoutButton from "@/features/auth/logout-button";
 import Brand from "@/components/common/brand";
@@ -18,7 +19,10 @@ import { cn } from "@/utils/cn";
 import { isActivePath } from "@/utils/navigation";
 
 const actionClasses =
-  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-on-accent hover:bg-white/30";
+  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-on-accent hover:bg-white/30 xl:[--icon-center:1.125rem]";
+
+// Words beside the icons where the row has room for them.
+const labelClasses = "max-xl:sr-only";
 
 function AccountMenu() {
   const menuRef = useDismissibleDetails();
@@ -37,6 +41,7 @@ function AccountMenu() {
         className={cn(actionClasses, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
       >
         <Icon name="user" />
+        <span className={labelClasses}>Tài khoản</span>
       </summary>
       <div className="absolute top-full right-0 z-20 mt-2 w-56 rounded-control border border-border bg-surface p-1 shadow-panel [--color-focus:var(--color-primary-hover)]">
         {status === "unavailable" && (
@@ -77,7 +82,7 @@ export default function CustomerHeader() {
   const { session } = useAuth();
   const cartLink = (
     <CartLink className={actionClasses}>
-      <span className="sr-only">Giỏ hàng</span>
+      <span className={labelClasses}>Giỏ hàng</span>
     </CartLink>
   );
 
@@ -90,13 +95,13 @@ export default function CustomerHeader() {
         Đến nội dung chính
       </a>
       <div className="mx-auto max-w-content px-4 sm:px-6">
-        <div className="relative flex flex-wrap items-center gap-x-3 gap-y-3 py-3 md:gap-x-8">
+        <div className="relative flex items-center gap-x-3 gap-y-3 py-1.5 md:flex-wrap md:gap-x-8 md:py-3">
           <Link
             href="/"
             aria-label={`${SITE.name} – Trang chủ`}
-            className="mr-auto flex min-h-11 min-w-0 items-center gap-2 font-display text-xl font-semibold sm:text-2xl lg:mr-0"
+            className="flex min-h-11 shrink-0 items-center gap-2 font-display text-2xl font-semibold"
           >
-            <Brand />
+            <Brand nameClassName="max-md:hidden" />
           </Link>
           <nav aria-label="Điều hướng cửa hàng" className="hidden gap-x-7 md:flex">
             {STOREFRONT_LINKS.map(({ href, label }) => (
@@ -113,26 +118,12 @@ export default function CustomerHeader() {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1 lg:order-last">
-            <AccountMenu />
-            {session?.role === "Customer" && (
-              <NotificationBell
-                accountId={session.accountId}
-                className={cn(actionClasses, "max-[22rem]:hidden")}
-              />
-            )}
-            {session?.role === "Customer" ? (
-              <CartPreview accountId={session.accountId}>{cartLink}</CartPreview>
-            ) : (
-              cartLink
-            )}
-          </div>
           <form
             action="/products"
             method="get"
             role="search"
             aria-label="Tìm kiếm sản phẩm"
-            className="relative w-full min-w-0 lg:w-auto lg:flex-1"
+            className="relative min-w-0 flex-1 md:max-lg:order-last md:max-lg:basis-full"
           >
             <HeaderSearchInput />
             <Button
@@ -144,6 +135,23 @@ export default function CustomerHeader() {
               <Icon name="search" />
             </Button>
           </form>
+          <div className="flex items-center gap-1 max-md:contents md:ml-auto lg:ml-0">
+            {/* On a phone the bar at the bottom has the account, the chat and the cart. */}
+            <div className="hidden md:block">
+              <AccountMenu />
+            </div>
+            {session?.role === "Customer" && (
+              <NotificationBell accountId={session.accountId} className={actionClasses} />
+            )}
+            <div className="hidden items-center gap-1 md:flex">
+              <ChatButton className={actionClasses} labelClassName={labelClasses} />
+              {session?.role === "Customer" ? (
+                <CartPreview accountId={session.accountId}>{cartLink}</CartPreview>
+              ) : (
+                cartLink
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </header>

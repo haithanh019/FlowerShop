@@ -7,14 +7,16 @@
   --color-on-accent: #33241c;
   --color-leaf: #8a5a3c;
   --color-cherry: #c8232f;
+  --color-star: #c98200;
   --color-blush: #e3f3fa;
   --color-deep: #17384a;
   --color-on-deep: #e3f3fa;
-  --color-background: #f3fafd;
+  --color-background: #ffffff;
+  --color-subtle: #f5f0ec;
   --color-surface: #ffffff;
   --color-foreground: #33241c;
   --color-muted: #5f5650;
-  --color-border: #d5e6ee;
+  --color-border: #eadfd6;
   --color-control-border: #6f8791;
   --color-focus: #17526d;
   --color-success: #28623b;

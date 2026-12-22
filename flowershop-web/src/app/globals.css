@@ -102,14 +102,14 @@
 
 /* One clearance shared by the fixed navigation, the buy bar, the chat and the page content. */
 :root {
-  --mobile-nav-height: 4.5rem;
+  --mobile-nav-height: 3.75rem;
   --storefront-nav-clearance: 0px;
   --buy-bar-clearance: 0px;
   --notice-top: calc(0.75rem + env(safe-area-inset-top, 0px));
 }
 
 /* Guests get the chat on the shop pages only, not beside the sign-in form. */
-:root:not(:has(.storefront-shell)) [data-chat="guest"] {
+:root:not(:has(.storefront-shell)) [data-chat-panel="guest"] {
   display: none;
 }
 

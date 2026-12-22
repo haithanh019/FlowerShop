@@ -98,7 +98,7 @@ export default function ProductDetail({ slug, initialProduct }) {
             {product.name}
           </h1>
           <ProductRating product={product} className="text-sm text-muted" />
-          <p className="rounded-control bg-blush/60 px-4 py-3 text-2xl font-semibold text-primary wrap-break-word sm:px-5 sm:py-4 sm:text-3xl">
+          <p className="rounded-control bg-blush/60 px-4 py-3 text-2xl font-semibold text-foreground wrap-break-word sm:px-5 sm:py-4 sm:text-3xl">
             {formatCurrency(product.price)}
           </p>
           <ProductStock product={product} className="self-start" />

@@ -5,6 +5,7 @@ import EmptyState from "@/components/common/empty-state";
 import ErrorState from "@/components/common/error-state";
 import LoadingState from "@/components/common/loading-state";
 import RowsSkeleton from "@/components/common/rows-skeleton";
+import SectionTitle from "@/components/ui/section-title";
 import Button from "@/components/ui/button";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import Icon from "@/components/ui/icon";
@@ -160,14 +161,9 @@ export default function AddressBook({ accountId }) {
   return (
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id="addresses-title"
-          ref={titleRef}
-          tabIndex={-1}
-          className="font-display text-xl font-semibold text-foreground"
-        >
+        <SectionTitle id="addresses-title" ref={titleRef}>
           Địa chỉ nhận hàng
-        </h2>
+        </SectionTitle>
         {query.data && (
           <Button size="sm" disabled={locked} onClick={() => setEditing("new")}>
             Thêm địa chỉ

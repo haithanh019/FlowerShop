@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AskShopButton from "@/features/chat/ask-shop-button";
 import ChatAlerts from "@/features/chat/chat-alerts";
-import ChatBubble from "@/features/chat/chat-bubble";
+import ChatButton from "@/features/chat/chat-button";
+import ChatDock from "@/features/chat/chat-dock";
 import { closeChat, getChatPanel, openChat } from "@/features/chat/chat-panel-state";
 import { isNewAlert } from "@/features/chat/chat-seen";
 import ChatThread from "@/features/chat/chat-thread";
@@ -284,21 +285,31 @@ it("opens the page of the conversation from a popup on the message pages", async
   expect(getChatPanel().open).toBe(false);
 });
 
-const bubble = (name) => screen.findByRole("button", { name });
+function Chat() {
+  return (
+    <>
+      <ChatButton />
+      <ChatDock />
+    </>
+  );
+}
+const button = (name) => screen.findByRole("button", { name });
 
 it("opens the customer's chat in place and gives the focus back", async () => {
   session.role = "Customer";
   answers["chat.unread"] = unread(2, 1, message(2, { fromShop: true }));
   answers["chat.messages"] = { items: [message(2, { fromShop: true })], totalPages: 1 };
-  show(<ChatBubble />);
-  fireEvent.click(await bubble(/^Chat với shop, 2 tin mới/));
-  const panel = screen.getByRole("dialog", { name: "Chat với shop" });
+  show(<Chat />);
+  const opener = await button(/^Nhắn tiệm, 2 tin mới/);
+  opener.focus();
+  fireEvent.click(opener);
+  const panel = screen.getByRole("dialog", { name: "Nhắn tiệm" });
   expect(panel).toHaveFocus();
   expect(await screen.findByText("Tin số 2")).toBeInTheDocument();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
   fireEvent.keyDown(panel, { key: "Escape" });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(await bubble(/^Chat với shop/)).toHaveFocus();
+  expect(await button(/^Nhắn tiệm/)).toHaveFocus();
 });
 
 it("lets the shop choose a customer in the panel or go to the message page", async () => {
@@ -316,8 +327,8 @@ it("lets the shop choose a customer in the panel or go to the message page", asy
     ],
     totalPages: 1,
   };
-  show(<ChatBubble />);
-  fireEvent.click(await bubble("Tin nhắn"));
+  show(<Chat />);
+  fireEvent.click(await button("Tin nhắn"));
   const page = () => screen.getByRole("link", { name: "Mở trang Tin nhắn" });
   expect(page()).toHaveAttribute("href", "/admin/messages");
   fireEvent.click(await screen.findByRole("button", { name: "Lan" }));
@@ -326,7 +337,7 @@ it("lets the shop choose a customer in the panel or go to the message page", asy
 
   // Closed and opened again: the same conversation, then back to the list.
   fireEvent.click(screen.getByRole("button", { name: "Đóng tin nhắn" }));
-  fireEvent.click(await bubble("Tin nhắn"));
+  fireEvent.click(await button("Tin nhắn"));
   fireEvent.click(screen.getByRole("button", { name: "Tất cả cuộc trò chuyện" }));
   expect(await screen.findByRole("button", { name: "Lan" })).toBeInTheDocument();
 });
@@ -335,8 +346,8 @@ it("asks a guest to sign in and to come back to the same page", async () => {
   session = null;
   status = "guest";
   vi.mocked(usePathname).mockReturnValue("/products/hoa-hong");
-  show(<ChatBubble />);
-  fireEvent.click(await bubble("Chat với shop"));
+  show(<Chat />);
+  fireEvent.click(await button("Nhắn tiệm"));
   expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
     "href",
     "/login?next=%2Fproducts%2Fhoa-hong",
@@ -346,11 +357,30 @@ it("asks a guest to sign in and to come back to the same page", async () => {
 
 it("is not on the message pages of the shop", () => {
   vi.mocked(usePathname).mockReturnValue(`/admin/messages/${customerId}`);
-  show(<ChatBubble />);
+  show(<Chat />);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
 const field = () => screen.getByLabelText("Nội dung tin nhắn");
+
+it("gives the focus to the chat button when the control that opened the chat is gone", async () => {
+  session.role = "Customer";
+  answers["chat.unread"] = unread(0, 0);
+  answers["chat.messages"] = { items: [], totalPages: 0 };
+  const page = (link) => (
+    <QueryClientProvider client={createQueryClient()}>
+      {link && <AskShopButton text="Hỏi: ">Hỏi shop</AskShopButton>}
+      <Chat />
+    </QueryClientProvider>
+  );
+  const { rerender } = render(page(true));
+  const opener = await button("Hỏi shop");
+  opener.focus();
+  fireEvent.click(opener);
+  rerender(page(false));
+  fireEvent.click(await button("Đóng tin nhắn"));
+  expect(await button("Nhắn tiệm")).toHaveFocus();
+});
 
 it("starts a question from a page and keeps unsent text after closing", async () => {
   session.role = "Customer";
@@ -359,26 +389,26 @@ it("starts a question from a page and keeps unsent text after closing", async ()
   show(
     <>
       <AskShopButton text="Hỏi về hoa hồng: ">Hỏi shop</AskShopButton>
-      <ChatBubble />
+      <Chat />
     </>,
   );
-  fireEvent.click(await bubble("Hỏi shop"));
+  fireEvent.click(await button("Hỏi shop"));
   expect(field()).toHaveValue("Hỏi về hoa hồng: ");
   fireEvent.change(field(), { target: { value: "Hỏi về hoa hồng: còn không?" } });
-  fireEvent.click(await bubble("Đóng tin nhắn"));
-  fireEvent.click(await bubble("Chat với shop"));
+  fireEvent.click(await button("Đóng tin nhắn"));
+  fireEvent.click(await button("Nhắn tiệm"));
   expect(field()).toHaveValue("Hỏi về hoa hồng: còn không?");
   // The same subject again adds nothing.
-  fireEvent.click(await bubble("Hỏi shop"));
+  fireEvent.click(await button("Hỏi shop"));
   expect(field()).toHaveValue("Hỏi về hoa hồng: còn không?");
 
   answers["chat.send"] = Response.json(message(1), { status: 201 });
-  fireEvent.click(await bubble("Gửi"));
+  fireEvent.click(await button("Gửi"));
   await waitFor(() => {
     expect(field()).toHaveValue("");
   });
-  fireEvent.click(await bubble("Đóng tin nhắn"));
-  fireEvent.click(await bubble("Chat với shop"));
+  fireEvent.click(await button("Đóng tin nhắn"));
+  fireEvent.click(await button("Nhắn tiệm"));
   expect(field()).toHaveValue("");
 });
 
@@ -389,10 +419,10 @@ it("opens again after signing in with the question of the guest", async () => {
   const guest = render(
     <QueryClientProvider client={createQueryClient()}>
       <AskShopButton text="Hỏi về hoa lan: ">Hỏi shop</AskShopButton>
-      <ChatBubble />
+      <Chat />
     </QueryClientProvider>,
   );
-  fireEvent.click(await bubble("Hỏi shop"));
+  fireEvent.click(await button("Hỏi shop"));
   fireEvent.click(screen.getByRole("link", { name: "Đăng nhập" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   guest.unmount();
@@ -401,7 +431,7 @@ it("opens again after signing in with the question of the guest", async () => {
   status = "authenticated";
   answers["chat.unread"] = unread(0, 0);
   answers["chat.messages"] = { items: [], totalPages: 0 };
-  show(<ChatBubble />);
+  show(<Chat />);
   expect(await screen.findByRole("dialog")).toBeInTheDocument();
   expect(field()).toHaveValue("Hỏi về hoa lan: ");
 });

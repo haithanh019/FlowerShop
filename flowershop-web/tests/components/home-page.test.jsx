@@ -1,8 +1,10 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/(storefront)/page";
 import { createQueryClient } from "@/lib/query/query-client";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 let items;
 
@@ -36,14 +38,11 @@ describe("HomePage", () => {
   });
 });
 
-it("provides the existing catalog and support destinations", () => {
+it("leads from the banner and the suggestions to the products", () => {
   show();
   for (const [name, href] of [
-    ["Mua ngay", "/products"],
-    ["Xem danh mục", "/categories"],
-    ["Giá tốt mỗi ngày", "/products?sort=price-asc"],
-    ["Đánh giá cao", "/products?sort=rating-desc"],
-    ["Hỗ trợ", "/support"],
+    ["Chọn quà ngay", "/products"],
+    ["Xem thêm sản phẩm", "/products?inStock=true"],
   ]) {
     expect(screen.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
@@ -121,6 +120,7 @@ it("shows each category with its newest flower and leaves out empty ones", async
     "/categories/danh-muc-1",
   );
   expect(screen.queryByRole("link", { name: "Hoa lan" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Tất cả" })).toHaveAttribute("href", "/categories");
 });
 
 it("suggests flowers in stock in the chosen order and leaves unrated ones out of the top list", async () => {
@@ -143,7 +143,7 @@ it("suggests flowers in stock in the chosen order and leaves unrated ones out of
     "href",
     "/products/bo-hong-do",
   );
-  expect(screen.queryByRole("region", { name: "Được đánh giá cao" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Khách khen nhiều" })).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Giá tốt" }));
   expect(screen.getByRole("button", { name: "Giá tốt" })).toHaveAttribute("aria-pressed", "true");
@@ -169,37 +169,4 @@ it("offers a retry when the suggestions cannot be read", async () => {
   fetch.mockImplementation(async () => Response.json({ title: "x" }, { status: 400 }));
   show();
   expect(await screen.findByRole("button", { name: "Thử lại" })).toBeVisible();
-});
-
-it("moves the banner by itself until it is paused or being read", () => {
-  vi.useFakeTimers();
-  const scrollTo = vi.fn();
-  Element.prototype.scrollTo = scrollTo;
-  try {
-    show();
-    const banner = screen.getByRole("region", { name: "Trao hoa, gửi yêu thương" });
-    act(() => vi.advanceTimersByTime(6000));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
-
-    fireEvent.pointerEnter(banner);
-    fireEvent.pointerLeave(banner);
-    act(() => vi.advanceTimersByTime(6000));
-    expect(scrollTo).toHaveBeenCalledTimes(2);
-
-    fireEvent.pointerEnter(banner);
-    act(() => vi.advanceTimersByTime(20000));
-    fireEvent.pointerLeave(banner);
-    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng chuyển banner" }));
-    act(() => vi.advanceTimersByTime(20000));
-    expect(scrollTo).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole("button", { name: "Tiếp tục chuyển banner" })).toBeVisible();
-
-    fireEvent.click(screen.getByRole("button", { name: "Banner tiếp theo" }));
-    fireEvent.click(screen.getByRole("button", { name: "Banner trước" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Banner 2/ }));
-    expect(scrollTo).toHaveBeenCalledTimes(5);
-  } finally {
-    delete Element.prototype.scrollTo;
-    vi.useRealTimers();
-  }
 });

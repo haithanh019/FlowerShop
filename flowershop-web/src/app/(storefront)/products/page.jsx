@@ -48,7 +48,11 @@ export default async function ProductsPage({ searchParams }) {
         <div className="grid min-w-0 grid-cols-1 gap-3">
           <ProductSort criteria={criteria} />
           <div>
-            <ProductGrid basePath="/products" criteria={criteria} className="xl:grid-cols-5" />
+            <ProductGrid
+              basePath="/products"
+              criteria={criteria}
+              className="sm:grid-cols-3 xl:grid-cols-4"
+            />
           </div>
         </div>
       </div>

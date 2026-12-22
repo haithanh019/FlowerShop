@@ -22,7 +22,7 @@ function describe({ customerCount, latest }, isShop) {
 
 // One popup for all unread messages: it is updated in place, so many customers writing at once
 // give one number instead of a pile of popups. It closes by itself, as it covers part of the page;
-// the number at the bubble stays. Sonner stops the clock while the tab is in the background.
+// the number at the chat button stays. Sonner stops the clock while the tab is in the background.
 function ChatAlerts({ accountId, role }) {
   useChatEvents(accountId);
   const { data } = useQuery(getUnreadQueryOptions(accountId, role));
@@ -50,7 +50,7 @@ function ChatAlerts({ accountId, role }) {
     if (isOnScreen || !isNewAlert(accountId, data.latest.createdAt)) return;
     function show() {
       const several = data.customerCount > 1;
-      // The message pages have no bubble.
+      // The message pages have no panel.
       if (openPath.current.startsWith("/admin/messages")) {
         router.push(several ? "/admin/messages" : thread);
       } else {

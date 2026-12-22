@@ -48,7 +48,7 @@ function BellItem({ item, onOpen }) {
       href={item.href}
       prefetch={false}
       onClick={onOpen}
-      className={cn(classes, "-outline-offset-2 hover:bg-background")}
+      className={cn(classes, "-outline-offset-2 hover:bg-subtle")}
     >
       {content}
     </Link>
@@ -95,7 +95,7 @@ export default function NotificationBell({ accountId, className }) {
       </summary>
       <section
         aria-label="Thông báo mới nhất"
-        className="absolute inset-x-0 top-16 z-20 overflow-hidden rounded-control border border-border bg-surface text-foreground shadow-panel [--color-focus:var(--color-primary-hover)] sm:top-full sm:left-auto sm:mt-2 sm:w-96"
+        className="absolute inset-x-0 top-full z-20 overflow-hidden rounded-control border border-border bg-surface text-foreground shadow-panel [--color-focus:var(--color-primary-hover)] sm:top-full sm:left-auto sm:mt-2 sm:w-96"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border py-1 pr-1 pl-4">
           <h2 className="font-semibold">Thông báo</h2>

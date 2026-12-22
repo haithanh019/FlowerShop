@@ -2,6 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
+// The pages of the shop with the same conversations.
+export const CHAT_PAGE_PATH = "/admin/messages";
+
 // One chat panel for the whole site, so a popup or a link on any page can open it. It stays open
 // while the visitor moves on. For the shop, customerId is the open conversation; null is the list.
 // asked counts the questions started from a page, so an open form shows the new text.

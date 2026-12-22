@@ -3,13 +3,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import CountBadge from "@/components/common/count-badge";
 import LoadingState from "@/components/common/loading-state";
 import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import Icon from "@/components/ui/icon";
-import ChatCount from "@/features/chat/chat-count";
 import {
+  CHAT_PAGE_PATH,
   closeChat,
   keepChatForSignIn,
   openChat,
@@ -20,9 +19,8 @@ import ChatThread from "@/features/chat/chat-thread";
 import ConversationList from "@/features/chat/conversation-list";
 import { useConversations } from "@/features/chat/use-chat";
 import { useAuth } from "@/providers/auth-provider";
-import { cn } from "@/utils/cn";
+import { isActivePath } from "@/utils/navigation";
 
-const PAGE_PATH = "/admin/messages";
 const HEADER_CONTROL_CLASSES =
   "grid size-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/15";
 
@@ -80,6 +78,16 @@ function PanelContent({ pathname, customerId, asked }) {
 function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
   const panel = useRef(null);
 
+  // Closing gives the focus back to what opened the chat, or to the chat button when that is gone.
+  useEffect(() => {
+    const opener = document.activeElement;
+    return () => {
+      opener.focus();
+      if (document.activeElement !== document.body) return;
+      document.querySelectorAll("[data-chat-button]").forEach((button) => button.focus());
+    };
+  }, []);
+
   // With a mouse the visitor can type at once; on a touch screen the keyboard would cover the chat.
   useEffect(() => {
     const field = window.matchMedia?.("(pointer: fine)").matches
@@ -99,11 +107,12 @@ function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
       role="dialog"
       aria-labelledby="chat-panel-title"
       tabIndex={-1}
-      data-chat-panel
+      data-chat-panel={accountId ? "member" : "guest"}
       onKeyDown={closeOnEscape}
-      className="fixed right-4 bottom-(--panel-bottom) z-40 flex h-[min(36rem,calc(100dvh-var(--panel-bottom)-var(--panel-top)))] w-96 flex-col overflow-hidden rounded-panel border border-border bg-surface shadow-panel transition-[opacity,translate] duration-(--motion-duration-normal) ease-brand outline-none max-sm:inset-x-2 max-sm:w-auto 2xl:right-3 starting:translate-y-4 starting:opacity-0"
+      // Below the fixed header and above the bar on phones; globals.css knows both heights.
+      className="fixed right-4 bottom-(--panel-bottom) z-40 flex h-[min(36rem,calc(100dvh-var(--panel-bottom)-var(--notice-top)))] w-96 flex-col overflow-hidden rounded-panel border border-border bg-surface shadow-panel transition-[opacity,translate] duration-(--motion-duration-normal) ease-brand outline-none [--panel-bottom:calc(0.5rem+var(--storefront-nav-clearance))] max-sm:inset-x-2 max-sm:w-auto md:[--panel-bottom:1rem] starting:translate-y-4 starting:opacity-0"
     >
-      <header className="flex items-center gap-1 bg-primary py-1 pr-1 pl-4 text-white [--color-focus:var(--color-white)]">
+      <div className="flex items-center gap-1 bg-primary py-1 pr-1 pl-4 text-white [--color-focus:var(--color-white)]">
         {isShop && customerId && (
           <button
             type="button"
@@ -116,7 +125,7 @@ function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
         )}
         <h2 id="chat-panel-title" className="mr-auto truncate font-semibold">
           {!isShop ? (
-            "Chat với shop"
+            "Nhắn tiệm"
           ) : customerId ? (
             <CustomerName accountId={accountId} customerId={customerId} />
           ) : (
@@ -125,7 +134,7 @@ function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
         </h2>
         {isShop && (
           <Link
-            href={customerId ? `${PAGE_PATH}/${customerId}` : PAGE_PATH}
+            href={customerId ? `${CHAT_PAGE_PATH}/${customerId}` : CHAT_PAGE_PATH}
             prefetch={false}
             aria-label="Mở trang Tin nhắn"
             onClick={closeChat}
@@ -142,19 +151,17 @@ function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
         >
           <Icon name="close" />
         </button>
-      </header>
+      </div>
       <PanelContent pathname={pathname} customerId={customerId} asked={asked} />
     </section>
   );
 }
 
-// In the corner of every page. The message pages of the shop already show the same conversations.
-export default function ChatBubble() {
+// Once in the root layout, so that the chat stays open from page to page. ChatButton opens it.
+export default function ChatDock() {
   const pathname = usePathname();
   const { session } = useAuth();
   const { open, customerId, asked } = useChatPanel();
-  const button = useRef(null);
-  const wasOpen = useRef(false);
   const isShop = session?.role === "Admin";
   const buyerId = session?.role === "Customer" ? session.accountId : null;
 
@@ -162,44 +169,14 @@ export default function ChatBubble() {
     if (buyerId) resumeChat(buyerId);
   }, [buyerId]);
 
-  // The control that closed the panel may be gone with it, so the focus goes to the button.
-  useEffect(() => {
-    if (wasOpen.current && !open) button.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
-
-  if (pathname === PAGE_PATH || pathname.startsWith(`${PAGE_PATH}/`)) return null;
+  if (!open || isActivePath(pathname, CHAT_PAGE_PATH)) return null;
   return (
-    // globals.css hides it from guests outside the shop pages, for example beside the sign-in form.
-    // The panel opens above the button, which closes it again, and stays below the fixed header.
-    <div
-      data-chat={session ? "member" : "guest"}
-      className="[--bubble-bottom:calc(1rem+var(--storefront-nav-clearance)+var(--buy-bar-clearance))] [--bubble-size:3rem] [--panel-top:1rem] md:[--panel-top:5rem] [--panel-bottom:calc(var(--bubble-bottom)+var(--bubble-size)+0.75rem)] sm:[--bubble-size:3.5rem] 2xl:[--bubble-bottom:2rem]"
-    >
-      {open && (
-        <ChatPanel
-          pathname={pathname}
-          isShop={isShop}
-          accountId={session?.accountId}
-          customerId={isShop ? customerId : null}
-          asked={asked}
-        />
-      )}
-      <button
-        ref={button}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => (open ? closeChat() : openChat(customerId))}
-        className="fixed right-4 bottom-(--bubble-bottom) z-20 grid size-(--bubble-size) animate-appear place-items-center rounded-full bg-primary text-white shadow-panel ring-2 ring-white hover:bg-primary-hover 2xl:right-3"
-      >
-        <Icon
-          name={open ? "chevron" : "chat"}
-          className={cn("size-6 sm:size-7", open && "rotate-90")}
-        />
-        <span className="sr-only">{isShop ? "Tin nhắn" : "Chat với shop"}</span>
-        <ChatCount>{(count) => <CountBadge count={count} unit="tin mới" />}</ChatCount>
-      </button>
-    </div>
+    <ChatPanel
+      pathname={pathname}
+      isShop={isShop}
+      accountId={session?.accountId}
+      customerId={isShop ? customerId : null}
+      asked={asked}
+    />
   );
 }

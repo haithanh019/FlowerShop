@@ -98,7 +98,7 @@ export default function ProductGallery({ productId, productName }) {
                 aria-pressed={image.id === current.id}
                 onClick={() => setSelectedId(image.id)}
                 className={cn(
-                  "block size-16 overflow-hidden rounded-control border-2 bg-background sm:size-20",
+                  "block size-16 overflow-hidden rounded-control border-2 bg-subtle sm:size-20",
                   image.id === current.id
                     ? "border-primary"
                     : "border-border hover:border-primary/50",

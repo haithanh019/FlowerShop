@@ -1,4 +1,5 @@
 "use client";
+import SectionTitle from "@/components/ui/section-title";
 
 import ProductTiles from "@/features/products/product-tiles";
 import { useProducts } from "@/features/products/use-products";
@@ -17,13 +18,12 @@ export default function RelatedProducts({ product }) {
 
   return (
     <section aria-labelledby="related-products-title" className="mt-4 sm:mt-5">
-      <h2
-        id="related-products-title"
-        className="rounded-control border-b-4 border-primary bg-surface px-4 py-3 font-display text-lg font-semibold text-primary sm:px-5 sm:text-2xl"
-      >
-        Sản phẩm cùng danh mục
-      </h2>
-      <ProductTiles products={items} headingLevel="h3" className="mt-2 lg:grid-cols-6" />
+      <SectionTitle id="related-products-title">Sản phẩm cùng danh mục</SectionTitle>
+      <ProductTiles
+        products={items}
+        headingLevel="h3"
+        className="mt-3 sm:grid-cols-3 lg:grid-cols-6"
+      />
     </section>
   );
 }

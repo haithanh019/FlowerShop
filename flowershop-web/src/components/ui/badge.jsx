@@ -1,7 +1,7 @@
 import { cn } from "@/utils/cn";
 
 const variants = {
-  neutral: "bg-background text-muted border-border",
+  neutral: "bg-subtle text-muted border-border",
   primary: "bg-primary text-on-primary border-primary",
   success: "bg-success-soft text-success border-success/20",
   warning: "bg-warning-soft text-warning border-warning/20",

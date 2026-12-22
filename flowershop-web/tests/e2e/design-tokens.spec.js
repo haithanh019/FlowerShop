@@ -21,14 +21,16 @@ const palette = {
   "on-accent": "#33241c",
   leaf: "#8a5a3c",
   cherry: "#c8232f",
+  star: "#c98200",
   blush: "#e3f3fa",
   deep: "#17384a",
   "on-deep": "#e3f3fa",
-  background: "#f3fafd",
+  background: "#ffffff",
+  subtle: "#f5f0ec",
   surface: "#ffffff",
   foreground: "#33241c",
   muted: "#5f5650",
-  border: "#d5e6ee",
+  border: "#eadfd6",
   "control-border": "#6f8791",
   focus: "#17526d",
   success: "#28623b",
@@ -86,6 +88,8 @@ test("publishes all palette tokens and accessible intended color pairs", async (
     ["on-deep", "deep"],
     ["leaf", "background"],
     ["muted", "background"],
+    ["muted", "subtle"],
+    ["primary", "subtle"],
     ["muted", "surface"],
     ["success", "success-soft"],
     ["warning", "warning-soft"],
@@ -97,6 +101,7 @@ test("publishes all palette tokens and accessible intended color pairs", async (
   for (const [a, b] of [
     ["control-border", "surface"],
     ["control-border", "background"],
+    ["star", "surface"],
     ["focus", "surface"],
     ["focus", "background"],
   ]) {
@@ -106,7 +111,7 @@ test("publishes all palette tokens and accessible intended color pairs", async (
 
 test("applies global body styles and semantic Tailwind utilities", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 250, 253)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.locator("body")).toHaveCSS("color", "rgb(51, 36, 28)");
   await expect(page.locator('section[aria-labelledby="home-title"]')).toHaveCSS(
     "background-color",

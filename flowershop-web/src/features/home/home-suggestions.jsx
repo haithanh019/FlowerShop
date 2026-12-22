@@ -3,12 +3,13 @@
 import { useState } from "react";
 import ErrorState from "@/components/common/error-state";
 import ButtonLink from "@/components/ui/button-link";
+import SectionTitle from "@/components/ui/section-title";
 import { buildProductsHref } from "@/features/products/product-params";
 import ProductTiles from "@/features/products/product-tiles";
 import { useProducts } from "@/features/products/use-products";
 import { cn } from "@/utils/cn";
 
-const COUNT = 18;
+const COUNT = 8;
 const TABS = [
   ["newest", "Mới nhất"],
   ["price-asc", "Giá tốt"],
@@ -22,14 +23,9 @@ export default function HomeSuggestions() {
 
   return (
     <section aria-labelledby="suggestions-title">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 rounded-control border-b-4 border-primary bg-surface px-4 pt-3 sm:px-5">
-        <h2
-          id="suggestions-title"
-          className="pb-3 font-display text-xl font-semibold text-primary sm:text-2xl"
-        >
-          Gợi ý hôm nay
-        </h2>
-        <div role="group" aria-label="Sắp xếp gợi ý" className="flex gap-1 pb-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <SectionTitle id="suggestions-title">Gợi ý hôm nay</SectionTitle>
+        <div role="group" aria-label="Sắp xếp gợi ý" className="flex gap-1.5">
           {TABS.map(([value, label]) => (
             <button
               key={value}
@@ -37,10 +33,10 @@ export default function HomeSuggestions() {
               aria-pressed={value === sort}
               onClick={() => setSort(value)}
               className={cn(
-                "min-h-10 rounded-full px-4 text-sm font-medium",
+                "min-h-10 rounded-full border px-4 text-sm font-medium",
                 value === sort
-                  ? "bg-primary text-on-primary"
-                  : "text-foreground hover:bg-blush hover:text-primary",
+                  ? "border-foreground bg-foreground text-surface"
+                  : "border-border text-foreground hover:border-primary hover:text-primary",
               )}
             >
               {label}
@@ -55,12 +51,12 @@ export default function HomeSuggestions() {
           retrying={query.isFetching}
         />
       ) : (
-        <div aria-busy={query.isPending || undefined} className="mt-2">
+        <div aria-busy={query.isPending || undefined}>
           <ProductTiles
             products={query.data?.items}
             skeletons={COUNT}
             headingLevel="h3"
-            className="lg:grid-cols-6"
+            className="sm:grid-cols-4"
           />
         </div>
       )}

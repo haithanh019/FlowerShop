@@ -33,7 +33,7 @@ function PreviewContent({ items, subtotal }) {
           <li key={item.id}>
             <Link
               href={`/products/${encodeURIComponent(item.productSlug)}`}
-              className="flex items-center gap-3 px-4 py-3 text-sm -outline-offset-2 hover:bg-background"
+              className="flex items-center gap-3 px-4 py-3 text-sm -outline-offset-2 hover:bg-subtle"
             >
               <span className="w-12 shrink-0">
                 <ProductThumbnail url={item.imageUrl} />
@@ -47,7 +47,7 @@ function PreviewContent({ items, subtotal }) {
                   <span className="mt-0.5 block text-xs text-warning">Chưa thể đặt mua</span>
                 )}
               </span>
-              <span className="shrink-0 font-semibold text-primary">
+              <span className="shrink-0 font-semibold text-foreground">
                 {formatCurrency(item.lineTotal)}
               </span>
             </Link>
@@ -62,7 +62,7 @@ function PreviewContent({ items, subtotal }) {
       <div className="border-t border-border p-4">
         <p className="flex items-baseline justify-between gap-3 text-sm text-muted">
           Tạm tính
-          <span className="text-lg font-semibold text-primary">{formatCurrency(subtotal)}</span>
+          <span className="text-lg font-semibold text-foreground">{formatCurrency(subtotal)}</span>
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <ButtonLink href="/cart" prefetch={false} variant="secondary" size="sm">

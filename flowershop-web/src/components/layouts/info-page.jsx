@@ -1,3 +1,4 @@
+import SectionTitle from "@/components/ui/section-title";
 import PageTitle from "@/components/ui/page-title";
 
 export default function InfoPage({ title, intro, sections }) {
@@ -17,7 +18,7 @@ export default function InfoPage({ title, intro, sections }) {
             key={section.title}
             className="grid gap-2 py-6 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-8"
           >
-            <h2 className="font-display text-xl font-semibold text-foreground">{section.title}</h2>
+            <SectionTitle>{section.title}</SectionTitle>
             <div className="leading-relaxed text-muted">{section.content}</div>
           </section>
         ))}

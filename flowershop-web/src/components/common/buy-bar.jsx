@@ -16,7 +16,7 @@ export default function BuyBar({ label, amount, className, children }) {
       {label && (
         <p aria-hidden="true" className="text-xs text-muted md:hidden">
           {label}
-          <span className="block text-lg leading-tight font-semibold text-primary">
+          <span className="block text-lg leading-tight font-semibold text-foreground">
             {amount === undefined ? "…" : formatCurrency(amount)}
           </span>
         </p>

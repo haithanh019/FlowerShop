@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MOBILE_NAV_LINKS, SUPPORT_LINKS } from "@/constants/navigation";
+import { FOOTER_LINKS, SUPPORT_LINKS } from "@/constants/navigation";
 import { SITE } from "@/constants/site";
 
 function FooterLinks({ title, links }) {
@@ -40,7 +40,7 @@ export default function CustomerFooter() {
               Trao hoa, gửi yêu thương. Hoa tươi và bánh ngon của {SITE.name}.
             </p>
           </div>
-          <FooterLinks title="Khám phá cửa hàng" links={MOBILE_NAV_LINKS} />
+          <FooterLinks title="Khám phá cửa hàng" links={FOOTER_LINKS} />
           <FooterLinks title="Thông tin và hỗ trợ" links={SUPPORT_LINKS} />
         </div>
         <div className="mt-5 border-t border-white/15 pt-4 text-sm">

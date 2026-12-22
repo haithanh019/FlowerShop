@@ -140,7 +140,7 @@ describe("ConfirmDialog", () => {
 describe("Badge", () => {
   it("renders a text label with the neutral default", () => {
     render(<Badge>Unknown</Badge>);
-    expect(screen.getByText("Unknown")).toHaveClass("bg-background", "text-muted");
+    expect(screen.getByText("Unknown")).toHaveClass("bg-subtle", "text-muted");
   });
   it.each([
     ["primary", "bg-primary", "text-on-primary"],

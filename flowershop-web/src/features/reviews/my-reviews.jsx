@@ -6,6 +6,7 @@ import ConfirmAction from "@/components/common/confirm-action";
 import EmptyState from "@/components/common/empty-state";
 import Pager from "@/components/common/pager";
 import QueryState from "@/components/common/query-state";
+import SectionTitle from "@/components/ui/section-title";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import RowList from "@/components/ui/row-list";
@@ -62,14 +63,9 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
 
   return (
     <section aria-labelledby={id} className="mt-4">
-      <h2
-        id={id}
-        ref={titleRef}
-        tabIndex={-1}
-        className="mb-3 px-2 font-display text-lg sm:px-0 sm:text-xl font-semibold text-foreground"
-      >
+      <SectionTitle id={id} ref={titleRef} className="mb-3">
         {title}
-      </h2>
+      </SectionTitle>
       <QueryState query={query} label="Đang tải...">
         {renderList}
       </QueryState>

@@ -58,8 +58,8 @@ test("search submits a safely encoded keyword to the product route", async ({ pa
   expect(new URL(page.url()).searchParams.get("q")).toBe(keyword);
   await expect(page.getByText(`Từ khóa: ${keyword}`)).toBeVisible();
   await expect(page.getByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
-  // The homepage asks for its newest products first.
-  expect(filters.at(-1)).toBe(`contains(Name,'${keyword}')`);
+  // The homepage and the category chips ask for products too.
+  expect(filters).toContain(`contains(Name,'${keyword}')`);
 });
 
 test("account disclosure supports keyboard and auth routes use a separate layout", async ({

@@ -166,8 +166,25 @@ describe("ProductGrid", () => {
     renderGrid({ criteria: { search: "o'hara" } });
     expect(await screen.findByText("Không tìm thấy sản phẩm phù hợp")).toBeVisible();
     expect(screen.queryByText("Chưa có sản phẩm")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Bỏ bộ lọc" })).not.toBeInTheDocument();
     const url = new URL(fetchMock.mock.calls[0][0], "http://localhost");
     expect(url.searchParams.get("$filter")).toBe("contains(Name,'o''hara')");
+  });
+
+  it("suggests other products and the way out of the filters when nothing matches", async () => {
+    fetchMock.mockImplementation(async (path) =>
+      Response.json(
+        path.includes("orderby=AverageRating")
+          ? { value: [dto], "@odata.count": 1 }
+          : { value: [], "@odata.count": 0 },
+      ),
+    );
+    renderGrid({ criteria: { search: "lan", inStock: true } });
+    expect(await screen.findByRole("link", { name: "Bỏ bộ lọc" })).toHaveAttribute(
+      "href",
+      "/products?q=lan",
+    );
+    expect(await screen.findByRole("region", { name: "Có thể bạn sẽ thích" })).toBeVisible();
   });
 
   it("renders an empty state when there are no products", async () => {

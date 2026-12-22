@@ -81,8 +81,9 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 | `sort`                 | `price-asc`, `price-desc`, `name-asc`, `rating-desc`     |
 | `page`                 | 2–501                                                    |
 
-- `ProductFilters` validates with React Hook Form and Zod before navigating. The panel opens by itself when a filter is active.
-- The category select lists the first 20 categories (one Backend page) and says so when there are more. Every category stays reachable from `/categories`.
+- `ProductFilters` stands above the products: categories, price ranges and stock are links that apply with one tap and are taken back with a second one. A price range of one's own is validated with React Hook Form and Zod. On phones the filters fold behind "Bộ lọc", which shows how many are active, beside the order.
+- The chips come from the first 20 categories (one Backend page). A category without products is left out, here, on the home page and on `/categories`; "Danh mục khác" leads there when there are more.
+- Nothing found: other well rated products are suggested, and "Bỏ bộ lọc" keeps the keyword.
 - `/categories/[slug]` supports `page` only.
 - A page beyond the end offers a link back to the first page.
 

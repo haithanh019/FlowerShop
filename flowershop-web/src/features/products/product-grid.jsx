@@ -7,6 +7,7 @@ import ButtonLink from "@/components/ui/button-link";
 import { buildProductsHref } from "@/features/products/product-params";
 import { PRODUCT_MAX_PAGE, PRODUCT_PAGE_SIZE } from "@/features/products/product-service";
 import ProductTiles from "@/features/products/product-tiles";
+import TopRated from "@/features/products/top-rated";
 import { useProducts } from "@/features/products/use-products";
 import { getPagination } from "@/utils/pagination";
 
@@ -59,15 +60,30 @@ export default function ProductGrid({
   }
   if (items.length === 0) {
     const filtered = Object.keys(filters).some((name) => name !== "sort");
+    if (!filtered) {
+      return (
+        <EmptyState
+          title="Chưa có sản phẩm"
+          description="Các sản phẩm sẽ được cập nhật tại đây. Vui lòng quay lại sau."
+        />
+      );
+    }
+    const { search, sort, ...choices } = filters;
     return (
-      <EmptyState
-        title={filtered ? "Không tìm thấy sản phẩm phù hợp" : "Chưa có sản phẩm"}
-        description={
-          filtered
-            ? "Hãy thử từ khóa hoặc bộ lọc khác."
-            : "Các sản phẩm sẽ được cập nhật tại đây. Vui lòng quay lại sau."
-        }
-      />
+      <>
+        <EmptyState
+          title="Không tìm thấy sản phẩm phù hợp"
+          description="Hãy thử từ khóa hoặc bộ lọc khác."
+          action={
+            Object.keys(choices).length > 0 && (
+              <ButtonLink href={buildProductsHref(basePath, { search, sort })} variant="secondary">
+                Bỏ bộ lọc
+              </ButtonLink>
+            )
+          }
+        />
+        <TopRated title="Có thể bạn sẽ thích" />
+      </>
     );
   }
 
@@ -80,7 +96,7 @@ export default function ProductGrid({
 
   return (
     <>
-      <p className="mb-2 px-1 text-sm text-muted">
+      <p className="mb-3 text-sm text-muted">
         Hiển thị {first}–{first + items.length - 1} trên {totalCount} sản phẩm
       </p>
       <ProductTiles

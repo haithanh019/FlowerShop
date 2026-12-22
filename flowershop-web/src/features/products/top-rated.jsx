@@ -6,15 +6,18 @@ import { useProducts } from "@/features/products/use-products";
 
 const COUNT = 4;
 
-export default function HomeTopRated() {
+// ratedOnly leaves out products without a review, which come last in this order.
+export default function TopRated({ title, ratedOnly = false }) {
   const { data } = useProducts({ sort: "rating-desc", inStock: true, pageSize: COUNT });
-  const items = (data?.items ?? []).filter(({ averageRating }) => averageRating !== null);
+  const items = (data?.items ?? []).filter(
+    ({ averageRating }) => !ratedOnly || averageRating !== null,
+  );
   if (!items.length) return null;
 
   return (
     <PanelSection
       id="top-rated-title"
-      title="Khách khen nhiều"
+      title={title}
       href="/products?sort=rating-desc"
       linkLabel="Xem tất cả"
     >

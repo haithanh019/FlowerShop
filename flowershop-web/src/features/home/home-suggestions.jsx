@@ -7,7 +7,7 @@ import SectionTitle from "@/components/ui/section-title";
 import { buildProductsHref } from "@/features/products/product-params";
 import ProductTiles from "@/features/products/product-tiles";
 import { useProducts } from "@/features/products/use-products";
-import { cn } from "@/utils/cn";
+import { chipClasses } from "@/components/ui/chip";
 
 const COUNT = 8;
 const TABS = [
@@ -32,12 +32,7 @@ export default function HomeSuggestions() {
               type="button"
               aria-pressed={value === sort}
               onClick={() => setSort(value)}
-              className={cn(
-                "min-h-10 rounded-full border px-4 text-sm font-medium",
-                value === sort
-                  ? "border-foreground bg-foreground text-surface"
-                  : "border-border text-foreground hover:border-primary hover:text-primary",
-              )}
+              className={chipClasses(value === sort)}
             >
               {label}
             </button>

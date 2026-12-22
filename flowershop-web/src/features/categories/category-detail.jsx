@@ -38,8 +38,8 @@ export default function CategoryDetail({ slug, page, initialCategory }) {
   }
 
   return (
-    <article className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6">
-      <nav aria-label="Đường dẫn" className="px-2 text-sm text-muted sm:px-0">
+    <article className="mx-auto w-full max-w-content px-4 pt-5 pb-10 sm:px-6">
+      <nav aria-label="Đường dẫn" className="text-sm text-muted">
         <Link
           href="/categories"
           className="rounded-sm underline underline-offset-4 hover:text-primary"
@@ -53,7 +53,7 @@ export default function CategoryDetail({ slug, page, initialCategory }) {
           {query.data.name}
         </span>
       </nav>
-      <header className="mt-3 rounded-control bg-surface px-4 py-4 sm:px-6">
+      <header className="mt-3">
         <PageTitle>{query.data.name}</PageTitle>
         {query.data.description && (
           <p className="mt-1 text-sm leading-relaxed text-muted sm:text-base">
@@ -61,19 +61,17 @@ export default function CategoryDetail({ slug, page, initialCategory }) {
           </p>
         )}
       </header>
-      <section aria-labelledby="category-products-title" className="mt-4">
+      <section aria-labelledby="category-products-title" className="mt-5">
         <h2 id="category-products-title" className="sr-only">
           Sản phẩm thuộc danh mục
         </h2>
-        <div>
-          <ProductGrid
-            basePath={`/categories/${encodeURIComponent(query.data.slug)}`}
-            criteria={page ? { page } : {}}
-            categoryId={query.data.id}
-            headingLevel="h3"
-            className="sm:grid-cols-3 lg:grid-cols-4"
-          />
-        </div>
+        <ProductGrid
+          basePath={`/categories/${encodeURIComponent(query.data.slug)}`}
+          criteria={page ? { page } : {}}
+          categoryId={query.data.id}
+          headingLevel="h3"
+          className="sm:grid-cols-3 lg:grid-cols-4"
+        />
       </section>
     </article>
   );

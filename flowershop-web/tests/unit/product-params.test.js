@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   buildProductsHref,
   parseProductParams,
-  productFilterSchema,
+  productPriceSchema,
 } from "@/features/products/product-params";
 import { getProductsQueryOptions } from "@/features/products/product-service";
 
 const categoryId = "8a4aa123-9912-4393-b07c-5fd7de454baa";
-const form = { categoryId: "", minPrice: "", maxPrice: "", inStock: false };
+const form = { minPrice: "", maxPrice: "" };
 
 describe("product URL criteria", () => {
   it("round-trips every supported criterion through the URL", () => {
@@ -27,7 +27,7 @@ describe("product URL criteria", () => {
   });
 
   it("omits defaults so the canonical list URL stays clean", () => {
-    expect(buildProductsHref("/products", { ...form, page: 1 })).toBe("/products");
+    expect(buildProductsHref("/products", { ...form, inStock: false, page: 1 })).toBe("/products");
     expect(buildProductsHref("/categories/hoa-hong", { page: 2 })).toBe(
       "/categories/hoa-hong?page=2",
     );
@@ -55,15 +55,15 @@ describe("product URL criteria", () => {
   });
 });
 
-describe("productFilterSchema", () => {
+describe("productPriceSchema", () => {
   it("accepts empty prices and canonicalizes numbers", () => {
-    expect(productFilterSchema.parse(form)).toEqual(form);
-    expect(productFilterSchema.parse({ ...form, minPrice: " 0500 " }).minPrice).toBe("500");
+    expect(productPriceSchema.parse(form)).toEqual(form);
+    expect(productPriceSchema.parse({ ...form, minPrice: " 0500 " }).minPrice).toBe("500");
   });
 
   it("reports invalid prices and an inverted range on the right field", () => {
     const paths = (value) =>
-      productFilterSchema.safeParse({ ...form, ...value }).error.issues.map(({ path }) => path[0]);
+      productPriceSchema.safeParse({ ...form, ...value }).error.issues.map(({ path }) => path[0]);
     expect(paths({ minPrice: "abc" })).toEqual(["minPrice"]);
     expect(paths({ minPrice: "500.000" })).toEqual(["minPrice"]);
     expect(paths({ minPrice: "500", maxPrice: "100" })).toEqual(["maxPrice"]);

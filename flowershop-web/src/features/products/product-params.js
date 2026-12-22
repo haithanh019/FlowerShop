@@ -14,12 +14,10 @@ const priceField = z
   .refine((value) => !value || PRICE.test(value), "Vui lòng nhập số nguyên, ví dụ 500000.")
   .transform((value) => value && String(Number(value)));
 
-export const productFilterSchema = z
+export const productPriceSchema = z
   .object({
-    categoryId: z.string(),
     minPrice: priceField,
     maxPrice: priceField,
-    inStock: z.boolean(),
   })
   .refine(
     ({ minPrice, maxPrice }) => !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice),

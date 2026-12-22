@@ -87,37 +87,44 @@ test("filters and sorts through the URL and restores them on reload and back", a
     ),
   );
   await page.route("**/api/bff/products.list**", (route) => {
-    params = new URL(route.request().url()).searchParams;
+    const current = new URL(route.request().url()).searchParams;
+    // The category chips ask for one product each.
+    if (current.get("$top") !== "1") params = current;
     return fulfill(route, collection([product(1)]));
   });
   await page.goto("/products?q=lan");
-  await page.getByLabel("Danh mục", { exact: true }).selectOption({ label: "Hoa hồng" });
+  await page.getByRole("link", { name: "Hoa hồng" }).click();
+  await expect(page).toHaveURL(/categoryId=/);
   await page.getByLabel("Giá từ (₫)").fill("500000");
   await page.getByLabel("Giá đến (₫)").fill("100000");
   await page.getByRole("button", { name: "Áp dụng" }).click();
   await expect(page.getByText("Giá đến phải lớn hơn hoặc bằng giá từ.")).toBeVisible();
-  await expect(page).toHaveURL("/products?q=lan");
+  await expect(page).not.toHaveURL(/Price/);
   await page.getByLabel("Giá đến (₫)").fill("900000");
-  await page.getByLabel("Chỉ hiện sản phẩm còn hàng").check();
   await page.getByRole("button", { name: "Áp dụng" }).click();
+  await expect(page).toHaveURL(/maxPrice=900000/);
+  await page.getByRole("link", { name: "Còn hàng" }).click();
   await expect(page).toHaveURL(/inStock=true/);
-  await page.getByRole("link", { name: "Giá thấp đến cao" }).click();
+  await page.getByLabel("Sắp xếp sản phẩm").selectOption("Giá thấp đến cao");
   await expect(page).toHaveURL(/sort=price-asc/);
   const filter = `CategoryId eq ${categoryId} and contains(Name,'lan') and Price ge 500000 and Price le 900000 and IsInStock eq true`;
-  await expect.poll(() => params.get("$filter")).toBe(filter);
-  expect(params.get("$orderby")).toBe("Price asc,Id asc");
+  await expect.poll(() => params.get("$orderby")).toBe("Price asc,Id asc");
+  expect(params.get("$filter")).toBe(filter);
   await page.reload();
-  await expect(page.getByLabel("Danh mục", { exact: true })).toHaveValue(categoryId);
+  await expect(page.getByRole("link", { name: "Hoa hồng" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("500000");
-  await expect(page.getByLabel("Chỉ hiện sản phẩm còn hàng")).toBeChecked();
+  await expect(page.getByRole("link", { name: "Còn hàng" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await page.getByRole("link", { name: "Xóa bộ lọc" }).click();
   await expect(page).toHaveURL("/products?q=lan&sort=price-asc");
   await page.goBack();
   await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("500000");
-  await expect(page.getByRole("link", { name: "Giá thấp đến cao" })).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  await expect(page.getByLabel("Sắp xếp sản phẩm")).toHaveValue("price-asc");
 });
 
 test("pages through products with shareable URLs", async ({ page }) => {
@@ -149,6 +156,8 @@ test("open filters fit a 320px viewport and ignore invalid URL values", async ({
   );
   const response = await page.goto("/products?minPrice=abc&sort=x&page=-1&inStock=true");
   expect(response?.status()).toBe(200);
+  await expect(page.getByRole("button", { name: "Áp dụng" })).toBeHidden();
+  await page.getByRole("button", { name: "Bộ lọc 1" }).click();
   await expect(page.getByLabel("Giá từ (₫)")).toHaveValue("");
   await expect(page.getByRole("button", { name: "Áp dụng" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -322,6 +331,8 @@ test("shows an empty product state", async ({ page }) => {
 test("recovers from a backend error after an explicit retry", async ({ page }) => {
   let calls = 0;
   await page.route("**/api/bff/products.list**", (route) => {
+    // The category chips ask for one product each.
+    if (/top=1(&|$)/.test(route.request().url())) return fulfill(route, collection([]));
     calls++;
     return calls === 1
       ? fulfill(route, { status: 502, code: "BACKEND_UNAVAILABLE" }, 502)

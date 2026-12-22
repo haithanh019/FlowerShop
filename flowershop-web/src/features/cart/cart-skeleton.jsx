@@ -5,11 +5,11 @@ export default function CartSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12"
     >
       <div className="grid gap-2 sm:gap-3">
         {[0, 1].map((row) => (
-          <div key={row} className="flex gap-4 rounded-control bg-surface p-3 sm:gap-6 sm:p-5">
+          <div key={row} className="flex gap-4 border-b border-border py-4 sm:gap-6">
             <Skeleton className="aspect-4/5 w-24 shrink-0 sm:w-28" />
             <div className="grid flex-1 content-start gap-3 pt-1">
               <Skeleton className="h-5 w-2/3" />
@@ -19,7 +19,7 @@ export default function CartSkeleton() {
           </div>
         ))}
       </div>
-      <div className="grid gap-4 rounded-control border-t-4 border-primary bg-surface p-5">
+      <div className="grid gap-4 lg:rounded-panel lg:border lg:border-border lg:p-6">
         <Skeleton className="h-6 w-2/3" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-full" />

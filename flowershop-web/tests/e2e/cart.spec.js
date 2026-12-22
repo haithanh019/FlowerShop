@@ -129,7 +129,9 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   const summary = page.getByRole("region", { name: "Đơn hàng của bạn" });
   await expect(summary).toContainText(/Phí giao hàng30\.000\s*₫/);
   await expect(summary).toContainText(/Tổng thanh toán480\.000\s*₫/);
-  await page.getByText("Mã giảm giá của bạn (1)").click();
+  await page.getByRole("button", { name: "Nhập hoặc chọn mã giảm giá" }).click();
+  await expect(page.getByLabel("Nhập mã")).toBeFocused();
+  await expect(page.getByText("Mã giảm giá của bạn (1)")).toBeVisible();
   await page.getByRole("button", { name: "Dùng mã HOA50" }).click();
   await expect(summary).toContainText(/Tổng thanh toán430\.000\s*₫/);
 
@@ -158,7 +160,7 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   await expect(page.getByRole("button", { name: "Hủy đơn hàng" })).toHaveCount(0);
 });
 
-test("buying at once opens the checkout, and its bar stays above the phone navigation", async ({
+test("buying at once opens the checkout, and the phone navigation leaves its place there", async ({
   page,
   context,
 }) => {
@@ -175,8 +177,13 @@ test("buying at once opens the checkout, and its bar stays above the phone navig
   ]) {
     await page.goto(path);
     await expect(control).toBeInViewport({ ratio: 1 });
-    const [box, bar] = await Promise.all([control.boundingBox(), nav.boundingBox()]);
-    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    // Only the cart is a place of the navigation; the checkout has one job.
+    if (path === "/checkout") {
+      await expect(nav).toBeHidden();
+    } else {
+      const [box, bar] = await Promise.all([control.boundingBox(), nav.boundingBox()]);
+      expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,
     );

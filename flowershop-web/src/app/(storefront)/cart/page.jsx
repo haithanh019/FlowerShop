@@ -10,10 +10,10 @@ export default async function CartPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-content px-2 py-4 sm:px-6 sm:py-6"
+      className="mx-auto w-full max-w-content px-4 pt-5 pb-10 sm:px-6 sm:pt-6"
     >
       <CartView accountId={accountId} />
-      <RecentlyViewed className="mt-4 sm:mt-5" />
+      <RecentlyViewed className="mt-8 sm:mt-12" />
     </main>
   );
 }

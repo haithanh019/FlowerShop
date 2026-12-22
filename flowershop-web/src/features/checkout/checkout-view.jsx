@@ -11,6 +11,7 @@ import LoadingState from "@/components/common/loading-state";
 import FormField from "@/components/forms/form-field";
 import Button from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
+import Icon from "@/components/ui/icon";
 import Input from "@/components/ui/input";
 import PageTitle from "@/components/ui/page-title";
 import SectionTitle from "@/components/ui/section-title";
@@ -32,12 +33,11 @@ import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { formatCurrency } from "@/utils/currency";
 
 const FORM_ID = "checkout-form";
-const PANEL_CLASSES = "rounded-control bg-surface p-4 sm:p-6";
 
-function Panel({ id, title, step, className = PANEL_CLASSES, children }) {
+function Panel({ id, title, step, className, children }) {
   return (
     <section aria-labelledby={id} className={className}>
-      <SectionTitle id={id} className="mb-5 flex items-center gap-3">
+      <SectionTitle id={id} className="mb-4 flex items-center gap-3">
         {step && (
           <span
             aria-hidden="true"
@@ -51,6 +51,28 @@ function Panel({ id, title, step, className = PANEL_CLASSES, children }) {
       {children}
     </section>
   );
+}
+
+// Most orders need neither of them, so one line stands for the fields until it is pressed.
+function OptionalFields({ icon, label, children }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <div className="animate-appear py-4">{children}</div>;
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="flex min-h-14 w-full items-center gap-3 text-left text-sm font-medium text-foreground hover:text-primary sm:text-base"
+    >
+      <Icon name={icon} className="size-5 text-primary" />
+      {label}
+      <Icon name="chevron" className="ml-auto size-4 text-muted" />
+    </button>
+  );
+}
+
+// The button is in a bar at the bottom of a phone, far from this message. Stable, so it runs once.
+function scrollToError(message) {
+  message?.scrollIntoView?.({ block: "center" });
 }
 
 function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
@@ -134,8 +156,8 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
   }
 
   return (
-    <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_25rem]">
-      <div className="grid min-w-0 gap-3 sm:gap-4">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-12">
+      <div className="grid min-w-0 gap-6 sm:gap-8">
         <Panel id="checkout-address" step={1} title="Địa chỉ nhận hàng">
           <ShippingAddress
             accountId={accountId}
@@ -149,88 +171,85 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           id={FORM_ID}
           noValidate
           onSubmit={(event) => handleSubmit(submit)(event)}
-          className="grid min-w-0 gap-3 sm:gap-4"
+          className="grid min-w-0 gap-4"
         >
-          <Panel id="checkout-voucher" step={2} title="Mã giảm giá">
-            <div className="grid gap-4">
-              <FormField
-                label="Nhập mã"
-                description="Không bắt buộc."
-                error={errors.voucherCode?.message}
-              >
-                {(field) => (
-                  <div className="flex flex-wrap gap-2">
-                    <Input
-                      {...register("voucherCode", { onChange: () => clearErrors("voucherCode") })}
-                      {...field}
-                      autoComplete="off"
-                      disabled={locked}
-                      className="min-w-0 flex-1 basis-40 uppercase"
-                      onKeyDown={(event) => {
-                        // Enter checks the code here; it must not place the order.
-                        if (event.key !== "Enter") return;
-                        event.preventDefault();
-                        void applyVoucher(typedCode);
-                      }}
-                    />
-                    {applied ? (
-                      <Button
-                        variant="secondary"
-                        disabled={locked}
-                        onClick={() => changeVoucher("")}
-                      >
-                        Bỏ mã
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="secondary"
-                        loading={preview.isPending}
-                        disabled={locked}
-                        onClick={() => void applyVoucher(typedCode)}
-                      >
-                        Áp dụng
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </FormField>
-              {applied && (
-                <p role="status" className="text-sm font-medium text-success">
-                  Đã áp dụng mã {applied.voucherCode}, giảm {formatCurrency(applied.discountAmount)}
-                  .
-                </p>
-              )}
-              <VoucherList
-                accountId={accountId}
-                disabled={locked}
-                onUse={(code) => {
-                  changeVoucher(code);
-                  void applyVoucher(code);
-                }}
-              />
-            </div>
-          </Panel>
-          <Panel id="checkout-payment" step={3} title="Thanh toán và ghi chú">
+          <Panel id="checkout-payment" step={2} title="Cách thanh toán">
             <PaymentMethods
               methods={methods}
               selected={paymentMethod}
               onSelect={setChosenMethod}
               disabled={busy}
             />
-            <FormField
-              label="Ghi chú cho cửa hàng"
-              description="Không bắt buộc."
-              error={errors.note?.message}
-            >
-              {(field) => <Textarea {...register("note")} {...field} disabled={busy} />}
-            </FormField>
           </Panel>
+          <div className="divide-y divide-border border-y border-border max-lg:border-b-0">
+            <OptionalFields icon="tag" label="Nhập hoặc chọn mã giảm giá">
+              <div className="grid gap-4">
+                <FormField label="Nhập mã" error={errors.voucherCode?.message}>
+                  {(field) => (
+                    <div className="flex flex-wrap gap-2">
+                      <Input
+                        {...register("voucherCode", { onChange: () => clearErrors("voucherCode") })}
+                        {...field}
+                        autoComplete="off"
+                        autoFocus
+                        disabled={locked}
+                        className="min-w-0 flex-1 basis-40 uppercase"
+                        onKeyDown={(event) => {
+                          // Enter checks the code here; it must not place the order.
+                          if (event.key !== "Enter") return;
+                          event.preventDefault();
+                          void applyVoucher(typedCode);
+                        }}
+                      />
+                      {applied ? (
+                        <Button
+                          variant="secondary"
+                          disabled={locked}
+                          onClick={() => changeVoucher("")}
+                        >
+                          Bỏ mã
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          loading={preview.isPending}
+                          disabled={locked}
+                          onClick={() => void applyVoucher(typedCode)}
+                        >
+                          Áp dụng
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </FormField>
+                {applied && (
+                  <p role="status" className="text-sm font-medium text-success">
+                    Đã áp dụng mã {applied.voucherCode}, giảm{" "}
+                    {formatCurrency(applied.discountAmount)}.
+                  </p>
+                )}
+                <VoucherList
+                  accountId={accountId}
+                  disabled={locked}
+                  onUse={(code) => {
+                    changeVoucher(code);
+                    void applyVoucher(code);
+                  }}
+                />
+              </div>
+            </OptionalFields>
+            <OptionalFields icon="chat" label="Thêm ghi chú cho cửa hàng">
+              <FormField label="Ghi chú cho cửa hàng" error={errors.note?.message}>
+                {(field) => <Textarea autoFocus {...register("note")} {...field} disabled={busy} />}
+              </FormField>
+            </OptionalFields>
+          </div>
         </form>
       </div>
       <Panel
         id="checkout-summary"
         title="Đơn hàng của bạn"
-        className="rounded-control border-t-4 border-primary bg-surface p-4 sm:p-6 lg:sticky lg:top-24"
+        className="border-t border-border pt-5 lg:sticky lg:top-24 lg:rounded-panel lg:border lg:p-6"
       >
         <ul className="mb-5 grid gap-4 border-b border-border pb-5 text-sm">
           {cart.items.map((item) => (
@@ -270,11 +289,15 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-4 rounded-control bg-danger-soft p-3 text-sm text-danger">
+          <p
+            role="alert"
+            ref={scrollToError}
+            className="mt-4 rounded-control bg-danger-soft p-3 text-sm text-danger"
+          >
             {getSafeErrorMessage(error)}
           </p>
         )}
-        <BuyBar label="Tổng thanh toán" amount={price?.totalAmount} className="md:mt-5">
+        <BuyBar alone label="Tổng thanh toán" amount={price?.totalAmount} className="md:mt-5">
           <Button
             type="submit"
             form={FORM_ID}
@@ -329,7 +352,7 @@ export default function CheckoutView({ accountId }) {
   function renderContent() {
     if (unresolved) {
       return (
-        <section role="alert" className={`grid max-w-2xl gap-4 ${PANEL_CLASSES}`}>
+        <section role="alert" className="grid max-w-2xl gap-4">
           <h2 className="text-lg font-semibold text-foreground">Chưa nhận được kết quả đặt hàng</h2>
           <p className="text-sm text-muted">
             Đơn hàng có thể đã được tạo. Vui lòng không đóng trang này. Khi bạn bấm “Kiểm tra lại”,
@@ -385,7 +408,15 @@ export default function CheckoutView({ accountId }) {
   if (order) return <OrderSuccess accountId={accountId} order={order} />;
   return (
     <>
-      <PageTitle className="mb-3 px-2 sm:mb-4 sm:px-0">Thanh toán</PageTitle>
+      <Link
+        href="/cart"
+        prefetch={false}
+        className="mb-1 inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold text-primary hover:underline"
+      >
+        <Icon name="chevron" className="size-4 rotate-180" />
+        Giỏ hàng
+      </Link>
+      <PageTitle className="mb-5">Thanh toán</PageTitle>
       {renderContent()}
     </>
   );

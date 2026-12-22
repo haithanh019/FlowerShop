@@ -20,7 +20,7 @@ export default function OrderSuccess({ accountId, order }) {
   return (
     <section
       aria-labelledby="order-success-title"
-      className="mx-auto grid max-w-3xl gap-6 rounded-control bg-surface px-4 py-8 sm:px-10 sm:py-10"
+      className="mx-auto grid max-w-3xl gap-6 py-4 sm:py-8"
     >
       <div className="grid justify-items-center gap-4 text-center">
         <span className="grid size-20 place-items-center rounded-full bg-success-soft text-success">

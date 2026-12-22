@@ -19,4 +19,5 @@
 - All amounts come from the Backend. `orders.quote` gives the shipping fee, discount and total, with or without a voucher, and the order button waits for it. The order carries the total on screen (`expectedTotalAmount`); if the real one differs, the Backend refuses with `CHECKOUT_TOTAL_CHANGED` and the page asks for the amounts again. The success view shows the stored amounts.
 - A quote is used only while the typed code and the cart subtotal are the ones it was made for. A typed code that has not been applied blocks the order, so a discount is never silently lost.
 - A quote reserves nothing. Checkout checks the voucher again and can refuse it.
-- Up to 50 available vouchers are listed; other codes can be typed.
+- Up to 50 available vouchers are listed; other codes can be typed. The voucher and the note stand behind one line each until they are needed.
+- On phones the order bar takes the place of the navigation (`BuyBar alone`), and a refusal scrolls into view, because the button is far from the message.

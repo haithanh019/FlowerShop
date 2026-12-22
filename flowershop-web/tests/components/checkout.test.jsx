@@ -79,6 +79,10 @@ const bodies = (key) =>
   fetch.mock.calls
     .filter(([path]) => path.startsWith(`/api/private/${key}`))
     .map(([, init]) => JSON.parse(init.body));
+function voucherInput() {
+  fireEvent.click(screen.getByRole("button", { name: "Nhập hoặc chọn mã giảm giá" }));
+  return screen.getByLabelText("Nhập mã");
+}
 async function readyButton() {
   const button = await screen.findByRole("button", { name: "Đặt hàng" });
   await waitFor(() => {
@@ -95,6 +99,8 @@ it("orders once with the default address, COD and no voucher", async () => {
     /200\.000\s*₫/,
   );
   expect(screen.getByText("Miễn phí")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Thêm ghi chú cho cửa hàng" }));
+  expect(screen.getByLabelText("Ghi chú cho cửa hàng")).toHaveFocus();
   fireEvent.change(screen.getByLabelText("Ghi chú cho cửa hàng"), {
     target: { value: "  Giao buổi sáng  " },
   });
@@ -140,7 +146,7 @@ it("returns to COD when the transfer is no longer offered", async () => {
   await readyButton();
   fireEvent.click(screen.getByRole("radio", { name: "Chuyển khoản ngân hàng" }));
   paymentMethods = [1];
-  const input = screen.getByLabelText("Nhập mã");
+  const input = voucherInput();
   fireEvent.change(input, { target: { value: "HOA10" } });
   fireEvent.keyDown(input, { key: "Enter" });
   expect(await screen.findByText(/Phương thức thanh toán: Tiền mặt/)).toBeInTheDocument();
@@ -153,7 +159,7 @@ it("checks a voucher before the order and shows the Backend total", async () => 
   show();
   const button = await readyButton();
   fireEvent.click(screen.getByRole("radio", { name: /Người nhận 1/ }));
-  const input = screen.getByLabelText("Nhập mã");
+  const input = voucherInput();
   fireEvent.change(input, { target: { value: "hoa10" } });
   fireEvent.click(button);
   expect(await screen.findByText(/Hãy bấm “Áp dụng”/)).toBeInTheDocument();
@@ -177,7 +183,7 @@ it("explains a refused voucher and rejects an invalid code without a request", a
     body.voucherCode ? failure(409, "VOUCHER_EXPIRED") : plainQuote(body);
   show();
   await readyButton();
-  const input = screen.getByLabelText("Nhập mã");
+  const input = voucherInput();
   fireEvent.change(input, { target: { value: "mã lạ" } });
   fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
   expect(await screen.findByText(/Mã chỉ gồm chữ không dấu/)).toBeInTheDocument();
@@ -224,7 +230,7 @@ it("returns to the form with a new request after a refusal", async () => {
 it("asks for the amounts again when the total changed, before another order", async () => {
   show();
   await readyButton();
-  const input = screen.getByLabelText("Nhập mã");
+  const input = voucherInput();
   fireEvent.change(input, { target: { value: "HOA10" } });
   fireEvent.keyDown(input, { key: "Enter" });
   expect(await screen.findByText(/Đã áp dụng mã HOA10/)).toBeInTheDocument();

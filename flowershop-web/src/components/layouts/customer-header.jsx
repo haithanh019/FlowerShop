@@ -18,7 +18,7 @@ import { cn } from "@/utils/cn";
 import { isActivePath } from "@/utils/navigation";
 
 const actionClasses =
-  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-on-accent hover:bg-white/30 xl:[--icon-center:1.125rem]";
+  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm xl:gap-3.5 font-medium text-on-accent hover:bg-white/30 xl:[--icon-center:1.125rem]";
 
 // Words beside the icons where the row has room for them.
 const labelClasses = "max-xl:sr-only";

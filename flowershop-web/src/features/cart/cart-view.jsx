@@ -28,7 +28,7 @@ const COLUMNS =
 function CartRow({ item, disabled, onQuantityChange, onRemove }) {
   const href = `/products/${encodeURIComponent(item.productSlug)}`;
   return (
-    <li className={cn("relative p-4 sm:px-6 sm:py-5", COLUMNS)}>
+    <li className={cn("relative py-4 sm:py-5", COLUMNS)}>
       <div className="flex min-w-0 gap-4">
         {/* The name next to it is the link for the keyboard and for screen readers. */}
         <Link href={href} tabIndex={-1} aria-hidden="true" className="w-22 shrink-0 sm:w-24">
@@ -66,7 +66,7 @@ function CartRow({ item, disabled, onQuantityChange, onRemove }) {
         title="Xóa khỏi giỏ hàng"
         disabled={disabled}
         onClick={onRemove}
-        className="min-w-11 px-0! text-muted hover:text-danger max-sm:absolute max-sm:top-2 max-sm:right-2"
+        className="min-w-11 px-0! text-muted hover:text-danger max-sm:absolute max-sm:top-2 max-sm:-right-3"
       >
         <Icon name="trash" />
       </Button>
@@ -135,12 +135,12 @@ export default function CartView({ accountId }) {
       );
     }
     return (
-      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="rounded-control bg-surface">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div>
           <div
             aria-hidden="true"
             className={cn(
-              "border-b border-border px-6 py-3 text-sm font-medium text-muted max-sm:hidden",
+              "border-b border-border pb-3 text-sm font-medium text-muted max-sm:hidden",
               COLUMNS,
             )}
           >
@@ -162,7 +162,7 @@ export default function CartView({ accountId }) {
         </div>
         <section
           aria-labelledby="cart-summary-title"
-          className="rounded-control border-t-4 border-primary bg-surface p-5 lg:sticky lg:top-24"
+          className="border-t border-border pt-5 lg:sticky lg:top-24 lg:rounded-panel lg:border lg:p-6"
         >
           <SectionTitle id="cart-summary-title">Tóm tắt giỏ hàng</SectionTitle>
           <dl
@@ -203,7 +203,7 @@ export default function CartView({ accountId }) {
 
   return (
     <>
-      <PageTitle ref={titleRef} className="mb-3 px-2 sm:mb-4 sm:px-0">
+      <PageTitle ref={titleRef} className="mb-2 sm:mb-5">
         Giỏ hàng
       </PageTitle>
       {renderCart()}

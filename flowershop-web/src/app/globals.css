@@ -73,21 +73,6 @@
   }
 }
 
-/* Runs fast at first and then waits near the end: nobody knows how long the rest takes. */
-@utility page-progress {
-  transform-origin: left;
-  animation: page-progress 2.5s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
-}
-
-@keyframes page-progress {
-  from {
-    transform: scaleX(0.05);
-  }
-  to {
-    transform: scaleX(0.92);
-  }
-}
-
 /* The cover goes away by itself when the scripts never start, and is not there without them. */
 .page-loader {
   animation: page-loader-limit 0s 8s forwards;

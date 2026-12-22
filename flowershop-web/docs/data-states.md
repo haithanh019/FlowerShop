@@ -2,7 +2,7 @@
 
 ## Opening a page
 
-`PageLoader` in the root layout covers a new or reloaded page until the session is known, no first read is running, and the pictures on the screen and the fonts are there; at most 2.5 seconds. Then the parts keep their own loading states. Moving inside the website shows only a thin line at the top.
+`PageLoader` in the root layout covers a new or reloaded page until the session is known, no first read is running, and the pictures on the screen and the fonts are there; at most 2.5 seconds. Its bar and percentage are the share of these tasks that are finished, counting the page itself; a task that joins later never moves that bar back, and its last task is the look for pictures and fonts, so it is full only when the page is. The thin line shows the share of finished first reads of each later batch; reads that start when others answer can lower it. Then the parts keep their own loading states. Moving inside the website shows only a thin line at the top.
 
 This step adds reusable presentation primitives, not data fetching or business actions.
 The existing Tailwind semantic tokens, Button, ApiError, cn and providers remain unchanged.

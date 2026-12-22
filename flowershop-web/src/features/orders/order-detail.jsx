@@ -38,10 +38,10 @@ export default function OrderDetail({ accountId, orderId }) {
             </ButtonLink>
           )}
           <AskShopButton
-            text={`Shop ơi, mình muốn hỏi về đơn ${order.code}: `}
+            text={`Tiệm ơi, mình muốn hỏi về đơn ${order.code}: `}
             className="justify-self-start"
           >
-            Hỏi shop về đơn này
+            Hỏi tiệm về đơn này
           </AskShopButton>
           {canCancelOrder(order) && (
             <div className="grid justify-items-start gap-2">

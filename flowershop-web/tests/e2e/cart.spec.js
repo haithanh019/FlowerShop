@@ -14,11 +14,11 @@ test("a customer adds a product, changes its quantity and removes it", async ({
   const buy = page.getByRole("group", { name: "Số lượng mua" });
   await buy.getByRole("button", { name: "Tăng số lượng" }).click();
   await expect(buy.getByLabel("Số lượng", { exact: true })).toHaveValue("2");
-  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
-  await expect(page.getByText("Đã thêm vào giỏ hàng.")).toBeVisible();
+  await page.getByRole("button", { name: "Thêm vào giỏ", exact: true }).click();
+  await expect(page.getByText("Đã thêm vào giỏ hàng")).toBeVisible();
   await expect(cartLink).toHaveAccessibleName(/2 sản phẩm/);
 
-  await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
+  await page.getByRole("button", { name: "Xem giỏ hàng" }).click();
   await expect(page).toHaveURL("/cart");
   const items = page.getByRole("main").getByRole("listitem").filter({ hasText: "Đơn giá" });
   const summary = page.getByRole("region", { name: "Tóm tắt giỏ hàng" });
@@ -83,7 +83,7 @@ test("guests are sent to login and administrators cannot buy", async ({ page, co
   await page.goto(productPath);
   await page.getByRole("banner").getByLabel("Tài khoản").click();
   await expect(page.getByRole("link", { name: "Quản trị cửa hàng" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Thêm vào giỏ hàng" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Thêm vào giỏ", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveCount(0);
 });
 
@@ -122,8 +122,8 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   });
 
   await page.goto(productPath);
-  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
-  await page.getByRole("link", { name: "Xem giỏ hàng" }).click();
+  await page.getByRole("button", { name: "Thêm vào giỏ", exact: true }).click();
+  await page.getByRole("button", { name: "Xem giỏ hàng" }).click();
   await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
   await expect(page).toHaveURL("/checkout");
   const summary = page.getByRole("region", { name: "Đơn hàng của bạn" });
@@ -192,8 +192,8 @@ test("a customer pays by bank transfer and returns to a paid order", async ({ pa
     route.fulfill({ contentType: "text/html", body: "<h1>Gateway</h1>" }),
   );
   await page.goto(productPath);
-  await page.getByRole("button", { name: "Thêm vào giỏ hàng" }).click();
-  await expect(page.getByRole("link", { name: "Xem giỏ hàng" })).toBeVisible();
+  await page.getByRole("button", { name: "Thêm vào giỏ", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Xem giỏ hàng" })).toBeVisible();
   await page.goto("/checkout");
   await page.setViewportSize({ width: 320, height: 700 });
   await page.getByRole("radio", { name: "Chuyển khoản ngân hàng" }).check();

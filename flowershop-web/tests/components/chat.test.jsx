@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AskShopButton from "@/features/chat/ask-shop-button";
 import ChatAlerts from "@/features/chat/chat-alerts";
-import ChatButton from "@/features/chat/chat-button";
 import ChatDock from "@/features/chat/chat-dock";
 import { closeChat, getChatPanel, openChat } from "@/features/chat/chat-panel-state";
 import { isNewAlert } from "@/features/chat/chat-seen";
@@ -285,21 +284,13 @@ it("opens the page of the conversation from a popup on the message pages", async
   expect(getChatPanel().open).toBe(false);
 });
 
-function Chat() {
-  return (
-    <>
-      <ChatButton />
-      <ChatDock />
-    </>
-  );
-}
 const button = (name) => screen.findByRole("button", { name });
 
 it("opens the customer's chat in place and gives the focus back", async () => {
   session.role = "Customer";
   answers["chat.unread"] = unread(2, 1, message(2, { fromShop: true }));
   answers["chat.messages"] = { items: [message(2, { fromShop: true })], totalPages: 1 };
-  show(<Chat />);
+  show(<ChatDock />);
   const opener = await button(/^Nhắn tiệm, 2 tin mới/);
   opener.focus();
   fireEvent.click(opener);
@@ -327,7 +318,7 @@ it("lets the shop choose a customer in the panel or go to the message page", asy
     ],
     totalPages: 1,
   };
-  show(<Chat />);
+  show(<ChatDock />);
   fireEvent.click(await button("Tin nhắn"));
   const page = () => screen.getByRole("link", { name: "Mở trang Tin nhắn" });
   expect(page()).toHaveAttribute("href", "/admin/messages");
@@ -346,7 +337,7 @@ it("asks a guest to sign in and to come back to the same page", async () => {
   session = null;
   status = "guest";
   vi.mocked(usePathname).mockReturnValue("/products/hoa-hong");
-  show(<Chat />);
+  show(<ChatDock />);
   fireEvent.click(await button("Nhắn tiệm"));
   expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
     "href",
@@ -357,7 +348,7 @@ it("asks a guest to sign in and to come back to the same page", async () => {
 
 it("is not on the message pages of the shop", () => {
   vi.mocked(usePathname).mockReturnValue(`/admin/messages/${customerId}`);
-  show(<Chat />);
+  show(<ChatDock />);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
@@ -370,7 +361,7 @@ it("gives the focus to the chat button when the control that opened the chat is 
   const page = (link) => (
     <QueryClientProvider client={createQueryClient()}>
       {link && <AskShopButton text="Hỏi: ">Hỏi shop</AskShopButton>}
-      <Chat />
+      <ChatDock />
     </QueryClientProvider>
   );
   const { rerender } = render(page(true));
@@ -389,7 +380,7 @@ it("starts a question from a page and keeps unsent text after closing", async ()
   show(
     <>
       <AskShopButton text="Hỏi về hoa hồng: ">Hỏi shop</AskShopButton>
-      <Chat />
+      <ChatDock />
     </>,
   );
   fireEvent.click(await button("Hỏi shop"));
@@ -419,7 +410,7 @@ it("opens again after signing in with the question of the guest", async () => {
   const guest = render(
     <QueryClientProvider client={createQueryClient()}>
       <AskShopButton text="Hỏi về hoa lan: ">Hỏi shop</AskShopButton>
-      <Chat />
+      <ChatDock />
     </QueryClientProvider>,
   );
   fireEvent.click(await button("Hỏi shop"));
@@ -431,7 +422,7 @@ it("opens again after signing in with the question of the guest", async () => {
   status = "authenticated";
   answers["chat.unread"] = unread(0, 0);
   answers["chat.messages"] = { items: [], totalPages: 0 };
-  show(<Chat />);
+  show(<ChatDock />);
   expect(await screen.findByRole("dialog")).toBeInTheDocument();
   expect(field()).toHaveValue("Hỏi về hoa lan: ");
 });

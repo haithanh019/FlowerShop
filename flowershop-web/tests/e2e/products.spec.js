@@ -209,7 +209,7 @@ test("product detail fits a 320px viewport with long content", async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("switches product images by keyboard and fits 320px", async ({ page }) => {
+test("switches product images by thumbnail and by swiping", async ({ page }) => {
   const rose = product(1);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.route("https://images.example.test/**", (route) =>
@@ -237,11 +237,27 @@ test("switches product images by keyboard and fits 320px", async ({ page }) => {
   const main = page.getByRole("main");
   const first = main.getByRole("img", { name: "Sản phẩm 1 – ảnh 1/6" });
   await expect(first).toBeVisible();
+  // On a phone the picture is square, reaches both edges and carries the way back and the cart.
   const box = await first.boundingBox();
-  expect(Math.abs(box.width * 1.25 - box.height)).toBeLessThan(1);
-  await main.getByRole("button", { name: "Xem ảnh 2" }).focus();
+  expect(box.x).toBe(0);
+  expect(box.width).toBe(320);
+  expect(box.height).toBe(320);
+  await expect(page.getByRole("banner")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Điều hướng di động" })).toBeHidden();
+  await expect(main.getByRole("button", { name: "Quay lại" })).toBeInViewport();
+  await expect(main.getByRole("link", { name: /^Giỏ hàng/ })).toBeInViewport();
+  await expect(main.getByRole("button", { name: "Xem ảnh 2" })).toBeHidden();
+  await first.evaluate((image) => image.closest("ul").scrollTo({ left: 320 }));
+  await expect(main.getByText("2/6", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole("banner")).toBeVisible();
+  await main.getByRole("button", { name: "Xem ảnh 3" }).focus();
   await page.keyboard.press("Enter");
-  await expect(main.getByRole("img", { name: "Sản phẩm 1 – ảnh 2/6" })).toBeVisible();
+  await expect(main.getByRole("img", { name: "Sản phẩm 1 – ảnh 3/6" })).toBeInViewport({
+    ratio: 0.9,
+  });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

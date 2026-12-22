@@ -26,8 +26,9 @@ export default function AdminHeader() {
         </Link>
         <div className="flex flex-wrap items-center sm:gap-2">
           <ChatButton
-            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold text-primary hover:bg-blush sm:px-4 sm:[--icon-center:1.625rem]"
-            labelClassName="max-sm:sr-only"
+            // Wider screens have the button in the corner.
+            className="relative inline-flex size-11 items-center justify-center rounded-full text-primary hover:bg-blush md:hidden"
+            labelClassName="sr-only"
           />
           <ButtonLink href="/" variant="ghost" className="max-sm:px-2!">
             Về cửa hàng

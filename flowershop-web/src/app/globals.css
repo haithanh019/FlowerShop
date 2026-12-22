@@ -105,11 +105,12 @@
   --mobile-nav-height: 3.75rem;
   --storefront-nav-clearance: 0px;
   --buy-bar-clearance: 0px;
+  --buy-bar-inset: 0px;
   --notice-top: calc(0.75rem + env(safe-area-inset-top, 0px));
 }
 
 /* Guests get the chat on the shop pages only, not beside the sign-in form. */
-:root:not(:has(.storefront-shell)) [data-chat-panel="guest"] {
+:root:not(:has(.storefront-shell)) [data-chat="guest"] {
   display: none;
 }
 
@@ -233,5 +234,21 @@
       var(--mobile-nav-height) + 1px + env(safe-area-inset-bottom, 0px)
     );
     scroll-padding-bottom: calc(var(--storefront-nav-clearance) + 0.5rem);
+  }
+
+  /* A buying page on a phone: the buy bar stands at the very bottom instead of the navigation. */
+  :root:has(.storefront-shell [data-buy-bar="alone"]:not(:empty)) {
+    --storefront-nav-clearance: 0px;
+    --buy-bar-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    --buy-bar-inset: env(safe-area-inset-bottom, 0px);
+
+    [data-mobile-navigation] {
+      display: none;
+    }
+  }
+
+  /* The product page starts with its picture, which carries the way back and the cart. */
+  .storefront-shell:has([data-product-page]) > header {
+    display: none;
   }
 }

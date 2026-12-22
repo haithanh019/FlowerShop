@@ -59,10 +59,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderReviews() {
+function renderReviews(reviewCount = 12) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <ProductReviews productId={productId} />
+      <ProductReviews productId={productId} reviewCount={reviewCount} />
     </QueryClientProvider>,
   );
 }
@@ -112,23 +112,11 @@ it("filters by stars, pages the list and returns to page 1 on a new filter", asy
   expect(screen.getByRole("heading", { name: "Tất cả đánh giá" })).toBeVisible();
 });
 
-it("shows one empty state when nobody has reviewed the product", async () => {
-  getSummary = () =>
-    Response.json({
-      ...summary,
-      averageRating: null,
-      reviewCount: 0,
-      threeStarCount: 0,
-      fourStarCount: 0,
-      fiveStarCount: 0,
-    });
-  getPage = () => Response.json(reviewPage([], 1, 0));
-  renderReviews();
-  expect(await screen.findByText("Chưa có đánh giá nào")).toBeVisible();
-  await vi.waitFor(() => {
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-  });
+it("needs one line and no request when nobody has reviewed the product", () => {
+  renderReviews(0);
+  expect(screen.getByText(/^Chưa có đánh giá nào/)).toBeVisible();
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 it("retries the summary and the list independently", async () => {

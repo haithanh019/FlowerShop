@@ -117,6 +117,9 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
     page.getByRole("region", { name: "Trao hoa, gửi yêu thương" }).boundingBox(),
   ]);
   expect(box.x).toBeGreaterThan(content.x + content.width);
+  const chat = await page.getByRole("button", { name: "Nhắn tiệm" }).boundingBox();
+  expect(chat.x).toBeGreaterThan(content.x + content.width);
+  expect(box.y + box.height).toBeLessThan(chat.y);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await links.getByRole("button", { name: "Lên đầu trang" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

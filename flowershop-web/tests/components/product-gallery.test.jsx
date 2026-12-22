@@ -33,20 +33,30 @@ function renderGallery() {
   );
 }
 
-it("starts with the primary image and switches by thumbnail", async () => {
-  fetchMock.mockResolvedValue(Response.json([image(1), image(2, true), image(3)]));
-  renderGallery();
-  expect(screen.getByRole("status")).toHaveTextContent("Đang tải ảnh sản phẩm...");
-  expect(await screen.findByRole("img", { name: "Bó hồng đỏ – ảnh 2/3" })).toHaveAttribute(
-    "src",
-    "https://images.example.test/2.png",
-  );
-  expect(fetchMock.mock.calls[0][0]).toBe(`/api/bff/products.images/${productId}`);
-  const third = screen.getByRole("button", { name: "Xem ảnh 3" });
-  expect(third).toHaveAttribute("aria-pressed", "false");
-  fireEvent.click(third);
-  expect(screen.getByRole("img", { name: "Bó hồng đỏ – ảnh 3/3" })).toBeVisible();
-  expect(third).toHaveAttribute("aria-pressed", "true");
+it("starts with the primary image and scrolls to a chosen one", async () => {
+  // jsdom has no scrolling.
+  const scrollTo = vi.fn();
+  Element.prototype.scrollTo = scrollTo;
+  try {
+    fetchMock.mockResolvedValue(Response.json([image(1), image(2, true), image(3)]));
+    renderGallery();
+    expect(screen.getByRole("status")).toHaveTextContent("Đang tải ảnh sản phẩm...");
+    const first = await screen.findByRole("img", { name: "Bó hồng đỏ – ảnh 1/3" });
+    expect(first).toHaveAttribute("src", "https://images.example.test/2.png");
+    expect(fetchMock.mock.calls[0][0]).toBe(`/api/bff/products.images/${productId}`);
+    const track = first.closest("ul");
+    Object.defineProperty(track, "clientWidth", { value: 100 });
+    const third = screen.getByRole("button", { name: "Xem ảnh 3" });
+    expect(third).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(third);
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 200, behavior: undefined });
+    track.scrollLeft = 200;
+    fireEvent.scroll(track);
+    expect(third).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("3/3")).toBeInTheDocument();
+  } finally {
+    delete Element.prototype.scrollTo;
+  }
 });
 
 it("shows a single image without thumbnails and replaces a broken file", async () => {

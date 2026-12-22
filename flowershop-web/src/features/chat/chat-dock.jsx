@@ -15,6 +15,7 @@ import {
   resumeChat,
   useChatPanel,
 } from "@/features/chat/chat-panel-state";
+import ChatButton from "@/features/chat/chat-button";
 import ChatThread from "@/features/chat/chat-thread";
 import ConversationList from "@/features/chat/conversation-list";
 import { useConversations } from "@/features/chat/use-chat";
@@ -107,10 +108,10 @@ function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
       role="dialog"
       aria-labelledby="chat-panel-title"
       tabIndex={-1}
-      data-chat-panel={accountId ? "member" : "guest"}
+      data-chat-panel
       onKeyDown={closeOnEscape}
       // Below the fixed header and above the bar on phones; globals.css knows both heights.
-      className="fixed right-4 bottom-(--panel-bottom) z-40 flex h-[min(36rem,calc(100dvh-var(--panel-bottom)-var(--notice-top)))] w-96 flex-col overflow-hidden rounded-panel border border-border bg-surface shadow-panel transition-[opacity,translate] duration-(--motion-duration-normal) ease-brand outline-none [--panel-bottom:calc(0.5rem+var(--storefront-nav-clearance))] max-sm:inset-x-2 max-sm:w-auto md:[--panel-bottom:1rem] starting:translate-y-4 starting:opacity-0"
+      className="fixed right-4 bottom-(--panel-bottom) z-40 flex h-[min(36rem,calc(100dvh-var(--panel-bottom)-var(--notice-top)))] w-96 flex-col overflow-hidden rounded-panel border border-border bg-surface shadow-panel transition-[opacity,translate] duration-(--motion-duration-normal) ease-brand outline-none max-sm:inset-x-2 max-sm:w-auto 2xl:right-3 starting:translate-y-4 starting:opacity-0"
     >
       <div className="flex items-center gap-1 bg-primary py-1 pr-1 pl-4 text-white [--color-focus:var(--color-white)]">
         {isShop && customerId && (
@@ -157,7 +158,8 @@ function ChatPanel({ pathname, isShop, accountId, customerId, asked }) {
   );
 }
 
-// Once in the root layout, so that the chat stays open from page to page. ChatButton opens it.
+// Once in the root layout, so that the chat stays open from page to page. The button stays in the
+// corner below the open chat and closes it again. Phones have the button in the bar at the bottom.
 export default function ChatDock() {
   const pathname = usePathname();
   const { session } = useAuth();
@@ -169,14 +171,26 @@ export default function ChatDock() {
     if (buyerId) resumeChat(buyerId);
   }, [buyerId]);
 
-  if (!open || isActivePath(pathname, CHAT_PAGE_PATH)) return null;
+  if (isActivePath(pathname, CHAT_PAGE_PATH)) return null;
   return (
-    <ChatPanel
-      pathname={pathname}
-      isShop={isShop}
-      accountId={session?.accountId}
-      customerId={isShop ? customerId : null}
-      asked={asked}
-    />
+    <div
+      data-chat={session ? "member" : "guest"}
+      className="[--bubble-bottom:1rem] [--panel-bottom:calc(0.5rem+var(--storefront-nav-clearance))] md:[--panel-bottom:calc(var(--bubble-bottom)+4.25rem)] 2xl:[--bubble-bottom:2rem]"
+    >
+      {open && (
+        <ChatPanel
+          pathname={pathname}
+          isShop={isShop}
+          accountId={session?.accountId}
+          customerId={isShop ? customerId : null}
+          asked={asked}
+        />
+      )}
+      <ChatButton
+        className="fixed right-4 bottom-(--bubble-bottom) z-20 grid size-14 animate-appear place-items-center rounded-full bg-primary text-white shadow-panel ring-2 ring-white hover:bg-primary-hover max-md:hidden 2xl:right-3"
+        labelClassName="sr-only"
+        iconClassName="size-7"
+      />
+    </div>
   );
 }

@@ -96,7 +96,9 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 
 ## Image gallery (6.5.8)
 
-- `ProductGallery` reads `products.images` (`GET /api/products/{productId}/images`), keeps the Backend order and starts with the primary image. Thumbnails appear only when there are at least two images.
+- On phones the page starts with the picture: the header and the navigation bar are hidden (`data-product-page`, `data-buy-bar="alone"` in `globals.css`), the way back and the cart lie on the picture, and the buy bar stands at the bottom.
+- Delivery fee, payment and "Hỏi tiệm về sản phẩm này" stand next to the picture. The fees in `constants/shipping.js` are compared with the Backend settings by a test.
+- `ProductGallery` reads `products.images` (`GET /api/products/{productId}/images`), shows the primary image first and the others in the Backend order. The pictures are one row that the browser scrolls: phones swipe and show "1/3", wider screens have thumbnails on the left when there are at least two images.
 - `product-image-service.js` accepts HTTPS URLs only.
 - Images use `next/image` with `unoptimized`: the browser loads the stored URL (Cloudinary) directly, so Next.js is not an image proxy and no host allowlist is needed. Resized Cloudinary variants are a later performance task.
 - No images, or a file that fails to load, shows the decorative artwork. A failed request adds a message and an explicit retry. The product information stays usable in every case.
@@ -106,6 +108,7 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - `src/features/reviews` reads `products.reviewSummary` (average, total, five star counts) and `products.reviews` (10 per page, optional `rating`). Both return published reviews only.
 - Each star row filters the list; pressing it again shows every review. A new filter returns to page 1. The filter and page are component state, not URL parameters.
 - The Backend never exposes the reviewer (`reviewerLabel` is always `Customer`), so every review is shown as "Khách hàng".
+- A product without reviews shows one line and sends no review request.
 - The summary and the list fail and retry independently; neither blocks the product information. Writing a review requires a customer account and a delivered order, and is a later step.
 
 SEO, sitemap and the server lookup of products and categories are described in [seo.md](seo.md).

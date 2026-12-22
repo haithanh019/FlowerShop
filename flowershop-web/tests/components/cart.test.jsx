@@ -38,7 +38,7 @@ const cartOf = (items, subtotal = 200000) => ({
   totalQuantity: items.reduce((sum, { quantity }) => sum + quantity, 0),
   subtotal,
 });
-const product = { id: item(1).productId, isInStock: true };
+const product = { id: item(1).productId, name: "Bó hoa 1", slug: "bo-hoa-1", isInStock: true };
 const failure = (status, code) => Response.json({ status, code }, { status });
 let cart;
 let write;
@@ -174,7 +174,7 @@ it("adds the chosen quantity once and never retries a failed add", async () => {
   show(<AddToCart product={product} />);
   const group = screen.getByRole("group", { name: "Số lượng mua" });
   fireEvent.click(within(group).getByRole("button", { name: "Tăng số lượng" }));
-  const add = screen.getByRole("button", { name: "Thêm vào giỏ hàng" });
+  const add = screen.getByRole("button", { name: "Thêm vào giỏ" });
   fireEvent.click(add);
   fireEvent.click(add);
   expect(await screen.findByRole("alert")).toHaveTextContent(/kiểm tra kết quả trước khi thử lại/);
@@ -182,10 +182,13 @@ it("adds the chosen quantity once and never retries a failed add", async () => {
   expect(JSON.parse(calls("POST")[0][1].body)).toEqual({ productId: product.id, quantity: 2 });
   write = () => new Response(null, { status: 204 });
   fireEvent.click(add);
-  expect(await screen.findByRole("link", { name: "Xem giỏ hàng" })).toHaveAttribute(
-    "href",
-    "/cart",
-  );
+  await waitFor(() => {
+    expect(notify).toHaveBeenCalledWith(
+      "success",
+      "Đã thêm vào giỏ hàng",
+      expect.objectContaining({ description: product.name }),
+    );
+  });
 });
 
 it("buys at once: adds the product, then opens the checkout", async () => {
@@ -204,7 +207,7 @@ it("buys at once: adds the product, then opens the checkout", async () => {
     expect(push).toHaveBeenCalledWith("/checkout");
   });
   expect(calls("POST")).toHaveLength(2);
-  expect(screen.getByRole("button", { name: "Thêm vào giỏ hàng" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Thêm vào giỏ" })).toBeDisabled();
 });
 
 it("offers buying only to customers and only when in stock", () => {
@@ -212,7 +215,7 @@ it("offers buying only to customers and only when in stock", () => {
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
   auth.value = { status: "loading", session: null };
   show(<AddToCart product={product} />);
-  expect(screen.getByRole("button", { name: "Thêm vào giỏ hàng" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Thêm vào giỏ" })).toBeDisabled();
   auth.value = { status: "guest", session: null };
   show(<AddToCart product={product} />);
   expect(screen.getByRole("link", { name: "Đăng nhập để mua hàng" })).toHaveAttribute(

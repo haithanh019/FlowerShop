@@ -39,6 +39,7 @@ export default function MobileNavigation() {
   return (
     <nav
       aria-label="Điều hướng di động"
+      data-mobile-navigation
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom,0px)] md:hidden"
     >
       <ul className="grid h-(--mobile-nav-height) grid-cols-5 *:min-w-0">

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CartPreview from "@/features/cart/cart-preview";
-import ChatButton from "@/features/chat/chat-button";
 import NotificationBell from "@/features/notifications/notification-bell";
 import LogoutButton from "@/features/auth/logout-button";
 import Brand from "@/components/common/brand";
@@ -136,7 +135,7 @@ export default function CustomerHeader() {
             </Button>
           </form>
           <div className="flex items-center gap-1 max-md:contents md:ml-auto lg:ml-0">
-            {/* On a phone the bar at the bottom has the account, the chat and the cart. */}
+            {/* On a phone the bar at the bottom has the account and the cart. */}
             <div className="hidden md:block">
               <AccountMenu />
             </div>
@@ -144,7 +143,6 @@ export default function CustomerHeader() {
               <NotificationBell accountId={session.accountId} className={actionClasses} />
             )}
             <div className="hidden items-center gap-1 md:flex">
-              <ChatButton className={actionClasses} labelClassName={labelClasses} />
               {session?.role === "Customer" ? (
                 <CartPreview accountId={session.accountId}>{cartLink}</CartPreview>
               ) : (

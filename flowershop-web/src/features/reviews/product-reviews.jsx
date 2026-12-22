@@ -161,7 +161,23 @@ function ReviewList({ productId, rating, page, onPageChange }) {
   );
 }
 
-export default function ProductReviews({ productId }) {
+const SECTION_CLASSES = "mt-8 border-t border-border pt-6 sm:mt-12 sm:pt-8";
+const TITLE = <SectionTitle id="product-reviews-title">Đánh giá sản phẩm</SectionTitle>;
+
+// Nothing to read or to filter yet, so one line is enough.
+export default function ProductReviews({ productId, reviewCount }) {
+  if (reviewCount) return <ReviewBrowser productId={productId} />;
+  return (
+    <section aria-labelledby="product-reviews-title" className={SECTION_CLASSES}>
+      {TITLE}
+      <p className="mt-2 text-sm text-muted sm:text-base">
+        Chưa có đánh giá nào. Khách đã mua và nhận hàng có thể viết đánh giá đầu tiên.
+      </p>
+    </section>
+  );
+}
+
+function ReviewBrowser({ productId }) {
   const [{ rating, page }, setView] = useState({ rating: null, page: 1 });
   const listTitle = useRef(null);
 
@@ -172,11 +188,8 @@ export default function ProductReviews({ productId }) {
   }
 
   return (
-    <section
-      aria-labelledby="product-reviews-title"
-      className="mt-4 rounded-control bg-surface p-4 sm:mt-5 sm:p-6"
-    >
-      <SectionTitle id="product-reviews-title">Đánh giá sản phẩm</SectionTitle>
+    <section aria-labelledby="product-reviews-title" className={SECTION_CLASSES}>
+      {TITLE}
       <div className="mt-4">
         <ReviewSummary
           productId={productId}

@@ -23,7 +23,8 @@ function scrollToTop() {
 }
 
 // In the empty space at the right of the content, so it never covers a product or a button.
-// Narrower screens have no such space; there the header has the cart. The open chat takes this place.
+// Narrower screens have no such space; there the header has the cart. The chat button is
+// below, and the open chat takes this place.
 export default function QuickLinks() {
   const scrolled = useSyncExternalStore(subscribe, isScrolled, () => false);
   const isShop = useAuth().session?.role === "Admin";
@@ -31,7 +32,7 @@ export default function QuickLinks() {
   return (
     <nav
       aria-label="Truy cập nhanh"
-      className="fixed right-2 bottom-6 z-10 w-16 rounded-control bg-primary p-1 text-white shadow-panel [--color-focus:var(--color-white)] max-2xl:hidden in-[:root:has([data-chat-panel])]:invisible"
+      className="fixed right-2 bottom-24 z-10 w-16 rounded-control bg-primary p-1 text-white shadow-panel [--color-focus:var(--color-white)] max-2xl:hidden in-[:root:has([data-chat-panel])]:invisible"
     >
       {scrolled && (
         <button type="button" onClick={scrollToTop} className={cn(ITEM_CLASSES, "animate-appear")}>

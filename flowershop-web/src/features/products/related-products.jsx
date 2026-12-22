@@ -17,7 +17,7 @@ export default function RelatedProducts({ product }) {
   if (!items.length) return null;
 
   return (
-    <section aria-labelledby="related-products-title" className="mt-4 sm:mt-5">
+    <section aria-labelledby="related-products-title" className="mt-8 sm:mt-12">
       <SectionTitle id="related-products-title">Sản phẩm cùng danh mục</SectionTitle>
       <ProductTiles
         products={items}

@@ -88,7 +88,7 @@ test("a guest finds the chat on the shop pages and not beside the sign-in form",
   await page.goto("/products");
   await expect(button).toBeVisible();
   await button.click();
-  // The panel stays between the header or the top and the bar at the bottom.
+  // From the tablet width the button is in the corner, before that in the bar at the bottom.
   for (const size of [
     { width: 390, height: 800 },
     { width: 800, height: 900 },
@@ -101,8 +101,11 @@ test("a guest finds the chat on the shop pages and not beside the sign-in form",
         page.getByRole("dialog").boundingBox(),
         page.getByRole("banner").boundingBox(),
       ]);
+      const box = await button.boundingBox();
       expect(panel.y).toBeGreaterThanOrEqual(size.width < 768 ? 0 : header.height);
-      expect(panel.y + panel.height).toBeLessThanOrEqual(size.height);
+      // The button stays in reach below the open chat.
+      expect(panel.y + panel.height).toBeLessThanOrEqual(box.y);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
     }).toPass({ timeout: 5000 });
   }
   await page.setViewportSize({ width: 390, height: 800 });

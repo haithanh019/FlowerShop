@@ -36,16 +36,19 @@ export default function HomeSideBanners() {
         href={href}
         className="group sticky top-23.5 flex h-[min(30rem,calc(100dvh-21rem))] flex-col justify-end overflow-hidden rounded-control p-4 text-white focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes={sizes}
-          className={cn(
-            "object-cover transition-transform duration-500 ease-brand motion-safe:group-hover:scale-105",
-            imageClasses,
-          )}
-        />
+        {/* fill needs a parent that is absolute, fixed or relative, and the link is sticky. */}
+        <span className="absolute inset-0">
+          <Image
+            src={image}
+            alt=""
+            fill
+            sizes={sizes}
+            className={cn(
+              "object-cover transition-transform duration-500 ease-brand motion-safe:group-hover:scale-105",
+              imageClasses,
+            )}
+          />
+        </span>
         <span className="absolute inset-0 bg-linear-to-t from-deep/95 via-deep/60 via-35% to-transparent to-75%" />
         <span className="relative font-display text-2xl leading-tight font-semibold">{title}</span>
         <span className="relative mt-2 text-sm">{text}</span>

@@ -40,9 +40,10 @@ afterEach(() => {
 it("covers the page until every part has its data and shows the finished share", async () => {
   show();
   await pass(1500);
-  // The page has arrived; the read of the part and the look for pictures have not.
-  expect(cover()).toHaveAttribute("aria-valuenow", "33");
-  expect(screen.getByText("Đang tải trang... 33%")).toBeInTheDocument();
+  // The page and the session were done, 2 of 3, before the read of the part was known. The bar
+  // does not go back to 2 of 4 and waits for the read and the look for pictures.
+  expect(cover()).toHaveAttribute("aria-valuenow", "67");
+  expect(screen.getByText("Đang tải trang... 67%")).toBeInTheDocument();
   await act(async () => answer("data"));
   await pass(200);
   await pass(400);

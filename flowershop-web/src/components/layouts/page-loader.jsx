@@ -79,7 +79,8 @@ function useLoadTasks() {
       }
     };
     cache.getAll().forEach(see);
-    return cache.subscribe(({ query }) => see(query));
+    // The cache also reports while another component renders, and React allows no update then.
+    return cache.subscribe(({ query }) => void Promise.resolve(query).then(see));
   }, [client]);
 
   const pending = [...state.tasks.values()].filter((done) => !done).length;

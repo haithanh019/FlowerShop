@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePathname } from "next/navigation";
 import AdminLayout from "@/app/admin/layout";
 import AdminDashboardPage from "@/app/admin/page";
+import AdminBottomBar from "@/components/layouts/admin-bottom-bar";
 import AdminHeader from "@/components/layouts/admin-header";
 import AdminSidebar from "@/components/layouts/admin-sidebar";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
@@ -40,7 +41,7 @@ describe("admin layout", () => {
       "aria-current",
       "page",
     );
-    expect(within(nav).getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Việc cần làm" })).not.toHaveAttribute(
       "aria-current",
     );
   });
@@ -52,32 +53,30 @@ describe("admin layout", () => {
     expect(product).toHaveClass("bg-primary");
     expect(product).not.toHaveAttribute("aria-current");
   });
-  it("closes mobile disclosure on Escape and restores summary focus", () => {
-    render(<AdminSidebar />);
-    const summary = screen.getByText("Menu quản trị");
+  it("keeps the daily work in the phone bar and closes the rest again", () => {
+    vi.mocked(usePathname).mockReturnValue("/admin/vouchers");
+    render(<AdminBottomBar />);
+    const nav = within(screen.getByRole("navigation", { name: "Điều hướng quản trị di động" }));
+    expect(nav.getByRole("link", { name: "Đơn hàng" })).toHaveAttribute("href", "/admin/orders");
+    const summary = nav.getByText("Thêm");
+    expect(summary).toHaveClass("text-primary");
     const disclosure = summary.closest("details");
     disclosure.open = true;
     fireEvent.keyDown(summary, { key: "Escape" });
     expect(disclosure).not.toHaveAttribute("open");
     expect(summary).toHaveFocus();
-  });
-  it("closes the mobile disclosure when a destination is selected", () => {
-    render(<AdminSidebar />);
-    const summary = screen.getByText("Menu quản trị");
-    const disclosure = summary.closest("details");
     disclosure.open = true;
-    const link = within(disclosure).getByText("Đơn hàng");
+    const link = within(disclosure).getByText("Danh mục");
     // Prevent actual browser navigation in jsdom; retain the component click handler.
     link.addEventListener("click", (event) => event.preventDefault(), { once: true });
     fireEvent.click(link);
     expect(disclosure).not.toHaveAttribute("open");
   });
-  it("renders a single main landmark and links to the six sections", async () => {
-    const dashboard = await AdminDashboardPage();
+  it("renders a single main landmark", async () => {
+    const dashboard = await AdminDashboardPage({ searchParams: Promise.resolve({}) });
     render(<AdminLayout>{dashboard}</AdminLayout>);
     expect(screen.getByRole("main")).toHaveAttribute("id", "admin-main-content");
-    expect(screen.getByRole("heading", { level: 1, name: "Tổng quan quản trị" })).toBeVisible();
-    expect(within(screen.getByRole("main")).getAllByRole("listitem")).toHaveLength(6);
+    expect(screen.getByRole("heading", { level: 1, name: "Việc cần làm" })).toBeVisible();
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   });
 });

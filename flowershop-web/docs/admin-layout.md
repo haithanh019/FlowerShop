@@ -23,7 +23,7 @@ At 6.3.7 these read-only layout fixtures were intentionally public for local dev
 
 ## Navigation and accessibility
 
-The dashboard matches exactly; feature routes highlight descendants and use `aria-current=page` only on exact matches. The mobile menu opens over the page (not a modal); Escape closes it and restores focus, and a press outside closes it. Selecting a destination closes it. Keyboard skip navigation targets `#admin-main-content`. Desktop and mobile navigation landmarks are separately named. No fixed bottom bar is present in the admin layout.
+The dashboard matches exactly; feature routes highlight descendants and use `aria-current=page` only on exact matches. The mobile menu opens over the page (not a modal); Escape closes it and restores focus, and a press outside closes it. Selecting a destination closes it. Keyboard skip navigation targets `#admin-main-content`. Desktop and mobile navigation landmarks are separately named. No fixed bottom bar is present in the admin layout (changed below).
 
 ## Verification
 
@@ -36,6 +36,8 @@ npm run verify
 
 New tests: 3 unit, 7 component, 5 Playwright. Expected totals: 291 Vitest, 36 Playwright, 8 separate previously accepted live tests. The tests use no backend data. Full execution is required on the project environment before acceptance.
 
-## Overview (added after 6.14)
+## Work list and phone bar (since 10.7)
 
-`/admin` counts the orders that wait for the shop (`adminOrders.list` with `pageSize=1` for each open status) and lists up to five products for sale with a stock of five or less. There are no revenue figures, because the Backend offers no report for them.
+The sidebar shows from `md` (768px). Phones have `AdminBottomBar`: the four daily pages, and the rest with the logout behind "Thêm".
+
+`/admin?status=1` or `?payment=6` lists the orders of one step, by default the new ones, each with its products, district and the one button that takes it further (`OrderStep`, shared with the order page). The products and address come from `adminOrders.detail` of each listed order. The chips count every step (`adminOrders.list` with `pageSize=1`). The page also lists up to five products for sale with a stock of five or less. There are no revenue figures, because the Backend offers no report for them.

@@ -66,29 +66,34 @@ export default function AdminProductList({ accountId, page, ...filters }) {
                 {items.map((product) => (
                   <li
                     key={product.id}
-                    className="group relative flex items-center gap-4 hover:bg-subtle"
+                    className="group relative flex items-center gap-4 text-sm hover:bg-subtle lg:py-2!"
                   >
-                    <div className="w-14 shrink-0">
-                      <ProductPhoto productId={product.id} />
+                    <div className="w-14 shrink-0 lg:w-10">
+                      <ProductPhoto productId={product.id} sizes="5rem" />
                     </div>
-                    <div className="grid min-w-0 flex-1 gap-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="min-w-0 font-semibold wrap-break-word text-foreground">
-                          <Link
-                            href={`${PATH}/${product.id}`}
-                            prefetch={false}
-                            className="after:absolute after:inset-0 hover:underline"
-                          >
-                            {product.name}
-                          </Link>
-                        </h2>
-                        <Badge variant={product.isActive ? "success" : "neutral"}>
-                          {product.isActive ? "Đang bán" : "Ngừng bán"}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-muted">
-                        {formatCurrency(product.price)} · Tồn kho: {product.stockQuantity}
+                    <div className="grid min-w-0 flex-1 grid-cols-2 items-center gap-x-4 gap-y-1 lg:grid-cols-[minmax(0,1fr)_8rem_7rem_6rem]">
+                      <h2 className="min-w-0 text-base font-semibold wrap-break-word text-foreground max-lg:col-span-2 lg:text-sm">
+                        <Link
+                          href={`${PATH}/${product.id}`}
+                          prefetch={false}
+                          className="after:absolute after:inset-0 hover:underline"
+                        >
+                          {product.name}
+                        </Link>
+                      </h2>
+                      <p className="font-semibold text-foreground lg:justify-self-end">
+                        {formatCurrency(product.price)}
                       </p>
+                      <p className="justify-self-end text-muted">
+                        Tồn kho: {product.stockQuantity}
+                      </p>
+                      {(!product.isActive || product.stockQuantity === 0) && (
+                        <div className="max-lg:col-span-2 lg:justify-self-end">
+                          <Badge variant={product.isActive ? "danger" : "neutral"}>
+                            {product.isActive ? "Hết hàng" : "Ngừng bán"}
+                          </Badge>
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}

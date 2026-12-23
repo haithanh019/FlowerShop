@@ -37,7 +37,7 @@ export default function AdminCategoryList({ accountId, page }) {
   function renderCategory(category) {
     const { id, name, slug, description } = category;
     return (
-      <li key={id}>
+      <li key={id} className="lg:py-3!">
         {editing === id ? (
           <CategoryForm
             category={category}
@@ -90,7 +90,7 @@ export default function AdminCategoryList({ accountId, page }) {
     <>
       <div className="mb-6">
         {editing === "new" ? (
-          <div className="rounded-control bg-surface p-5 sm:p-6">
+          <div className="rounded-panel border border-border bg-surface p-4 sm:p-6">
             <CategoryForm
               onSubmit={(values) => handleSave(undefined, values)}
               onCancel={() => setEditing(null)}

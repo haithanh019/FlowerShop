@@ -14,7 +14,7 @@ test("desktop admin layout exposes all six routes with current page state", asyn
   await page.goto("/admin");
   const nav = desktopNav(page);
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Tổng quan" })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: "Việc cần làm" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -30,45 +30,39 @@ test("desktop admin layout exposes all six routes with current page state", asyn
     await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expect(link).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "Việc cần làm" })).not.toHaveAttribute(
       "aria-current",
       "page",
     );
   }
 });
 
-test("mobile admin disclosure supports keyboard, Escape and navigation", async ({ page }) => {
+test("the phone bar has the daily work and the rest behind Thêm", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/admin");
   await expect(desktopNav(page)).toHaveCount(0);
-  const summary = page.getByText("Menu quản trị", { exact: true });
+  const nav = mobileNav(page);
+  await nav.getByRole("link", { name: "Đơn hàng" }).click();
+  await expect(page).toHaveURL("/admin/orders");
+  await expect(nav.getByRole("link", { name: "Đơn hàng" })).toHaveAttribute("aria-current", "page");
+  const summary = nav.locator("summary");
+  const voucher = nav.getByRole("link", { name: "Voucher" });
   await summary.focus();
   await page.keyboard.press("Enter");
-  await expect(mobileNav(page)).toBeVisible();
+  await expect(voucher).toBeInViewport({ ratio: 1 });
+  await expect(nav.getByRole("button", { name: "Đăng xuất" })).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("Escape");
-  await expect(mobileNav(page)).not.toBeVisible();
+  await expect(voucher).toBeHidden();
   await expect(summary).toBeFocused();
   await page.keyboard.press("Enter");
-  await mobileNav(page).getByRole("link", { name: "Đơn hàng" }).click();
-  await expect(page).toHaveURL("/admin/orders");
-  await expect(mobileNav(page)).not.toBeVisible();
-  await summary.click();
-  await expect(mobileNav(page).getByRole("link", { name: "Đơn hàng" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await voucher.click();
+  await expect(page).toHaveURL("/admin/vouchers");
+  await expect(voucher).toBeHidden();
   // One press outside closes the menu and also reaches what was pressed.
+  await summary.click();
+  await expect(voucher).toBeVisible();
   await page.getByRole("link", { name: "Về cửa hàng" }).click();
   await expect(page).toHaveURL("/");
-});
-
-test("a press outside closes the mobile admin menu", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/admin");
-  await page.getByText("Menu quản trị", { exact: true }).click();
-  await expect(mobileNav(page)).toBeVisible();
-  await page.mouse.click(195, 790);
-  await expect(mobileNav(page)).toBeHidden();
 });
 
 for (const width of [320, 1024]) {
@@ -94,16 +88,13 @@ test("admin and customer layouts remain isolated", async ({ page }) => {
     page.getByRole("navigation", { name: "Điều hướng di động", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("searchbox", { name: "Từ khóa sản phẩm" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Tổng quan quản trị" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Việc cần làm" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Đơn hàng cần xử lý" })).toBeVisible();
-  await expect(
-    page.getByRole("main").getByRole("heading", { level: 2, name: "Voucher" }),
-  ).toBeVisible();
   await page.getByRole("link", { name: "Về cửa hàng" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Điều hướng di động", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Menu quản trị", { exact: true })).toHaveCount(0);
+  await expect(mobileNav(page)).toHaveCount(0);
 });

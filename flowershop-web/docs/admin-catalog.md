@@ -2,7 +2,7 @@
 
 ## Products
 
-- `/admin/products` filters by name, category and state. `/admin/products/new` creates a product, then opens its page, where images can be added.
+- `/admin/products` filters by name, category and state. `/admin/products/new` creates a product. Pictures can be chosen in the same form; they are uploaded one after the other once the product is saved, then its page opens. If an upload fails, the product stays saved and the picture can be added there.
 - The link (slug) is suggested from the name while it is empty. Changing it breaks old links.
 - A product is taken off sale by clearing "Đang bán". The Backend's delete does exactly the same, so the interface has no separate delete button.
 - Stock is set once when the product is created. Later changes only add or take an amount, so that orders placed in the meantime are never overwritten. A product that is not for sale can only receive stock.

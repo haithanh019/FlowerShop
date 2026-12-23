@@ -8,7 +8,7 @@ import { useAdminProduct } from "@/features/admin-products/use-admin-products";
 
 function Section({ title, children }) {
   return (
-    <section className="rounded-control bg-surface p-5">
+    <section className="rounded-panel border border-border bg-surface p-4 sm:p-6">
       <h2 className="mb-3 text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Brand from "@/components/common/brand";
 import ButtonLink from "@/components/ui/button-link";
-import ChatButton from "@/features/chat/chat-button";
 import LogoutButton from "@/features/auth/logout-button";
 
 export default function AdminHeader() {
@@ -25,15 +24,11 @@ export default function AdminHeader() {
           </span>
         </Link>
         <div className="flex flex-wrap items-center sm:gap-2">
-          <ChatButton
-            // Wider screens have the button in the corner.
-            className="relative inline-flex size-11 items-center justify-center rounded-full text-primary hover:bg-blush md:hidden"
-            labelClassName="sr-only"
-          />
           <ButtonLink href="/" variant="ghost" className="max-sm:px-2!">
             Về cửa hàng
           </ButtonLink>
-          <LogoutButton className="max-sm:px-2!" />
+          {/* Phones have it below "Thêm" in the bar at the bottom. */}
+          <LogoutButton className="max-md:hidden" />
         </div>
       </div>
     </header>

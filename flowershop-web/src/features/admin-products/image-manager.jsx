@@ -7,14 +7,10 @@ import QueryState from "@/components/common/query-state";
 import FormField from "@/components/forms/form-field";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import ImageInput, { IMAGE_HINT } from "@/features/admin-products/image-input";
 import { useAdminImages, useChangeImages } from "@/features/admin-products/use-admin-products";
 import { getSafeErrorMessage } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
-
-// Same limits as ProductImageService, which also checks the content of the file.
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 export default function ImageManager({ accountId, productId }) {
   const query = useAdminImages(accountId, productId);
@@ -32,19 +28,10 @@ export default function ImageManager({ accountId, productId }) {
     setBusy(false);
   }
 
-  async function handleUpload(event) {
-    const input = event.currentTarget;
-    const file = input.files[0];
-    if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-      notify("error", "Chỉ nhận ảnh JPG, PNG hoặc WebP, tối đa 5 MB.");
-    } else {
-      const body = new FormData();
-      body.set("file", file);
-      await change({ action: "uploadImage", body }, "Đã thêm hình ảnh.");
-    }
-    // Allows choosing the same file again.
-    input.value = "";
+  function handleUpload([file]) {
+    const body = new FormData();
+    body.set("file", file);
+    return change({ action: "uploadImage", body }, "Đã thêm hình ảnh.");
   }
 
   // The Backend expects every image id, in the new order.
@@ -115,19 +102,9 @@ export default function ImageManager({ accountId, productId }) {
 
   return (
     <div className="grid gap-5">
-      <FormField
-        label="Thêm hình ảnh"
-        description={busy ? "Đang lưu thay đổi..." : "JPG, PNG hoặc WebP, tối đa 5 MB."}
-      >
+      <FormField label="Thêm hình ảnh" description={busy ? "Đang lưu thay đổi..." : IMAGE_HINT}>
         {(field) => (
-          <Input
-            {...field}
-            type="file"
-            className="file:mr-3 file:rounded-full file:border-0 file:bg-blush file:px-4 file:py-1 file:text-sm file:font-semibold file:text-primary"
-            accept={IMAGE_TYPES.join(",")}
-            disabled={busy}
-            onChange={(event) => void handleUpload(event)}
-          />
+          <ImageInput {...field} disabled={busy} onFiles={(files) => void handleUpload(files)} />
         )}
       </FormField>
       <QueryState query={query} label="Đang tải hình ảnh...">

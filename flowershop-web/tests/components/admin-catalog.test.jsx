@@ -127,6 +127,25 @@ it("creates a product with a suggested link and opens it", async () => {
   });
 });
 
+it("shows the chosen pictures and sends them once the product exists", async () => {
+  show(<NewProduct accountId={accountId} />);
+  await screen.findByRole("option", { name: "Hoa hồng" });
+  const files = ["a.png", "b.png"].map((name) => new File([name], name, { type: "image/png" }));
+  fireEvent.change(screen.getByLabelText("Hình ảnh"), { target: { files } });
+  expect(await screen.findByRole("img", { name: "Ảnh 2" })).toBeInTheDocument();
+  press("Bỏ ảnh 1");
+  expect(screen.queryByRole("img", { name: "Ảnh 2" })).not.toBeInTheDocument();
+  type(/^Tên sản phẩm/, "Bánh kem dâu");
+  type(/^Đường dẫn/, "banh-kem-dau");
+  type(/^Giá bán/, "250000");
+  type(/^Danh mục/, category.Id);
+  press("Lưu sản phẩm");
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith(`/admin/products/${id}`));
+  expect(writes()).toHaveLength(2);
+  expect(writes()[1][0]).toContain("adminProducts.uploadImage");
+  expect(writes()[1][1].body.get("file").name).toBe("b.png");
+});
+
 it("updates a product without sending its stock and shows a refused link", async () => {
   write = refuse(409, "PRODUCT_SLUG_EXISTS");
   show(<ProductEditor accountId={accountId} productId={id} />);

@@ -229,7 +229,7 @@
 }
 
 @media (width < 48rem) {
-  :root:has(.storefront-shell) {
+  :root:has(.storefront-shell, .admin-shell) {
     --storefront-nav-clearance: calc(
       var(--mobile-nav-height) + 1px + env(safe-area-inset-bottom, 0px)
     );

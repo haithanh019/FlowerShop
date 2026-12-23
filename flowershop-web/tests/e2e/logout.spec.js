@@ -50,7 +50,7 @@ test("logout in one tab invalidates an open protected page in another tab", asyn
   await other.goto("/admin/products");
   await expect(other.getByRole("heading", { name: "Quản lý sản phẩm", level: 1 })).toBeVisible();
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Tổng quan quản trị", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Việc cần làm", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
   await expect(page).toHaveURL("/");
   await expectLogin(other, "/admin/products");

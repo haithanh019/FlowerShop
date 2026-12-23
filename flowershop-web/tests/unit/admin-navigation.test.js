@@ -7,12 +7,12 @@ describe("admin navigation", () => {
   it("has seven unique immutable admin routes", () => {
     expect(ADMIN_LINKS.map(({ href }) => href)).toEqual([
       "/admin",
-      "/admin/categories",
-      "/admin/products",
       "/admin/orders",
+      "/admin/products",
+      "/admin/messages",
+      "/admin/categories",
       "/admin/vouchers",
       "/admin/reviews",
-      "/admin/messages",
     ]);
     expect(Object.isFrozen(ADMIN_LINKS)).toBe(true);
     expect(ADMIN_LINKS.every(Object.isFrozen)).toBe(true);

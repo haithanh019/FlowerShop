@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AdminOverview from "@/features/admin-dashboard/admin-overview";
 import { createQueryClient } from "@/lib/query/query-client";
@@ -40,28 +40,30 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function show() {
+function show(props) {
   render(
     <QueryClientProvider client={createQueryClient()}>
-      <AdminOverview accountId="10000000-0000-4000-8000-000000000002" />
+      <AdminOverview accountId="10000000-0000-4000-8000-000000000002" {...props} />
     </QueryClientProvider>,
   );
 }
 
-it("counts open orders, links to them and lists products that run out", async () => {
+it("counts open orders, shows the new ones and lists products that run out", async () => {
   show();
-  const orders = within(screen.getByRole("region", { name: "Đơn hàng cần xử lý" }));
-  expect(await orders.findByText("7")).toBeVisible();
-  expect(await orders.findByText("–")).toBeVisible();
-  expect(orders.getByRole("link", { name: "Chờ xác nhận" })).toHaveAttribute(
-    "href",
-    "/admin/orders?status=0",
+  const chips = within(screen.getByRole("navigation", { name: "Chọn việc" }));
+  expect(await chips.findByRole("link", { name: "Chờ xác nhận 7" })).toHaveAttribute(
+    "aria-current",
+    "page",
   );
-  expect(await orders.findByText("23")).toBeVisible();
-  expect(orders.getByRole("link", { name: "Chờ hoàn tiền" })).toHaveAttribute(
+  expect(await chips.findByRole("link", { name: "Đang giao –" })).toHaveAttribute(
     "href",
-    "/admin/orders?payment=6",
+    "/admin?status=3",
   );
+  expect(await chips.findByRole("link", { name: "Chờ hoàn tiền 23" })).toHaveAttribute(
+    "href",
+    "/admin?payment=6",
+  );
+  expect(await screen.findByText("Không còn đơn nào ở bước này")).toBeVisible();
   expect(await screen.findByRole("link", { name: "Bó hồng" })).toHaveAttribute(
     "href",
     `/admin/products/${product.Id}`,
@@ -70,6 +72,20 @@ it("counts open orders, links to them and lists products that run out", async ()
   const path = fetch.mock.calls.find(([url]) => url.includes("adminProducts"))[0];
   expect(new URL(path, "http://localhost").searchParams.get("$filter")).toBe(
     "IsActive eq true and StockQuantity le 5",
+  );
+});
+
+it("opens the view of the address and falls back to the new orders", async () => {
+  show({ payment: 6 });
+  expect(screen.getByRole("link", { name: /^Chờ hoàn tiền/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  cleanup();
+  show({ status: 5 });
+  expect(screen.getByRole("link", { name: /^Chờ xác nhận/ })).toHaveAttribute(
+    "aria-current",
+    "page",
   );
 });
 

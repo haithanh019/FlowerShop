@@ -6,16 +6,11 @@ import ConfirmAction from "@/components/common/confirm-action";
 import QueryState from "@/components/common/query-state";
 import Icon from "@/components/ui/icon";
 import { PAYMENT_STATUS } from "@/constants/enums";
-import {
-  canAdminCancel,
-  getNextStep,
-  needsCodCollection,
-  needsRefund,
-} from "@/features/admin-orders/admin-order-service";
+import { canAdminCancel, needsRefund } from "@/features/admin-orders/admin-order-service";
+import OrderStep from "@/features/admin-orders/order-step";
 import RefundForm from "@/features/admin-orders/refund-form";
 import { useAdminOrder, useChangeOrder } from "@/features/admin-orders/use-admin-orders";
 import OrderContent from "@/features/orders/order-content";
-import { ORDER_STATUS_LABELS } from "@/features/orders/order-labels";
 import { isAwaitingPayment } from "@/features/orders/order-service";
 import { formatCurrency } from "@/utils/currency";
 
@@ -26,7 +21,6 @@ export default function AdminOrderDetail({ accountId, orderId }) {
   const focusTitle = () => titleRef.current?.focus();
 
   function renderActions(order, receivedAmount) {
-    const next = getNextStep(order);
     return (
       <div className="flex flex-wrap gap-3">
         {needsRefund(order) ? (
@@ -51,31 +45,7 @@ export default function AdminOrderDetail({ accountId, orderId }) {
             Khách hàng chưa chuyển khoản. Đơn chỉ được xác nhận sau khi nhận đủ tiền.
           </p>
         )}
-        {needsCodCollection(order) && (
-          <ConfirmAction
-            key="cod"
-            label="Đã thu tiền COD"
-            title="Xác nhận đã thu tiền?"
-            description={`Ghi nhận đã thu ${formatCurrency(order.totalAmount)} tiền mặt. Thao tác này không thể hoàn tác.`}
-            confirmLabel="Đã thu đủ tiền"
-            successMessage="Đã ghi nhận thanh toán."
-            onConfirm={() => mutateAsync({ action: "confirmCod", orderId })}
-            onDone={focusTitle}
-          />
-        )}
-        {next && (
-          <ConfirmAction
-            key={next.status}
-            label={next.label}
-            title={`${next.label}?`}
-            description={`Đơn hàng sẽ chuyển sang "${ORDER_STATUS_LABELS[next.status].label}" và khách hàng nhận được thông báo. Không thể quay lại trạng thái trước.`}
-            successMessage="Đã cập nhật trạng thái đơn hàng."
-            onConfirm={() =>
-              mutateAsync({ action: "updateStatus", orderId, body: { status: next.status } })
-            }
-            onDone={focusTitle}
-          />
-        )}
+        <OrderStep accountId={accountId} order={order} onDone={focusTitle} />
         {canAdminCancel(order) && (
           <ConfirmAction
             key="cancel"

@@ -32,14 +32,14 @@ export default function FilterForm({ path, filters, children }) {
       key={JSON.stringify(filters)}
       role="search"
       onSubmit={handleSubmit}
-      className="mb-3 rounded-control bg-surface sm:mb-4"
+      className="mb-3 rounded-panel border border-border bg-surface sm:mb-4"
     >
       <FilterToggle open={open} onToggle={() => setOpen((value) => !value)} className="sm:hidden">
         {active && <Badge variant="primary">Đang lọc</Badge>}
       </FilterToggle>
       <div
         className={cn(
-          "grid items-end gap-4 p-4 max-sm:border-t max-sm:border-border sm:grid-cols-2 sm:p-5 xl:grid-cols-4",
+          "grid items-end gap-4 p-4 max-sm:border-t max-sm:border-border sm:grid-cols-2 xl:grid-cols-4",
           !open && "max-sm:hidden",
         )}
       >

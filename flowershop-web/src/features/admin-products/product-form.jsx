@@ -19,7 +19,7 @@ import { useAllCategories } from "@/features/categories/use-categories";
 import { setFormErrors } from "@/lib/ui/form-errors";
 import { notify } from "@/lib/ui/notify";
 
-export default function ProductForm({ accountId, product, onSaved }) {
+export default function ProductForm({ accountId, product, onSaved, children }) {
   const { mutateAsync } = useSaveProduct(accountId);
   const categories = useAllCategories();
   const form = useForm({
@@ -39,14 +39,14 @@ export default function ProductForm({ accountId, product, onSaved }) {
       return;
     }
     notify("success", "Đã lưu sản phẩm.");
-    onSaved?.(id);
+    await onSaved?.(id);
   }
 
   return (
     <form noValidate onSubmit={(event) => handleSubmit(submit)(event)}>
       <fieldset
         disabled={isSubmitting}
-        className="grid min-w-0 items-start gap-5 rounded-control bg-surface p-5 sm:grid-cols-2"
+        className="grid min-w-0 items-start gap-5 rounded-panel border border-border bg-surface p-4 sm:grid-cols-2 sm:p-6"
       >
         <legend className="sr-only">Thông tin sản phẩm</legend>
         <NameSlugFields form={form} nameLabel="Tên sản phẩm" path="/products" />
@@ -80,6 +80,7 @@ export default function ProductForm({ accountId, product, onSaved }) {
             {(field) => <Input {...register("stockQuantity")} {...field} inputMode="numeric" />}
           </FormField>
         )}
+        {children}
         <label className="flex min-h-11 items-center gap-2 text-sm font-semibold sm:col-span-2">
           <input type="checkbox" {...register("isActive")} className="size-5 accent-primary" />
           Đang bán (khách hàng nhìn thấy sản phẩm)

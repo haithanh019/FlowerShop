@@ -5,7 +5,7 @@ const customerMobile = (page) =>
   page.getByRole("navigation", { name: "Điều hướng di động", exact: true });
 const adminDesktop = (page) =>
   page.getByRole("navigation", { name: "Điều hướng quản trị", exact: true });
-const adminMenu = (page) => page.getByText("Menu quản trị", { exact: true });
+const adminMobile = (page) => page.getByRole("navigation", { name: "Điều hướng quản trị di động" });
 
 async function expectNoOverflow(page) {
   await expect
@@ -47,15 +47,15 @@ for (const width of [767, 768, 1023, 1024]) {
       await expect(customerMobile(page)).toHaveCount(0);
     }
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expectPageStructure(page, "/admin", "Tổng quan quản trị");
+    await expectPageStructure(page, "/admin", "Việc cần làm");
     await expect(customerMobile(page)).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
-    if (width < 1024) {
-      await expect(adminMenu(page)).toBeVisible();
+    if (width < 768) {
+      await expect(adminMobile(page)).toBeVisible();
       await expect(adminDesktop(page)).toHaveCount(0);
     } else {
       await expect(adminDesktop(page)).toBeVisible();
-      await expect(adminMenu(page)).toBeHidden();
+      await expect(adminMobile(page)).toHaveCount(0);
     }
   });
 }
@@ -101,7 +101,7 @@ test("all six admin routes retain isolated landmarks, metadata and current navig
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const [path, title, label] of [
-    ["/admin", "Tổng quan quản trị", "Tổng quan"],
+    ["/admin", "Việc cần làm", "Việc cần làm"],
     ["/admin/categories", "Quản lý danh mục", "Danh mục"],
     ["/admin/products", "Quản lý sản phẩm", "Sản phẩm"],
     ["/admin/orders", "Quản lý đơn hàng", "Đơn hàng"],

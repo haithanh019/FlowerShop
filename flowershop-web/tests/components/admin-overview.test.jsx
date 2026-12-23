@@ -50,16 +50,13 @@ function show(props) {
 
 it("counts open orders, shows the new ones and lists products that run out", async () => {
   show();
-  const chips = within(screen.getByRole("navigation", { name: "Chọn việc" }));
-  expect(await chips.findByRole("link", { name: "Chờ xác nhận 7" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  expect(await chips.findByRole("link", { name: "Đang giao –" })).toHaveAttribute(
-    "href",
-    "/admin?status=3",
-  );
-  expect(await chips.findByRole("link", { name: "Chờ hoàn tiền 23" })).toHaveAttribute(
+  const tiles = within(screen.getByRole("navigation", { name: "Đơn hàng cần xử lý" }));
+  expect(await tiles.findByText("7")).toBeVisible();
+  expect(await tiles.findByText("–")).toBeVisible();
+  expect(await tiles.findByText("23")).toBeVisible();
+  expect(tiles.getByRole("link", { name: "Chờ xác nhận" })).toHaveAttribute("aria-current", "page");
+  expect(tiles.getByRole("link", { name: "Đang giao" })).toHaveAttribute("href", "/admin?status=3");
+  expect(tiles.getByRole("link", { name: "Chờ hoàn tiền" })).toHaveAttribute(
     "href",
     "/admin?payment=6",
   );
@@ -69,6 +66,8 @@ it("counts open orders, shows the new ones and lists products that run out", asy
     `/admin/products/${product.Id}`,
   );
   expect(screen.getByText("Còn 2")).toBeVisible();
+  const manage = within(screen.getByRole("region", { name: "Quản lý cửa hàng" }));
+  expect(manage.getAllByRole("link")).toHaveLength(6);
   const path = fetch.mock.calls.find(([url]) => url.includes("adminProducts"))[0];
   expect(new URL(path, "http://localhost").searchParams.get("$filter")).toBe(
     "IsActive eq true and StockQuantity le 5",

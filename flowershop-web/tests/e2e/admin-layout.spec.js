@@ -14,7 +14,7 @@ test("desktop admin layout exposes all six routes with current page state", asyn
   await page.goto("/admin");
   const nav = desktopNav(page);
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Việc cần làm" })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: "Tổng quan" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -30,7 +30,7 @@ test("desktop admin layout exposes all six routes with current page state", asyn
     await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expect(link).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Việc cần làm" })).not.toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -88,8 +88,8 @@ test("admin and customer layouts remain isolated", async ({ page }) => {
     page.getByRole("navigation", { name: "Điều hướng di động", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("searchbox", { name: "Từ khóa sản phẩm" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Việc cần làm" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Đơn hàng cần xử lý" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tổng quan quản trị" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Đơn hàng cần xử lý" })).toBeVisible();
   await page.getByRole("link", { name: "Về cửa hàng" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("contentinfo")).toBeVisible();

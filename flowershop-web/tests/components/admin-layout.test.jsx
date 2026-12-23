@@ -41,7 +41,7 @@ describe("admin layout", () => {
       "aria-current",
       "page",
     );
-    expect(within(nav).getByRole("link", { name: "Việc cần làm" })).not.toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute(
       "aria-current",
     );
   });
@@ -76,7 +76,7 @@ describe("admin layout", () => {
     const dashboard = await AdminDashboardPage({ searchParams: Promise.resolve({}) });
     render(<AdminLayout>{dashboard}</AdminLayout>);
     expect(screen.getByRole("main")).toHaveAttribute("id", "admin-main-content");
-    expect(screen.getByRole("heading", { level: 1, name: "Việc cần làm" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Tổng quan quản trị" })).toBeVisible();
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   });
 });

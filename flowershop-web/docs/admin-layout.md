@@ -36,8 +36,8 @@ npm run verify
 
 New tests: 3 unit, 7 component, 5 Playwright. Expected totals: 291 Vitest, 36 Playwright, 8 separate previously accepted live tests. The tests use no backend data. Full execution is required on the project environment before acceptance.
 
-## Work list and phone bar (since 10.7)
+## Overview, work list and phone bar (since 10.7)
 
 The sidebar shows from `md` (768px). Phones have `AdminBottomBar`: the four daily pages, and the rest with the logout behind "Thêm".
 
-`/admin?status=1` or `?payment=6` lists the orders of one step, by default the new ones, each with its products, district and the one button that takes it further (`OrderStep`, shared with the order page). The products and address come from `adminOrders.detail` of each listed order. The chips count every step (`adminOrders.list` with `pageSize=1`). The page also lists up to five products for sale with a stock of five or less. There are no revenue figures, because the Backend offers no report for them.
+`/admin?status=1` or `?payment=6` lists the orders of one step, by default the new ones, each with its products, district and the one button that takes it further (`OrderStep`, shared with the order page). The products and address come from `adminOrders.detail` of each listed order. The number tiles above count every step (`adminOrders.list` with `pageSize=1`) and choose the list. Shortcuts to the six sections close the page. The page also lists up to five products for sale with a stock of five or less. There are no revenue figures, because the Backend offers no report for them.

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import EmptyState from "@/components/common/empty-state";
 import QueryState from "@/components/common/query-state";
 import ButtonLink from "@/components/ui/button-link";
-import ChipRow from "@/components/ui/chip-row";
 import SectionTitle from "@/components/ui/section-title";
 import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from "@/constants/enums";
 import OrderStep from "@/features/admin-orders/order-step";
@@ -16,6 +16,7 @@ import {
 import { PAYMENT_STATUS_LABELS } from "@/features/orders/order-labels";
 import ProductArtwork from "@/features/products/product-artwork";
 import ProductPhoto from "@/features/products/product-photo";
+import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/currency";
 import { formatDateTime } from "@/utils/date-time";
 import { buildListHref } from "@/utils/list-href";
@@ -29,13 +30,40 @@ const VIEWS = [
   { payment: PAYMENT_STATUS.RefundPending, label: "Chờ hoàn tiền" },
 ];
 
-function ViewCount({ accountId, view: { status, payment } }) {
+// A number that also chooses which orders are listed below.
+function ViewTile({ accountId, view: { status, payment, label }, active }) {
   const filter = payment === undefined ? { status } : { paymentStatus: payment };
   const { data, isPending } = useOrderCount(accountId, filter);
   return (
-    <span aria-busy={isPending} className="ml-1.5 font-bold">
-      {data ?? (isPending ? "…" : "–")}
-    </span>
+    <li
+      className={cn(
+        "relative rounded-panel border bg-surface p-4 hover:border-primary",
+        active ? "border-primary ring-1 ring-primary" : "border-border",
+      )}
+    >
+      <Link
+        // The first one is what the page opens with.
+        href={buildListHref("/admin", { status: status || undefined, payment })}
+        prefetch={false}
+        scroll={false}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "text-sm after:absolute after:inset-0",
+          active ? "font-semibold text-primary" : "text-muted",
+        )}
+      >
+        {label}
+      </Link>
+      <p
+        aria-busy={isPending}
+        className={cn(
+          "mt-1 text-3xl font-semibold sm:text-4xl",
+          data ? "text-primary" : "text-muted",
+        )}
+      >
+        {data ?? (isPending ? "…" : "–")}
+      </p>
+    </li>
   );
 }
 
@@ -95,7 +123,8 @@ function OpenOrder({ accountId, summary, onDone }) {
   );
 }
 
-export default function OpenOrders({ accountId, status, payment }) {
+// aside: stands beside the list on wide screens, below it on the others.
+export default function OpenOrders({ accountId, status, payment, aside }) {
   const wanted = payment === undefined ? { status: status ?? VIEWS[0].status } : { payment };
   const view =
     VIEWS.find((value) => value.status === wanted.status && value.payment === wanted.payment) ??
@@ -108,61 +137,63 @@ export default function OpenOrders({ accountId, status, payment }) {
   const titleRef = useRef(null);
 
   return (
-    <section aria-labelledby="open-orders-title" className="min-w-0">
-      <SectionTitle id="open-orders-title" ref={titleRef} className="sr-only">
-        Đơn hàng cần xử lý
-      </SectionTitle>
-      <div className="mb-4 max-md:mx-2">
-        <ChipRow
-          label="Chọn việc"
-          items={VIEWS.map((value) => ({
-            // The first one is what the page opens with.
-            href: buildListHref("/admin", {
-              status: value.status || undefined,
-              payment: value.payment,
-            }),
-            label: (
-              <>
-                {value.label} <ViewCount accountId={accountId} view={value} />
-              </>
-            ),
-            active: value === view,
-          }))}
-        />
+    <>
+      <nav aria-labelledby="open-orders-title">
+        <SectionTitle id="open-orders-title" className="mb-3">
+          Đơn hàng cần xử lý
+        </SectionTitle>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {VIEWS.map((value) => (
+            <ViewTile
+              key={value.label}
+              accountId={accountId}
+              view={value}
+              active={value === view}
+            />
+          ))}
+        </ul>
+      </nav>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-labelledby="work-title" className="min-w-0">
+          <SectionTitle id="work-title" ref={titleRef} className="mb-3">
+            Việc cần làm: {view.label.toLowerCase()}
+          </SectionTitle>
+          <QueryState query={query} label="Đang tải đơn hàng...">
+            {({ items, totalPages }) =>
+              items.length ? (
+                <>
+                  <ul aria-label={view.label} className="grid animate-appear gap-3">
+                    {items.map((summary) => (
+                      <OpenOrder
+                        key={summary.id}
+                        accountId={accountId}
+                        summary={summary}
+                        onDone={() => titleRef.current?.focus()}
+                      />
+                    ))}
+                  </ul>
+                  {totalPages > 1 && (
+                    <ButtonLink
+                      href={buildListHref("/admin/orders", {
+                        status: view.status,
+                        payment: view.payment,
+                      })}
+                      prefetch={false}
+                      variant="secondary"
+                      className="mt-4"
+                    >
+                      Xem tất cả đơn {view.label.toLowerCase()}
+                    </ButtonLink>
+                  )}
+                </>
+              ) : (
+                <EmptyState icon="check" title="Không còn đơn nào ở bước này" description={null} />
+              )
+            }
+          </QueryState>
+        </section>
+        {aside}
       </div>
-      <QueryState query={query} label="Đang tải đơn hàng...">
-        {({ items, totalPages }) =>
-          items.length ? (
-            <>
-              <ul aria-label={view.label} className="grid animate-appear gap-3">
-                {items.map((summary) => (
-                  <OpenOrder
-                    key={summary.id}
-                    accountId={accountId}
-                    summary={summary}
-                    onDone={() => titleRef.current?.focus()}
-                  />
-                ))}
-              </ul>
-              {totalPages > 1 && (
-                <ButtonLink
-                  href={buildListHref("/admin/orders", {
-                    status: view.status,
-                    payment: view.payment,
-                  })}
-                  prefetch={false}
-                  variant="secondary"
-                  className="mt-4"
-                >
-                  Xem tất cả đơn {view.label.toLowerCase()}
-                </ButtonLink>
-              )}
-            </>
-          ) : (
-            <EmptyState icon="check" title="Không còn đơn nào ở bước này" description={null} />
-          )
-        }
-      </QueryState>
-    </section>
+    </>
   );
 }

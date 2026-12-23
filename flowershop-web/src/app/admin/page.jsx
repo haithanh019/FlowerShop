@@ -8,7 +8,7 @@ export default async function AdminDashboardPage({ searchParams }) {
   const accountId = await requireRouteRole("/admin");
   const { status, payment } = await searchParams;
   return (
-    <AdminPage title="Việc cần làm">
+    <AdminPage title="Tổng quan quản trị">
       <AdminOverview
         accountId={accountId}
         status={parseChoice(status, ORDER_STATUS)}

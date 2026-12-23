@@ -3,6 +3,9 @@
 import Link from "next/link";
 import QueryState from "@/components/common/query-state";
 import Badge from "@/components/ui/badge";
+import Icon from "@/components/ui/icon";
+import SectionTitle from "@/components/ui/section-title";
+import { ADMIN_LINKS } from "@/constants/admin-navigation";
 import OpenOrders from "@/features/admin-dashboard/open-orders";
 import { LOW_STOCK } from "@/features/admin-products/admin-product-service";
 import { useLowStock } from "@/features/admin-products/use-admin-products";
@@ -56,9 +59,34 @@ function LowStock({ accountId }) {
 
 export default function AdminOverview({ accountId, status, payment }) {
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <OpenOrders accountId={accountId} status={status} payment={payment} />
-      <LowStock accountId={accountId} />
+    <div className="grid gap-8">
+      <OpenOrders
+        accountId={accountId}
+        status={status}
+        payment={payment}
+        aside={<LowStock accountId={accountId} />}
+      />
+      <section aria-labelledby="manage-title">
+        <SectionTitle id="manage-title" className="mb-3">
+          Quản lý cửa hàng
+        </SectionTitle>
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+          {ADMIN_LINKS.slice(1).map(({ href, label, description, icon }) => (
+            <li
+              key={href}
+              className="relative rounded-panel border border-border bg-surface p-4 hover:border-primary sm:p-5"
+            >
+              <Icon name={icon} className="mb-3 size-6 text-primary" />
+              <h3 className="font-semibold text-foreground">
+                <Link href={href} prefetch={false} className="after:absolute after:inset-0">
+                  {label}
+                </Link>
+              </h3>
+              <p className="mt-1 text-sm text-muted">{description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

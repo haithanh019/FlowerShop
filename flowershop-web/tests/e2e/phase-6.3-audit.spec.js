@@ -47,7 +47,7 @@ for (const width of [767, 768, 1023, 1024]) {
       await expect(customerMobile(page)).toHaveCount(0);
     }
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expectPageStructure(page, "/admin", "Việc cần làm");
+    await expectPageStructure(page, "/admin", "Tổng quan quản trị");
     await expect(customerMobile(page)).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     if (width < 768) {
@@ -101,7 +101,7 @@ test("all six admin routes retain isolated landmarks, metadata and current navig
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const [path, title, label] of [
-    ["/admin", "Việc cần làm", "Việc cần làm"],
+    ["/admin", "Tổng quan quản trị", "Tổng quan"],
     ["/admin/categories", "Quản lý danh mục", "Danh mục"],
     ["/admin/products", "Quản lý sản phẩm", "Sản phẩm"],
     ["/admin/orders", "Quản lý đơn hàng", "Đơn hàng"],

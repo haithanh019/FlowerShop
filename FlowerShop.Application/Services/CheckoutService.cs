@@ -21,6 +21,7 @@ public sealed class CheckoutService(
     ICheckoutPricingService pricingService,
     IVoucherUsageWriteRepository voucherUsage,
     CheckoutVoucherRollout rollout,
+    ShippingPolicy shipping,
     OnlinePaymentSettings onlinePayments)
     : ICheckoutService
 {
@@ -99,10 +100,12 @@ public sealed class CheckoutService(
                 if (voucherCode is not null && !rollout.Enabled)
                     throw new BusinessException(BusinessErrorType.Conflict, "CHECKOUT_VOUCHER_NOT_ENABLED");
 
-                // 2. Verify address ownership.
+                // 2. Verify address ownership and the delivery area.
                 var address = await unitOfWork.GetRepository<UserAddress>().GetByAsync(
                     x => x.Id == dto.ShippingAddressId && x.UserId == userId, cancellationToken: ct)
                     ?? throw new BusinessException(BusinessErrorType.NotFound, "SHIPPING_ADDRESS_NOT_FOUND");
+                if (!shipping.DeliversTo(address.Province, address.CountryCode))
+                    throw new BusinessException(BusinessErrorType.Conflict, "SHIPPING_AREA_NOT_SUPPORTED");
 
                 // 3. Find the user's cart.
                 var cart = await unitOfWork.GetRepository<Cart>().GetByAsync(

@@ -33,6 +33,7 @@ Reviewed baseline: develop, 2026-12-01. Scope: application startup, browser inte
 | EmailSettings__FromAddress | optional sender, defaults to SmtpUser |
 | Telegram__BotToken, Telegram__ChatId | notices for the shop's staff, both or none: token from BotFather and the number of one private group with the bot in it. Notices hold the order code, total, status and an admin link, never names, phone numbers or addresses |
 | Proxy__TrustedAddresses__0, Proxy__TrustedAddresses__1, … | addresses or networks of the website's servers, e.g. 10.0.0.4 or 10.0.0.0/24. Required for deployment. Only they may name the customer's address in X-Forwarded-For; the sign-in limits count per address. Development trusts the local computer |
+| Shipping__Province | the only province with delivery, by its name before the merger of 2025. appsettings.json has Tỉnh Quảng Bình; an empty value stops the start |
 | Shipping__Fee | delivery fee, whole VND; 0 for free delivery. appsettings.json has the shop's fee, 30000 |
 | Shipping__Tiers__0__From, Shipping__Tiers__0__Fee, … | lower fees for larger orders, by the subtotal before the discount. appsettings.json has 15000 from 500000 and 0 from 1000000. Each tier needs a higher From and a lower Fee than the one before. Edit the list in appsettings.json; an override from the environment replaces single values, not the whole list |
 | Cors__AllowedOrigins__0 | https://shop.example.invalid (optional for same-origin) |

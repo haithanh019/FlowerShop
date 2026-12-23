@@ -140,6 +140,23 @@ public sealed class VoucherPricingPolicyTests
         Expect("VOUCHER_CONFIGURATION_INVALID", () => Evaluate(voucher, 100m));
     }
 
+    [Theory]
+    [InlineData("Tỉnh Quảng Bình", "VN", true)]
+    [InlineData(" quảng bình ", "vn", true)]
+    [InlineData("Quang Binh", "VN", true)]
+    [InlineData("tinh Quang Binh", "VN", true)]
+    [InlineData("Tỉnh Quảng Trị", "VN", false)]
+    [InlineData("Tỉnh Quảng Ninh", "VN", false)]
+    [InlineData("Thành phố Hồ Chí Minh", "VN", false)]
+    [InlineData("Tỉnh Quảng Bình", "US", false)]
+    public void Delivery_ShouldBeLimitedToTheProvinceOfTheShop(string province, string country, bool expected)
+    {
+        var shipping = new ShippingPolicy(30000m) { Province = "Tỉnh Quảng Bình" };
+        Assert.Equal(expected, shipping.DeliversTo(province, country));
+        Assert.Equal(expected, shipping.DeliversTo(province.Normalize(System.Text.NormalizationForm.FormD), country));
+        Assert.True(new ShippingPolicy(30000m).DeliversTo(province, country));
+    }
+
     [Fact]
     public void Subtotal_ShouldValidateEveryLineAndRejectOverflow()
     {

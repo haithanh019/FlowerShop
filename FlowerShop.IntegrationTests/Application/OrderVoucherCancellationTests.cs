@@ -181,7 +181,7 @@ public sealed class OrderVoucherCancellationTests
         Assert.True(sp.GetRequiredService<CheckoutVoucherRollout>().Enabled);
         var service = new CheckoutService(sp.GetRequiredService<IUnitOfWork>(),
             sp.GetRequiredService<IProductStockRepository>(), sp.GetRequiredService<ICheckoutPricingService>(),
-            sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true), sp.GetRequiredService<ShippingPolicy>(),
             sp.GetRequiredService<OnlinePaymentSettings>());
         return await service.CheckoutAsync(s.Customer.Id, new CheckoutRequestDto
         {

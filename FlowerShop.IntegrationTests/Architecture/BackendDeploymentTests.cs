@@ -93,6 +93,7 @@ public sealed class BackendDeploymentTests
     [InlineData("WebApp:BaseUrl", "http://shop.example.invalid")]
     [InlineData("WebApp:BaseUrl", "https://shop.example.invalid/orders")]
     [InlineData("Shipping:Fee", null)]
+    [InlineData("Shipping:Province", " ")]
     [InlineData("Shipping:Fee", "30.000")]
     [InlineData("Shipping:Fee", "-1")]
     [InlineData("Shipping:Tiers:0:From", "0")]
@@ -186,6 +187,7 @@ public sealed class BackendDeploymentTests
             ["Telegram:BotToken"] = "1:test-only",
             ["Telegram:ChatId"] = "-1001",
             ["Proxy:TrustedAddresses:0"] = "10.0.0.4",
+            ["Shipping:Province"] = "Tỉnh Quảng Bình",
             ["Shipping:Fee"] = "30000",
             ["Shipping:Tiers:0:From"] = "500000",
             ["Shipping:Tiers:0:Fee"] = "15000",

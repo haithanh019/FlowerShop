@@ -275,6 +275,39 @@ public sealed class CheckoutPricingIntegrationTests
     }
 
     [Fact]
+    public async Task CheckoutHttp_ShouldRefuseAnAddressOutsideTheDeliveryArea()
+    {
+        await WithDatabaseAsync(async s =>
+        {
+            using var host = s.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+                services.Replace(ServiceDescriptor.Singleton(new ShippingPolicy(0m) { Province = "Tỉnh Quảng Bình" }))));
+            using var client = host.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost")
+            });
+            using var login = await client.PostAsJsonAsync("/api/auth/login",
+                new LoginDto { Email = s.Customer.Email, Password = Password });
+            var token = Assert.IsType<LoginResponseDto>(await login.Content.ReadFromJsonAsync<LoginResponseDto>());
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+            const string route = "/api/orders/checkout";
+            var request = VoucherRequest(s);
+
+            using (var refused = await client.PostAsJsonAsync(route, request))
+            {
+                Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+                var problem = Assert.IsType<ProblemDetails>(await refused.Content.ReadFromJsonAsync<ProblemDetails>());
+                Assert.Equal("SHIPPING_AREA_NOT_SUPPORTED", problem.Detail);
+            }
+            await AssertUnredeemedAsync(s);
+
+            await s.Db.UserAddresses.Where(x => x.Id == request.ShippingAddressId)
+                .ExecuteUpdateAsync(x => x.SetProperty(a => a.Province, "Quảng Bình"));
+            using var created = await client.PostAsJsonAsync(route, request);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        });
+    }
+
+    [Fact]
     public async Task QuoteHttp_ShouldMatchCheckoutAndRefuseAnotherTotal()
     {
         await WithDatabaseAsync(async s =>
@@ -472,7 +505,7 @@ public sealed class CheckoutPricingIntegrationTests
         uow, services.GetRequiredService<IProductStockRepository>(),
         services.GetRequiredService<ICheckoutPricingService>(),
         services.GetRequiredService<IVoucherUsageWriteRepository>(),
-        new CheckoutVoucherRollout(true),
+        new CheckoutVoucherRollout(true), services.GetRequiredService<ShippingPolicy>(),
         services.GetRequiredService<OnlinePaymentSettings>());
 
     private static async Task<CheckoutResultDto> RunRedemptionAsync(TestState s, CheckoutRequestDto request)

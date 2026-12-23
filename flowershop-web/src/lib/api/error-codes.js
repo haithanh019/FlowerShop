@@ -3,6 +3,8 @@ export const ERROR_CODES = Object.freeze({
   CART_EMPTY: "Giỏ hàng đang trống.",
   CART_PRODUCT_UNAVAILABLE: "Giỏ hàng có sản phẩm không còn bán. Vui lòng kiểm tra lại giỏ hàng.",
   SHIPPING_ADDRESS_NOT_FOUND: "Địa chỉ nhận hàng không còn tồn tại. Vui lòng chọn địa chỉ khác.",
+  SHIPPING_AREA_NOT_SUPPORTED:
+    "Tiệm chỉ giao hàng trong tỉnh Quảng Bình cũ. Vui lòng chọn địa chỉ khác.",
   CHECKOUT_TOTAL_CHANGED: "Tổng tiền vừa thay đổi. Vui lòng xem lại trước khi đặt hàng.",
   CHECKOUT_VOUCHER_NOT_ENABLED: "Cửa hàng đang tạm ngừng nhận mã giảm giá.",
   VOUCHER_NOT_FOUND: "Không tìm thấy mã giảm giá này.",
@@ -101,6 +103,7 @@ const BACKEND_CODE_STATUS = Object.freeze({
   CART_EMPTY: 409,
   CART_PRODUCT_UNAVAILABLE: 409,
   SHIPPING_ADDRESS_NOT_FOUND: 404,
+  SHIPPING_AREA_NOT_SUPPORTED: 409,
   CHECKOUT_TOTAL_CHANGED: 409,
   CHECKOUT_VOUCHER_NOT_ENABLED: 409,
   VOUCHER_NOT_FOUND: 404,

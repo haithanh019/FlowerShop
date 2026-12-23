@@ -1,7 +1,8 @@
 import Badge from "@/components/ui/badge";
-import { HOME_COUNTRY } from "@/features/addresses/address.schema";
+import { HOME_COUNTRY, isDeliverable } from "@/features/addresses/address.schema";
 
-export default function AddressDetails({ address }) {
+// An old order keeps its address without the mark: the delivery area may have been larger then.
+export default function AddressDetails({ address, showArea = false }) {
   const { addressLine, ward, district, province, postalCode, countryCode } = address;
   return (
     <div className="min-w-0 text-sm wrap-break-word text-muted">
@@ -9,6 +10,9 @@ export default function AddressDetails({ address }) {
         <span className="font-semibold text-foreground">{address.recipientName}</span>
         <span>{address.recipientPhone}</span>
         {address.isDefault && <Badge variant="success">Mặc định</Badge>}
+        {showArea && !isDeliverable(address) && (
+          <Badge variant="warning">Ngoài khu vực giao hàng</Badge>
+        )}
       </p>
       <p className="mt-1">
         {[

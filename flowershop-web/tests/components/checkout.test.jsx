@@ -7,14 +7,14 @@ import { createQueryClient } from "@/lib/query/query-client";
 const accountId = "10000000-0000-4000-8000-000000000001";
 vi.mock("@/providers/auth-provider", () => ({ useAuth: () => ({ refreshSession: vi.fn() }) }));
 
-const address = (number, isDefault) => ({
+const address = (number, isDefault, province = "Tỉnh Quảng Bình") => ({
   addressId: `2000000${number}-0000-4000-8000-000000000001`,
   recipientName: `Người nhận ${number}`,
   recipientPhone: "0912345678",
   addressLine: `${number} Lê Lợi`,
   ward: "Bến Nghé",
   district: "Quận 1",
-  province: "TP. Hồ Chí Minh",
+  province,
   countryCode: "VN",
   postalCode: null,
   isDefault,
@@ -118,6 +118,29 @@ it("orders once with the default address, COD and no voucher", async () => {
       expectedTotalAmount: 200000,
     },
   ]);
+});
+
+it("offers only addresses in the delivery area", async () => {
+  const outside = address(2, true, "Tỉnh Quảng Trị");
+  responses["addresses.list"] = () => Response.json([address(1, false, "Quảng Bình"), outside]);
+  show();
+  const button = await readyButton();
+  expect(
+    screen.getByRole("radio", { name: /Người nhận 2.*Ngoài khu vực giao hàng/ }),
+  ).toBeDisabled();
+  expect(screen.getByRole("radio", { name: /Người nhận 1/ })).toBeChecked();
+  fireEvent.click(button);
+  await screen.findByText("FS-TEST");
+  expect(bodies("orders.checkout")[0].shippingAddressId).toBe(address(1).addressId);
+});
+
+it("does not order without an address in the delivery area", async () => {
+  responses["addresses.list"] = () => Response.json([address(1, true, "TP. Hồ Chí Minh")]);
+  show();
+  expect(
+    await screen.findByText(/Hãy thêm địa chỉ nhận hàng trong tỉnh Quảng Bình cũ/),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Đặt hàng" })).toBeDisabled();
 });
 
 it("orders with a bank transfer and then offers the payment page", async () => {
@@ -274,7 +297,7 @@ it("blocks the order without an address or with an unavailable item", async () =
       subtotal: 0,
     });
   show();
-  expect(await screen.findByText("Hãy thêm địa chỉ nhận hàng để đặt hàng.")).toBeInTheDocument();
+  expect(await screen.findByText(/Hãy thêm địa chỉ nhận hàng/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "sửa giỏ hàng" })).toHaveAttribute("href", "/cart");
   expect(screen.getByRole("button", { name: "Đặt hàng" })).toBeDisabled();
 });

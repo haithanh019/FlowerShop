@@ -82,7 +82,7 @@ export default function AddressBook({ accountId }) {
       <>
         <div className="flex gap-3">
           <Icon name="truck" className="size-6 text-primary" />
-          <AddressDetails address={address} />
+          <AddressDetails address={address} showArea />
         </div>
         <div
           role="group"

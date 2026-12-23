@@ -119,7 +119,13 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
   expect(box.x).toBeGreaterThan(content.x + content.width);
   const chat = await page.getByRole("button", { name: "Nhắn tiệm" }).boundingBox();
   expect(chat.x).toBeGreaterThan(content.x + content.width);
-  expect(box.y + box.height).toBeLessThan(chat.y);
+  const facebook = page.getByRole("link", { name: /^Facebook của tiệm/ });
+  await expect(facebook).toHaveAttribute("href", "https://www.facebook.com/my.hong.8383");
+  await expect(facebook).toHaveAttribute("target", "_blank");
+  const corner = await facebook.boundingBox();
+  expect(corner.x).toBeGreaterThan(content.x + content.width);
+  expect(box.y + box.height).toBeLessThan(corner.y);
+  expect(corner.y + corner.height).toBeLessThan(chat.y);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await links.getByRole("button", { name: "Lên đầu trang" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
@@ -176,4 +182,15 @@ test("auth and global not-found routes do not inherit storefront footer or mobil
       )
       .toMatch(/^0(?:px)?$/);
   }
+});
+
+test("the Facebook button stays above the bars of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const facebook = page.getByRole("link", { name: /^Facebook của tiệm/ });
+  const bar = page.getByRole("navigation", { name: "Điều hướng di động" });
+  const [button, navigation] = await Promise.all([facebook.boundingBox(), bar.boundingBox()]);
+  expect(button.y + button.height).toBeLessThan(navigation.y);
+  await bar.getByRole("button", { name: "Nhắn tiệm" }).click();
+  await expect(facebook).toBeHidden();
 });

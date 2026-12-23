@@ -1,3 +1,4 @@
+import { DELIVERY_PROVINCE } from "@/constants/shipping";
 import { fetchJson } from "@/lib/api/fetch-json";
 import { isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { slugify } from "@/utils/text";
@@ -43,3 +44,7 @@ export function findArea(areas, name) {
   const similar = areas.filter((area) => shortName(area.name) === shortName(name));
   return similar.length === 1 ? similar[0] : undefined;
 }
+
+export const isDeliveryProvince = (name) => Boolean(findArea([{ name: DELIVERY_PROVINCE }], name));
+
+export const onlyDeliveryProvince = (areas) => areas.filter(({ name }) => isDeliveryProvince(name));

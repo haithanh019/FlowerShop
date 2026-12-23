@@ -2,6 +2,9 @@ import Link from "next/link";
 import { FOOTER_LINKS, SUPPORT_LINKS } from "@/constants/navigation";
 import { SITE } from "@/constants/site";
 
+const CONTACT_CLASSES =
+  "inline-flex min-h-11 items-center font-semibold text-white hover:underline";
+
 function FooterLinks({ title, links }) {
   return (
     <nav aria-label={title}>
@@ -39,6 +42,22 @@ export default function CustomerFooter() {
             <p className="max-w-sm text-sm">
               Trao hoa, gửi yêu thương. Hoa tươi và bánh ngon của {SITE.name}.
             </p>
+            <address className="flex flex-wrap gap-x-5 text-sm not-italic">
+              <a href={`tel:${SITE.phone}`} className={CONTACT_CLASSES}>
+                Gọi {SITE.phoneLabel}
+              </a>
+              <a href={SITE.mapUrl} target="_blank" rel="noreferrer" className={CONTACT_CLASSES}>
+                Xem đường đi trên Google Maps
+              </a>
+              <a
+                href={SITE.facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={CONTACT_CLASSES}
+              >
+                Facebook
+              </a>
+            </address>
           </div>
           <FooterLinks title="Khám phá cửa hàng" links={FOOTER_LINKS} />
           <FooterLinks title="Thông tin và hỗ trợ" links={SUPPORT_LINKS} />

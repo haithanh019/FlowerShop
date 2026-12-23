@@ -9,6 +9,10 @@
 - A 400, 404 or 409 means that no order was created, so the form is available again.
 - The request is kept in the page only. After a reload the customer can look in [order history](orders.md).
 
+## Delivery area
+
+The shop delivers only in the former province Quảng Bình (`Shipping:Province` in the Backend, `DELIVERY_PROVINCE` here; a unit test compares them). An older address elsewhere is shown but cannot be chosen, and the Backend refuses it with `SHIPPING_AREA_NOT_SUPPORTED`.
+
 ## Bank transfer
 
 - The order is saved first and keeps its stock until `payment.expiresAt`. The customer then opens the payOS page with “Thanh toán ngay”, here or later on the [order page](orders.md).

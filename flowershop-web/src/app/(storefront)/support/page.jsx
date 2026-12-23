@@ -12,7 +12,7 @@ export const metadata = {
 
 const LINK_CLASSES = "font-semibold text-primary underline underline-offset-4";
 
-// Describe only what the storefront does today. Contact details wait for the shop owner.
+// Describe only what the storefront does today.
 const SECTIONS = [
   {
     title: "Tìm sản phẩm phù hợp",
@@ -45,7 +45,20 @@ const SECTIONS = [
     content: (
       <>
         Đăng nhập và <OpenChatButton className={LINK_CLASSES}>nhắn tin cho cửa hàng</OpenChatButton>
-        . Khi cửa hàng trả lời, bạn nhận được thông báo ngay trên trang đang xem.
+        . Khi cửa hàng trả lời, bạn nhận được thông báo ngay trên trang đang xem. Bạn cũng có thể
+        gọi{" "}
+        <a href={`tel:${SITE.phone}`} className={LINK_CLASSES}>
+          {SITE.phoneLabel}
+        </a>
+        , nhắn qua{" "}
+        <a href={SITE.facebookUrl} target="_blank" rel="noreferrer" className={LINK_CLASSES}>
+          Facebook của tiệm
+        </a>{" "}
+        hoặc{" "}
+        <a href={SITE.mapUrl} target="_blank" rel="noreferrer" className={LINK_CLASSES}>
+          xem đường đến tiệm trên Google Maps
+        </a>
+        .
       </>
     ),
   },

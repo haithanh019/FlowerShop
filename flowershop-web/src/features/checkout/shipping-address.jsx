@@ -8,6 +8,7 @@ import Button from "@/components/ui/button";
 import { CHOICE_CLASSES } from "@/components/ui/control-styles";
 import AddressDetails from "@/features/addresses/address-details";
 import AddressForm from "@/features/addresses/address-form";
+import { isDeliverable } from "@/features/addresses/address.schema";
 
 export default function ShippingAddress({ accountId, query, selectedId, onSelect, disabled }) {
   const [adding, setAdding] = useState(false);
@@ -40,10 +41,11 @@ export default function ShippingAddress({ accountId, query, selectedId, onSelect
                 name="shippingAddressId"
                 value={address.id}
                 checked={address.id === selectedId}
+                disabled={!isDeliverable(address)}
                 onChange={() => onSelect(address.id)}
                 className="mt-0.5 size-5 shrink-0 accent-primary"
               />
-              <AddressDetails address={address} />
+              <AddressDetails address={address} showArea />
             </label>
           ))}
         </fieldset>

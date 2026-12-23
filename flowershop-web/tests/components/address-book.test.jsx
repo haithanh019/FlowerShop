@@ -17,9 +17,9 @@ const address = (number, overrides = {}) => ({
   recipientName: `Người nhận ${number}`,
   recipientPhone: "0912 345 678",
   addressLine: `${number} Lê Lợi`,
-  ward: "Bến Nghé",
-  district: "Quận 1",
-  province: "TP. Hồ Chí Minh",
+  ward: "Hải Đình",
+  district: "Đồng Hới",
+  province: "Quảng Bình",
   countryCode: "VN",
   postalCode: null,
   isDefault: number === 1,
@@ -30,16 +30,18 @@ const address = (number, overrides = {}) => ({
 const failure = (status, code, fields) => Response.json({ status, code, fields }, { status });
 const AREAS = {
   "/api/provinces": [
-    { code: 48, name: "Thành phố Đà Nẵng" },
-    { code: 79, name: "Thành phố Hồ Chí Minh" },
+    { code: 44, name: "Tỉnh Quảng Bình" },
+    { code: 45, name: "Tỉnh Quảng Trị" },
   ],
-  "/api/provinces?province=79": [{ code: 760, name: "Quận 1" }],
-  "/api/provinces?province=48": [{ code: 492, name: "Quận Hải Châu" }],
-  "/api/provinces?district=760": [
-    { code: 26740, name: "Phường Bến Nghé" },
-    { code: 26737, name: "Phường Đa Kao" },
+  "/api/provinces?province=44": [
+    { code: 450, name: "Thành Phố Đồng Hới" },
+    { code: 455, name: "Huyện Bố Trạch" },
   ],
-  "/api/provinces?district=492": [{ code: 20236, name: "Phường Hải Châu I" }],
+  "/api/provinces?district=450": [
+    { code: 1, name: "Phường Hải Đình" },
+    { code: 2, name: "Phường Đồng Phú" },
+  ],
+  "/api/provinces?district=455": [{ code: 3, name: "Xã Sơn Trạch" }],
 };
 const PROFILE = {
   userId: accountId,
@@ -110,6 +112,7 @@ it("applies the Backend limits and normalizes optional values", () => {
     { ward: "a".repeat(101) },
     { countryCode: "VNM" },
     { postalCode: "1".repeat(21) },
+    { province: "Tỉnh Quảng Trị" },
     { isDefault: true },
   ]) {
     expect(addressSchema.safeParse({ ...valid, ...change }).success).toBe(false);
@@ -123,26 +126,26 @@ it("rejects malformed address responses", () => {
 });
 
 it("sends an edit without default or id fields, then reads the list again", async () => {
-  write = () => Response.json(address(2, { ward: "Phường Đa Kao" }));
+  write = () => Response.json(address(2, { ward: "Phường Đồng Phú" }));
   renderBook();
   fireEvent.click(within(await actions(2)).getByRole("button", { name: "Sửa" }));
   expect(screen.getByLabelText(/^Tên người nhận/)).toHaveValue("Người nhận 2");
   // A name written by hand is found in the list.
   await waitFor(() => {
-    expect(field("Phường/Xã")).toHaveDisplayValue("Phường Bến Nghé");
+    expect(field("Phường/Xã")).toHaveDisplayValue("Phường Hải Đình");
   });
-  fireEvent.change(field("Phường/Xã"), { target: { value: "Phường Đa Kao" } });
-  list = [address(1), address(2, { ward: "Phường Đa Kao" })];
+  fireEvent.change(field("Phường/Xã"), { target: { value: "Phường Đồng Phú" } });
+  list = [address(1), address(2, { ward: "Phường Đồng Phú" })];
   fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
   expect(
-    await screen.findByText(/2 Lê Lợi, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh$/),
+    await screen.findByText(/2 Lê Lợi, Phường Đồng Phú, Đồng Hới, Quảng Bình$/),
   ).toBeInTheDocument();
   const [path, init] = calls("PUT")[0];
   expect(path).toBe(`/api/private/addresses.update/${address(2).addressId}`);
   const body = JSON.parse(init.body);
   expect(body).toMatchObject({
-    ward: "Phường Đa Kao",
-    province: "TP. Hồ Chí Minh",
+    ward: "Phường Đồng Phú",
+    province: "Quảng Bình",
     postalCode: null,
   });
   expect(body).not.toHaveProperty("isDefault");
@@ -203,37 +206,30 @@ it("fills a new address from the profile and narrows the areas step by step", as
     expect(field("Tên người nhận")).toHaveValue("Nguyễn An");
   });
   expect(field("Điện thoại người nhận")).toHaveValue("0987 654 321");
+  // The shop delivers in one province only, so it is chosen from the start.
   await waitFor(() => {
-    expect(field("Tỉnh/Thành phố")).toBeEnabled();
+    expect(options("Quận/Huyện")).toContain("Thành Phố Đồng Hới");
   });
-  expect(field("Quận/Huyện")).toBeDisabled();
-  expect(options("Quận/Huyện")).toEqual(["Chọn tỉnh/thành phố trước"]);
-
-  fireEvent.change(field("Tỉnh/Thành phố"), { target: { value: "Thành phố Hồ Chí Minh" } });
-  await waitFor(() => {
-    expect(options("Quận/Huyện")).toContain("Quận 1");
-  });
-  fireEvent.change(field("Quận/Huyện"), { target: { value: "Quận 1" } });
-  await waitFor(() => {
-    expect(options("Phường/Xã")).toContain("Phường Đa Kao");
-  });
-  fireEvent.change(field("Phường/Xã"), { target: { value: "Phường Đa Kao" } });
-
-  // Another province starts again below it.
-  fireEvent.change(field("Tỉnh/Thành phố"), { target: { value: "Thành phố Đà Nẵng" } });
-  await waitFor(() => {
-    expect(options("Quận/Huyện")).toEqual(["Chọn quận/huyện", "Quận Hải Châu"]);
-  });
-  expect(field("Quận/Huyện")).toHaveValue("");
+  expect(options("Tỉnh/Thành phố")).toEqual(["Chọn tỉnh/thành phố", "Tỉnh Quảng Bình"]);
+  expect(field("Tỉnh/Thành phố")).toHaveValue("Tỉnh Quảng Bình");
   expect(field("Phường/Xã")).toBeDisabled();
-  fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
-  expect(await screen.findByText("Vui lòng chọn quận/huyện.")).toBeInTheDocument();
-  expect(calls("POST")).toHaveLength(0);
-  fireEvent.change(field("Quận/Huyện"), { target: { value: "Quận Hải Châu" } });
+  expect(options("Phường/Xã")).toEqual(["Chọn quận/huyện trước"]);
+  fireEvent.change(field("Quận/Huyện"), { target: { value: "Thành Phố Đồng Hới" } });
   await waitFor(() => {
-    expect(options("Phường/Xã")).toContain("Phường Hải Châu I");
+    expect(options("Phường/Xã")).toContain("Phường Đồng Phú");
   });
-  fireEvent.change(field("Phường/Xã"), { target: { value: "Phường Hải Châu I" } });
+  fireEvent.change(field("Phường/Xã"), { target: { value: "Phường Đồng Phú" } });
+
+  // Another district starts again below it.
+  fireEvent.change(field("Quận/Huyện"), { target: { value: "Huyện Bố Trạch" } });
+  await waitFor(() => {
+    expect(options("Phường/Xã")).toEqual(["Chọn phường/xã", "Xã Sơn Trạch"]);
+  });
+  expect(field("Phường/Xã")).toHaveValue("");
+  fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
+  expect(await screen.findByText("Vui lòng chọn phường/xã.")).toBeInTheDocument();
+  expect(calls("POST")).toHaveLength(0);
+  fireEvent.change(field("Phường/Xã"), { target: { value: "Xã Sơn Trạch" } });
   fireEvent.change(field("Số nhà"), { target: { value: "12 Bạch Đằng" } });
   fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
   await waitFor(() => {
@@ -243,12 +239,34 @@ it("fills a new address from the profile and narrows the areas step by step", as
     recipientName: "Nguyễn An",
     recipientPhone: "0987 654 321",
     addressLine: "12 Bạch Đằng",
-    ward: "Phường Hải Châu I",
-    district: "Quận Hải Châu",
-    province: "Thành phố Đà Nẵng",
+    ward: "Xã Sơn Trạch",
+    district: "Huyện Bố Trạch",
+    province: "Tỉnh Quảng Bình",
     countryCode: "VN",
     postalCode: null,
   });
+});
+
+it("marks an address outside the area and saves it only in the delivery province", async () => {
+  list = [address(1, { ward: "Phường 1", district: "Đông Hà", province: "Tỉnh Quảng Trị" })];
+  write = () => Response.json(address(1));
+  renderBook();
+  const group = await actions(1);
+  expect(screen.getByText("Ngoài khu vực giao hàng")).toBeInTheDocument();
+  fireEvent.click(within(group).getByRole("button", { name: "Sửa" }));
+  await waitFor(() => {
+    expect(options("Tỉnh/Thành phố")).toContain("Tỉnh Quảng Bình");
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
+  expect(
+    await screen.findByText("Tiệm chỉ giao hàng trong tỉnh Quảng Bình cũ."),
+  ).toBeInTheDocument();
+  expect(calls("PUT")).toHaveLength(0);
+  fireEvent.change(field("Tỉnh/Thành phố"), { target: { value: "Tỉnh Quảng Bình" } });
+  await waitFor(() => {
+    expect(options("Quận/Huyện")).toContain("Huyện Bố Trạch");
+  });
+  expect(field("Quận/Huyện")).toHaveValue("");
 });
 
 it("turns the lists into text fields when the names cannot be read", async () => {

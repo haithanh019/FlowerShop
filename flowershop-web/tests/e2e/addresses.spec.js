@@ -15,15 +15,15 @@ async function saveForm(page, values) {
 }
 const place = {
   "Điện thoại người nhận": "0912 345 678",
-  "Tỉnh/Thành phố": "Thành phố Hồ Chí Minh",
-  "Quận/Huyện": "Quận 1",
-  "Phường/Xã": "Phường Bến Nghé",
+  "Tỉnh/Thành phố": "Tỉnh Quảng Bình",
+  "Quận/Huyện": "Thành phố Đồng Hới",
+  "Phường/Xã": "Phường Hải Đình",
 };
 const areaLabels = ["Tỉnh/Thành phố", "Quận/Huyện", "Phường/Xã"];
 const AREAS = {
-  "": [{ code: 79, name: "Thành phố Hồ Chí Minh" }],
-  "?province=79": [{ code: 760, name: "Quận 1" }],
-  "?district=760": [{ code: 26740, name: "Phường Bến Nghé" }],
+  "": [{ code: 44, name: "Tỉnh Quảng Bình" }],
+  "?province=44": [{ code: 450, name: "Thành phố Đồng Hới" }],
+  "?district=450": [{ code: 18859, name: "Phường Hải Đình" }],
 };
 
 test("a customer adds, edits, promotes and removes addresses", async ({ page, context }) => {
@@ -56,7 +56,7 @@ test("a customer adds, edits, promotes and removes addresses", async ({ page, co
   await items.nth(1).getByRole("button", { name: "Sửa" }).click();
   await saveForm(page, { "Số nhà": "3 Nguyễn Huệ" });
   await expect(items.nth(1)).toContainText(
-    "3 Nguyễn Huệ, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh",
+    "3 Nguyễn Huệ, Phường Hải Đình, Thành phố Đồng Hới, Tỉnh Quảng Bình",
   );
 
   await items.nth(1).getByRole("button", { name: "Đặt làm mặc định" }).click();

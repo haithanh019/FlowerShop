@@ -17,6 +17,8 @@ import PageTitle from "@/components/ui/page-title";
 import SectionTitle from "@/components/ui/section-title";
 import Textarea from "@/components/ui/textarea";
 import { PAYMENT_METHOD } from "@/constants/enums";
+import { DELIVERY_AREA } from "@/constants/shipping";
+import { isDeliverable } from "@/features/addresses/address.schema";
 import { useAddresses } from "@/features/addresses/use-addresses";
 import CartSkeleton from "@/features/cart/cart-skeleton";
 import { useCart } from "@/features/cart/use-cart";
@@ -107,10 +109,11 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
     ? chosenMethod
     : PAYMENT_METHOD.CashOnDelivery;
   const locked = busy || preview.isPending;
+  const deliverable = addresses.data?.filter(isDeliverable) ?? [];
   const address =
-    addresses.data?.find(({ id }) => id === chosenId) ??
-    addresses.data?.find(({ isDefault }) => isDefault) ??
-    addresses.data?.[0];
+    deliverable.find(({ id }) => id === chosenId) ??
+    deliverable.find(({ isDefault }) => isDefault) ??
+    deliverable[0];
 
   async function applyVoucher(code) {
     if (locked) return;
@@ -310,7 +313,9 @@ function CheckoutFields({ accountId, cart, busy, error, onOrder }) {
           </Button>
         </BuyBar>
         {addresses.data && !address && (
-          <p className="mt-2 text-sm text-muted">Hãy thêm địa chỉ nhận hàng để đặt hàng.</p>
+          <p className="mt-2 text-sm text-muted">
+            Hãy thêm địa chỉ nhận hàng trong {DELIVERY_AREA} để đặt hàng.
+          </p>
         )}
       </Panel>
     </div>

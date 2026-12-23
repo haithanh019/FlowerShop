@@ -18,7 +18,7 @@ import RelatedProducts from "@/features/products/related-products";
 import { useProductBySlug } from "@/features/products/use-products";
 import ProductReviews from "@/features/reviews/product-reviews";
 import Skeleton from "@/components/ui/skeleton";
-import { FREE_SHIPPING_FROM, MAX_SHIPPING_FEE } from "@/constants/shipping";
+import { DELIVERY_AREA, FREE_SHIPPING_FROM, MAX_SHIPPING_FEE } from "@/constants/shipping";
 import { formatCurrency } from "@/utils/currency";
 
 // Secondary data: the product stays usable while the category loads or when it fails.
@@ -83,8 +83,8 @@ function BuyingFacts({ product }) {
       <li className="flex min-h-12 items-center gap-3 py-2">
         <Icon name="truck" className="size-5 text-primary" />
         <span>
-          Phí giao tối đa {formatCurrency(MAX_SHIPPING_FEE)}, miễn phí từ{" "}
-          {formatCurrency(FREE_SHIPPING_FROM)}
+          Chỉ giao trong {DELIVERY_AREA}. Phí giao tối đa {formatCurrency(MAX_SHIPPING_FEE)}, miễn
+          phí từ {formatCurrency(FREE_SHIPPING_FROM)}
         </span>
       </li>
       <li className="flex min-h-12 items-center gap-3 py-2">

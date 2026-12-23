@@ -1,12 +1,12 @@
 # 6.3.6 — Customer Footer & Mobile Navigation
 
-Storefront Layout composes Header, page content, Footer and a fixed mobile bar. Auth and global 404 keep their own layouts. `FOOTER_LINKS` reuses the three storefront links and adds Cart; `SUPPORT_LINKS` points to actual local placeholder pages. No contact details, commercial policies, cart counts or account state are invented. Replace the placeholders with approved content during feature development.
+Storefront Layout composes Header, page content, Footer and a fixed mobile bar. Auth and global 404 keep their own layouts. `FOOTER_LINKS` reuses the three storefront links and adds Cart; `SUPPORT_LINKS` points to actual local placeholder pages. No commercial policies, cart counts or account state are invented. Replace the placeholders with approved content during feature development.
 
 ## Responsive behavior
 
 Below Tailwind `md` (48rem), the bar is fixed at the bottom with Trang chủ, Sản phẩm, Nhắn tiệm (opens the chat in place), Giỏ hàng with its count, and Tài khoản, which stays marked on the orders, reviews and notifications. An administrator gets Quản trị instead of Tài khoản. Signing out on a phone is at the end of `/account`. Its 3.75rem row, top border and `env(safe-area-inset-bottom, 0px)` are reserved in Storefront Layout through `--storefront-nav-clearance`. The same root-scoped variable sets scroll padding. At `md` and above, and on non-storefront routes, the clearance is zero. Safe area behavior on actual iOS devices requires later device validation. No viewport restrictions or forced zoom disabling.
 
-Native links have accessible text, decorative SVG icons and exact-page `aria-current`. Nested paths are visually highlighted without a false current-page claim. Footer navigation landmarks have distinct accessible names. Header behavior is unchanged. The footer deliberately omits unapproved phone, email, addresses, legal commitments and opening hours.
+Native links have accessible text, decorative SVG icons and exact-page `aria-current`. Nested paths are visually highlighted without a false current-page claim. Footer navigation landmarks have distinct accessible names. Header behavior is unchanged. The footer shows the phone number, the map link and the Facebook page of the shop from `SITE`, and deliberately omits unapproved email, addresses, legal commitments and opening hours.
 
 ## Verification
 

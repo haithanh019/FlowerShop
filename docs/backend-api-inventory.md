@@ -1,6 +1,6 @@
 # FlowerShop API inventory — 5.13.5
 
-Reviewed action inventory: 77 REST + 6 OData = 83. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
+Reviewed action inventory: 78 REST + 6 OData = 84. Framework discovery endpoints (OpenAPI and OData metadata/service document) are not counted. The manifest is a handoff baseline, not an OpenAPI document. Success codes are for valid business requests. All paths are relative to the API origin. GUID placeholders must be substituted.
 
 | Method | Path | Role | Body | Success | Response | Query |
 |---|---|---|---|---|---|---|
@@ -38,6 +38,7 @@ Reviewed action inventory: 77 REST + 6 OData = 83. Framework discovery endpoints
 | PUT | `/api/categories/{id}` | Admin | UpdateCategoryDto | 200 | CategoryODataDto | — |
 | DELETE | `/api/categories/{id}` | Admin | — | 204 | — | — |
 | GET | `/api/admin/orders` | Admin | — | 200 | AdminOrderPageDto | status, paymentStatus, customerUserId, orderCodeKeyword, page, pageSize |
+| GET | `/api/admin/orders/revenue` | Admin | — | 200 | AdminRevenueDto | — |
 | GET | `/api/admin/orders/{orderId}` | Admin | — | 200 | AdminOrderDetailDto | — |
 | POST | `/api/orders/{orderId}/cancel` | Customer | — | 200 | OrderStatusUpdateResultDto | — |
 | POST | `/api/products/{productId}/images` | Admin | multipart:file | 201 | ProductImageDto | — |

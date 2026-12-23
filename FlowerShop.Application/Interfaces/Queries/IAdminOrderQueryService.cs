@@ -15,6 +15,10 @@ public interface IAdminOrderQueryService
         int pageSize = 10,
         CancellationToken cancellationToken = default);
 
+    Task<AdminRevenueDto> GetRevenueAsync(
+        Guid adminUserId,
+        CancellationToken cancellationToken = default);
+
     Task<AdminOrderDetailDto> GetDetailAsync(
         Guid adminUserId,
         Guid orderId,

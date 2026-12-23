@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using FlowerShop.Application.Common.Exceptions;
+using FlowerShop.Application.Common.Messaging;
 using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Queries;
 using FlowerShop.Application.Interfaces.Services;
@@ -11,7 +12,8 @@ namespace FlowerShop.Application.Queries;
 
 public sealed class AdminOrderQueryService(
     IAdminOrderReadRepository orders,
-    IUserAccessService userAccessService)
+    IUserAccessService userAccessService,
+    TimeProvider timeProvider)
     : IAdminOrderQueryService
 {
     public async Task<AdminOrderPageDto> GetPageAsync(
@@ -103,6 +105,52 @@ public sealed class AdminOrderQueryService(
             pageSize,
             totalCount,
             totalPages);
+    }
+
+    public async Task<AdminRevenueDto> GetRevenueAsync(
+        Guid adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureAdminAsync(
+            adminUserId, cancellationToken);
+
+        // The days of the shop, not of UTC.
+        var offset = MailTemplate.VietnamOffset;
+        var today = DateOnly.FromDateTime(
+            timeProvider.GetUtcNow().UtcDateTime + offset);
+        var month = new DateOnly(today.Year, today.Month, 1);
+        var firstDay = today.AddDays(-29);
+
+        DateTime StartUtc(DateOnly day) =>
+            day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) - offset;
+
+        // On the 31st the month starts one day before the 30 days.
+        var paid = await orders.GetRevenueByDayAsync(
+            StartUtc(month < firstDay ? month : firstDay),
+            StartUtc(today.AddDays(1)),
+            offset,
+            cancellationToken);
+
+        RevenueTotalDto Since(DateOnly day)
+        {
+            var days = paid.Where(x => x.Date >= day).ToArray();
+            return new RevenueTotalDto(
+                days.Sum(x => x.Amount),
+                days.Sum(x => x.OrderCount));
+        }
+
+        var byDate = paid.ToDictionary(x => x.Date);
+
+        return new AdminRevenueDto(
+            Since(today),
+            Since(today.AddDays(-6)),
+            Since(month),
+            Enumerable.Range(0, 30)
+                .Select(x => firstDay.AddDays(x))
+                .Select(x => byDate.TryGetValue(x, out var day)
+                    ? new RevenueDayDto(x, day.Amount, day.OrderCount)
+                    : new RevenueDayDto(x, 0m, 0))
+                .ToArray());
     }
 
     public async Task<AdminOrderDetailDto> GetDetailAsync(

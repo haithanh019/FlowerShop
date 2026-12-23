@@ -43,7 +43,7 @@ public sealed class BackendSecurityTests
             ["OrdersController"] = (Customer, 2), ["UserProfileController"] = (Customer, 3),
             ["ProductStockController"] = (Admin, 2), ["AdminReviewsController"] = (Admin, 2),
             ["ProductReviewsController"] = (Public, 2), ["ProductCommandsController"] = (Admin, 3),
-            ["CategoryCommandsController"] = (Admin, 3), ["AdminOrdersQueryController"] = (Admin, 2),
+            ["CategoryCommandsController"] = (Admin, 3), ["AdminOrdersQueryController"] = (Admin, 3),
             ["CustomerOrderCancellationController"] = (Customer, 1), ["ProductImagesController"] = (Admin, 6),
             ["ReviewsController"] = (Customer, 5), ["AdminVouchersController"] = (Admin, 5),
             ["AdminOrderManagementController"] = (Admin, 4), ["UserAddressesController"] = (Customer, 6),
@@ -86,7 +86,7 @@ public sealed class BackendSecurityTests
                 }
             }
         }
-        Assert.Equal(83, total);
+        Assert.Equal(84, total);
     }
 
     [Fact]

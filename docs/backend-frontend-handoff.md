@@ -4,7 +4,7 @@ This is the final handoff addendum to the API inventory and frontend guide deliv
 
 ## Source of truth
 
-- docs/backend-api-contract.json: 83-action route inventory (not complete OpenAPI schema).
+- docs/backend-api-contract.json: 84-action route inventory (not complete OpenAPI schema).
 - docs/backend-api-inventory.md: reviewed routes, roles, request/response types and statuses.
 - docs/frontend-integration-guide.md: request fields, enums and flows; read with this addendum.
 - docs/backend-deployment-readiness.md: configuration, probes and deployment requirements. The 5.13.7 csproj change also excludes Production/Staging JSON from publish.

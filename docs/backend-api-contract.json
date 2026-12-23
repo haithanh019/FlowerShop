@@ -471,6 +471,19 @@
     "controller": "AdminOrdersQueryController",
     "role": "Admin",
     "method": "GET",
+    "path": "/api/admin/orders/revenue",
+    "request": null,
+    "response": "AdminRevenueDto",
+    "success": [
+      200
+    ],
+    "query": [],
+    "protocol": "REST"
+  },
+  {
+    "controller": "AdminOrdersQueryController",
+    "role": "Admin",
+    "method": "GET",
     "path": "/api/admin/orders/{orderId}",
     "request": null,
     "response": "AdminOrderDetailDto",

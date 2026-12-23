@@ -12,7 +12,7 @@ internal static class MailTemplate
     internal const string ShopName = "Chi Uôn";
 
     private static readonly NumberFormatInfo Vnd = new() { NumberGroupSeparator = ".", NumberDecimalSeparator = "," };
-    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
+    internal static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
 
     internal static string Money(decimal amount) => amount.ToString("#,0.##", Vnd) + " ₫";
 

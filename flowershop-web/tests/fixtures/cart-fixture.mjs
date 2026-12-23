@@ -90,7 +90,20 @@ export async function handleCartFixture(request, response, url) {
   }
   if (url.pathname.startsWith("/api/orders")) {
     const [, , , orderId, action] = url.pathname.split("/");
-    if (!orderId) return send(200, { items: [...orders.values()], totalPages: 1 });
+    if (!orderId) {
+      const status = url.searchParams.get("status");
+      const found = [...orders.values()]
+        .filter((order) => status === null || Number(status) === order.status)
+        .map((order) => ({
+          ...order,
+          paymentMethod: order.payments[0].method,
+          paymentStatus: order.payments[0].status,
+          firstProductId: order.items[0].productId,
+          firstProductName: order.items[0].productName,
+          productCount: order.items.length,
+        }));
+      return send(200, { items: found, totalPages: 1 });
+    }
     const order = [...orders.values()].find((value) => value.orderId === orderId);
     if (!order) return send(404, { detail: "ORDER_NOT_FOUND" });
     if (action === "cancel") order.status = 5;

@@ -194,7 +194,7 @@
     "request": null,
     "response": "OrderHistoryDto",
     "success": [200],
-    "query": ["page", "pageSize"],
+    "query": ["page", "pageSize", "status"],
     "protocol": "REST"
   },
   "orders.detail": {

@@ -9,8 +9,8 @@ import QueryState from "@/components/common/query-state";
 import SectionTitle from "@/components/ui/section-title";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
-import RowList from "@/components/ui/row-list";
 import { REVIEW_STATUS } from "@/constants/enums";
+import ProductPhoto from "@/features/products/product-photo";
 import ReviewForm from "@/features/reviews/review-form";
 import StarRating from "@/features/reviews/star-rating";
 import { useEligibleItems, useMyReviews, useRemoveReview } from "@/features/reviews/use-my-reviews";
@@ -43,11 +43,13 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
     }
     return (
       <>
-        <RowList>
+        <ul className="animate-appear divide-y divide-border">
           {items.map((item) => (
-            <li key={item.orderItemId}>{renderItem(item)}</li>
+            <li key={item.orderItemId} className="py-4">
+              {renderItem(item)}
+            </li>
           ))}
-        </RowList>
+        </ul>
         <Pager
           label={`Phân trang ${title}`}
           page={page}
@@ -62,8 +64,8 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
   }
 
   return (
-    <section aria-labelledby={id} className="mt-4">
-      <SectionTitle id={id} ref={titleRef} className="mb-3">
+    <section aria-labelledby={id} className="mt-6 sm:mt-8">
+      <SectionTitle id={id} ref={titleRef} className="mb-1">
         {title}
       </SectionTitle>
       <QueryState query={query} label="Đang tải...">
@@ -75,14 +77,19 @@ function ReviewSection({ id, title, titleRef, query, page, onPageChange, empty, 
 
 function ItemTitle({ item }) {
   return (
-    <div className="min-w-0">
-      <h3 className="font-semibold wrap-break-word text-foreground">{item.productName}</h3>
-      <p className="mt-1 text-sm wrap-anywhere text-muted">
-        Đơn{" "}
-        <Link href={`/orders/${item.orderId}`} prefetch={false} className="underline">
-          {shortenOrderCodes(item.orderCode)}
-        </Link>
-      </p>
+    <div className="flex min-w-0 flex-1 items-center gap-4">
+      <div className="w-14 shrink-0">
+        <ProductPhoto productId={item.productId} sizes="5rem" />
+      </div>
+      <div className="min-w-0">
+        <h3 className="font-semibold wrap-break-word text-foreground">{item.productName}</h3>
+        <p className="mt-1 text-sm wrap-anywhere text-muted">
+          Đơn{" "}
+          <Link href={`/orders/${item.orderId}`} prefetch={false} className="underline">
+            {shortenOrderCodes(item.orderCode)}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

@@ -91,6 +91,7 @@ const review = {
   orderItemId: "70000000-0000-4000-8000-000000000009",
   orderId: order.orderId,
   orderCode: order.orderCode,
+  productId: order.items[0].productId,
   productName: "Hoa quản trị",
   rating: 2,
   comment: "Gọi số 0900000000 để mua rẻ hơn.",

@@ -6,6 +6,7 @@ import QueryState from "@/components/common/query-state";
 import ButtonLink from "@/components/ui/button-link";
 import AskShopButton from "@/features/chat/ask-shop-button";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/constants/enums";
+import { ReorderButton } from "@/features/orders/customer-order-card";
 import OrderContent from "@/features/orders/order-content";
 import { canCancelOrder, isAwaitingPayment } from "@/features/orders/order-service";
 import PendingPayment from "@/features/orders/pending-payment";
@@ -32,14 +33,19 @@ export default function OrderDetail({ accountId, orderId }) {
             )
           }
         >
-          {order.status === ORDER_STATUS.Delivered && (
-            <ButtonLink href="/reviews" prefetch={false} className="justify-self-start">
-              Đánh giá sản phẩm
-            </ButtonLink>
+          {[ORDER_STATUS.Delivered, ORDER_STATUS.Cancelled].includes(order.status) && (
+            <div className="flex flex-wrap gap-3">
+              <ReorderButton accountId={accountId} order={order} />
+              {order.status === ORDER_STATUS.Delivered && (
+                <ButtonLink href="/reviews" prefetch={false} variant="secondary">
+                  Đánh giá sản phẩm
+                </ButtonLink>
+              )}
+            </div>
           )}
           <AskShopButton
             text={`Tiệm ơi, mình muốn hỏi về đơn ${order.code}: `}
-            className="justify-self-start"
+            className="border-y border-border"
           >
             Hỏi tiệm về đơn này
           </AskShopButton>

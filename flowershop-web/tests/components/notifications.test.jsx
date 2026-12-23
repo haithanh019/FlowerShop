@@ -89,6 +89,26 @@ it("marks one or all notifications as read", async () => {
   expect(screen.getByRole("button", { name: "Đánh dấu tất cả đã đọc" })).toBeDisabled();
 });
 
+it("groups the steps of one order and marks them with one button", async () => {
+  const older = {
+    ...item,
+    notificationId: "90000000-0000-4000-8000-000000000009",
+    title: "Đặt hàng thành công",
+  };
+  items = [item, older];
+  show();
+  const steps = await screen.findByRole("list", { name: "Các bước trước của đơn này" });
+  expect(steps).toHaveTextContent("Đặt hàng thành công");
+  fireEvent.click(screen.getByRole("button", { name: /^Đánh dấu đã đọc/ }));
+  await waitFor(() => {
+    expect(writes().map(([path]) => path)).toEqual(
+      [item, older].map(
+        ({ notificationId }) => `/api/private/notifications.markRead/${notificationId}`,
+      ),
+    );
+  });
+});
+
 it("reports a failed change and keeps the notification unread", async () => {
   write = () => Response.json({ status: 502, code: "BACKEND_UNAVAILABLE" }, { status: 502 });
   show();

@@ -18,7 +18,7 @@ export default async function OrderDetailPage({ params }) {
       <Link
         href="/orders"
         prefetch={false}
-        className="mb-1 inline-flex max-sm:px-2 min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        className="mb-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
       >
         <Icon name="chevron" className="size-4 rotate-180" />
         Đơn hàng của tôi

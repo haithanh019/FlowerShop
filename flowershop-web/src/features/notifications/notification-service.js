@@ -29,12 +29,24 @@ export function mapNotification(value) {
   parseApiDateTime(value.createdAtUtc);
   return Object.freeze({
     id: value.notificationId,
+    type: value.type,
+    orderId: isGuid(value.orderId) ? value.orderId : null,
     title: value.title,
     content: shortenOrderCodes(value.content),
     href: mapTarget(value),
     isRead: value.isRead,
     createdAt: value.createdAtUtc,
   });
+}
+
+// The steps of one order belong together, at the place of the newest one.
+export function groupByOrder(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = item.orderId ?? item.id;
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return [...groups.values()];
 }
 
 export function notificationsKey(accountId) {

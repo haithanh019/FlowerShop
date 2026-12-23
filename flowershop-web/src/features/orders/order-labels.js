@@ -6,7 +6,15 @@ export const ORDER_STATUS_LABELS = Object.freeze({
   [ORDER_STATUS.Preparing]: { label: "Đang chuẩn bị", variant: "info" },
   [ORDER_STATUS.Shipping]: { label: "Đang giao", variant: "info" },
   [ORDER_STATUS.Delivered]: { label: "Đã giao", variant: "success" },
-  [ORDER_STATUS.Cancelled]: { label: "Đã hủy", variant: "danger" },
+  [ORDER_STATUS.Cancelled]: { label: "Đã hủy", variant: "neutral" },
+});
+
+// What the customer waits for while the order is on its way.
+export const ORDER_PROGRESS_TEXT = Object.freeze({
+  [ORDER_STATUS.Pending]: "Tiệm sẽ sớm xác nhận đơn của bạn",
+  [ORDER_STATUS.Confirmed]: "Tiệm đã nhận đơn của bạn",
+  [ORDER_STATUS.Preparing]: "Tiệm đang chuẩn bị hàng",
+  [ORDER_STATUS.Shipping]: "Tiệm đang giao hàng tới bạn",
 });
 
 export const PAYMENT_METHOD_LABELS = Object.freeze({

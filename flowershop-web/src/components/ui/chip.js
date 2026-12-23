@@ -6,6 +6,6 @@ export function chipClasses(active) {
     "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap",
     active
       ? "border-foreground bg-foreground text-surface"
-      : "border-border text-foreground hover:border-primary hover:text-primary",
+      : "border-border bg-surface text-foreground hover:border-primary hover:text-primary",
   );
 }

@@ -12,12 +12,13 @@ export function mapEligibleItem(value) {
     !isGuid(value.orderItemId) ||
     !isGuid(value.orderId) ||
     !isNonBlankString(value.orderCode) ||
+    !isGuid(value.productId) ||
     !isNonBlankString(value.productName)
   ) {
     throw new TypeError("Invalid review item from the API");
   }
-  const { orderItemId, orderId, orderCode, productName } = value;
-  return Object.freeze({ orderItemId, orderId, orderCode, productName });
+  const { orderItemId, orderId, orderCode, productId, productName } = value;
+  return Object.freeze({ orderItemId, orderId, orderCode, productId, productName });
 }
 
 export function mapMyReview(value) {

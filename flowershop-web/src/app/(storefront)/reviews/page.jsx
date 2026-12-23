@@ -9,7 +9,7 @@ export default async function ReviewsPage() {
   const accountId = await requireRouteRole("/reviews");
   return (
     <AccountShell current="/reviews">
-      <PageTitle className="px-2 sm:px-0">Đánh giá của tôi</PageTitle>
+      <PageTitle>Đánh giá của tôi</PageTitle>
       <MyReviews accountId={accountId} />
     </AccountShell>
   );

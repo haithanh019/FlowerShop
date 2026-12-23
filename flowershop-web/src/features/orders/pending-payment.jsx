@@ -10,7 +10,7 @@ export default function PendingPayment({ accountId, orderId, expiresAt }) {
   return (
     <section
       aria-labelledby="pending-payment"
-      className="grid gap-3 rounded-control border border-accent bg-blush p-5 sm:p-6"
+      className="grid gap-3 rounded-panel border border-accent bg-blush p-5 sm:p-6"
     >
       <h2 id="pending-payment" className="text-lg font-semibold text-foreground">
         Đơn hàng đang chờ thanh toán

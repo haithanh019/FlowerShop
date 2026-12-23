@@ -9,7 +9,7 @@ import { formatDateTime } from "@/utils/date-time";
 
 function Section({ title, children }) {
   return (
-    <section className="rounded-control bg-surface p-4 sm:p-6">
+    <section className="rounded-panel border border-border bg-surface p-4 sm:p-6">
       <h2 className="mb-4 text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
@@ -20,7 +20,7 @@ function Section({ title, children }) {
 export default function OrderContent({ order, customerEmail, titleRef, notice, children }) {
   return (
     <>
-      <div className="mb-3 grid gap-2 rounded-control bg-surface p-4 sm:mb-4 sm:gap-3 sm:p-6">
+      <div className="mb-5 grid gap-2 sm:gap-3">
         <PageTitle ref={titleRef}>Chi tiết đơn hàng</PageTitle>
         <p className="text-sm wrap-anywhere text-muted">
           Mã đơn hàng: <strong className="text-foreground">{order.code}</strong>

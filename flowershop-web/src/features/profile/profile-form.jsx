@@ -110,7 +110,7 @@ function SignInSettings({ accountId, profile }) {
           mutation={password}
           sentMessage="Đã gửi mail đổi mật khẩu. Hãy kiểm tra hộp thư."
         >
-          Shop gửi liên kết đổi mật khẩu tới email của bạn.
+          Tiệm gửi liên kết đổi mật khẩu tới email của bạn.
         </AccountRow>
       </div>
     </section>
@@ -146,7 +146,7 @@ function ProfileFields({ accountId, profile }) {
         </FormField>
         <FormField
           label="Số điện thoại"
-          description="Để shop gọi khi giao hàng. Không bắt buộc."
+          description="Để tiệm gọi khi giao hàng. Không bắt buộc."
           error={errors.phoneNumber?.message}
         >
           {(field) => (

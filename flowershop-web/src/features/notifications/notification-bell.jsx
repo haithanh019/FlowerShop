@@ -7,6 +7,7 @@ import EmptyState from "@/components/common/empty-state";
 import QueryState from "@/components/common/query-state";
 import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
+import NotificationIcon from "@/features/notifications/notification-icon";
 import { notificationsKey } from "@/features/notifications/notification-service";
 import UnreadCount from "@/features/notifications/unread-count";
 import { useMarkRead, useNotifications } from "@/features/notifications/use-notifications";
@@ -19,12 +20,7 @@ import { formatDateTime } from "@/utils/date-time";
 function BellItem({ item, onOpen }) {
   const content = (
     <>
-      <span
-        className={cn(
-          "mt-1.5 size-2.5 shrink-0 rounded-full",
-          item.isRead ? "bg-transparent" : "bg-primary",
-        )}
-      />
+      <NotificationIcon item={item} />
       <span className="min-w-0 flex-1">
         <span
           className={cn(

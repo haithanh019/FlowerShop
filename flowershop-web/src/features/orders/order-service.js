@@ -50,6 +50,11 @@ export function mapOrderSummary(value) {
     ...header,
     totalQuantity: value.totalQuantity,
     totalAmount: value.totalAmount,
+    payment: { method: value.paymentMethod ?? null, status: value.paymentStatus ?? null },
+    // The product that stands for the order. Only the customer's list has it.
+    productId: isGuid(value.firstProductId) ? value.firstProductId : null,
+    productName: isNonBlankString(value.firstProductName) ? value.firstProductName : null,
+    productCount: isCount(value.productCount) ? value.productCount : 0,
   });
 }
 
@@ -124,14 +129,14 @@ export function ordersKey(accountId) {
   return privateQueryKey(accountId, "orders");
 }
 
-export function getOrdersQueryOptions(accountId, page) {
+export function getOrdersQueryOptions(accountId, { page, status }) {
   return {
-    queryKey: [...ordersKey(accountId), "list", page],
+    queryKey: [...ordersKey(accountId), "list", status ?? null, page],
     queryFn: async ({ signal }) =>
       mapPage(
         await requestPrivateApi("orders.list", {
           accountId,
-          query: { page, pageSize: ORDER_PAGE_SIZE },
+          query: { page, pageSize: ORDER_PAGE_SIZE, ...(status !== undefined && { status }) },
           signal,
         }),
         mapOrderSummary,

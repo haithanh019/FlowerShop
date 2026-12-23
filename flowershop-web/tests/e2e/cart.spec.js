@@ -148,7 +148,14 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
 
   await page.goto("/orders");
-  await page.getByRole("main").getByRole("listitem").getByRole("link").click();
+  const orders = page.getByRole("list", { name: "Đơn hàng", exact: true });
+  await expect(orders.getByRole("listitem")).toHaveCount(1);
+  await page.getByRole("link", { name: "Đã hủy" }).click();
+  await expect(page).toHaveURL("/orders?status=5");
+  await expect(page.getByText("Không có đơn hàng nào")).toBeVisible();
+  await page.getByRole("link", { name: "Xem tất cả đơn hàng" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await orders.getByRole("link", { name: "Sản phẩm trong giỏ" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   await expect(page.getByText("Chờ xác nhận")).toBeVisible();
   // 10:08 UTC is 17:08 in Vietnam.
@@ -158,6 +165,13 @@ test("a customer orders with a voucher and recovers a lost answer without a seco
   await page.getByRole("button", { name: "Xác nhận hủy" }).click();
   await expect(page.getByText("Đã hủy", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Hủy đơn hàng" })).toHaveCount(0);
+
+  // The same products again, straight into the cart. The next tests start with an empty one.
+  await page.getByRole("button", { name: /^Mua lại/ }).click();
+  await expect(page).toHaveURL("/cart");
+  await expect(page.getByRole("main").getByText("Sản phẩm trong giỏ").first()).toBeVisible();
+  await page.getByRole("button", { name: /^Xóa/ }).first().click();
+  await expect(page.getByText("Giỏ hàng trống")).toBeVisible();
 });
 
 test("buying at once opens the checkout, and the phone navigation leaves its place there", async ({

@@ -14,6 +14,7 @@ const item = {
   orderItemId: "70000000-0000-4000-8000-000000000001",
   orderId: "60000000-0000-4000-8000-000000000001",
   orderCode: "FS-1",
+  productId: "50000001-0000-4000-8000-000000000001",
   productName: "Bó hoa 1",
 };
 const review = {

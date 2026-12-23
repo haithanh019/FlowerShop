@@ -1,6 +1,6 @@
+import ContactButtons from "@/components/layouts/contact-buttons";
 import CustomerFooter from "@/components/layouts/customer-footer";
 import CustomerHeader from "@/components/layouts/customer-header";
-import FacebookButton from "@/components/layouts/facebook-button";
 import MobileNavigation from "@/components/layouts/mobile-navigation";
 import QuickLinks from "@/components/layouts/quick-links";
 
@@ -13,7 +13,7 @@ export default function StorefrontLayout({ children }) {
       <CustomerFooter />
       <MobileNavigation />
       <QuickLinks />
-      <FacebookButton />
+      <ContactButtons />
     </div>
   );
 }

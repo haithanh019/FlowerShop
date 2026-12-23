@@ -27,14 +27,20 @@ const BANNERS = [
   },
 ];
 
-// Beside the page content, only where the screen has room for both. They follow the scrolling, and
-// also in a low window they leave the corner below free for notices and buttons.
+// Beside the page content, only where the screen has room for both. They follow the scrolling and
+// leave the corner below free for the buttons there; a low window has no room for them.
 export default function HomeSideBanners() {
   return BANNERS.map(({ side, image, imageClasses, sizes, title, text, href }) => (
-    <div key={href} className={cn("absolute top-6 bottom-14 w-50 max-[116rem]:hidden", side)}>
+    <div
+      key={href}
+      className={cn(
+        "absolute top-6 bottom-14 w-50 max-[116rem]:hidden [@media(height<42rem)]:hidden",
+        side,
+      )}
+    >
       <Link
         href={href}
-        className="group sticky top-23.5 flex h-[min(30rem,calc(100dvh-21rem))] flex-col justify-end overflow-hidden rounded-control p-4 text-white focus-visible:-outline-offset-4 focus-visible:outline-white"
+        className="group sticky top-23.5 flex h-[min(30rem,calc(100dvh-29rem))] flex-col justify-end overflow-hidden rounded-control p-4 text-white focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         {/* fill needs a parent that is absolute, fixed or relative, and the link is sticky. */}
         <span className="absolute inset-0">

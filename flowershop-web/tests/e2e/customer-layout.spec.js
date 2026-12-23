@@ -119,21 +119,25 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
   expect(box.x).toBeGreaterThan(content.x + content.width);
   const chat = await page.getByRole("button", { name: "Nhắn tiệm" }).boundingBox();
   expect(chat.x).toBeGreaterThan(content.x + content.width);
+  const zalo = page.getByRole("link", { name: /^Nhắn Zalo/ });
   const facebook = page.getByRole("link", { name: /^Facebook của tiệm/ });
+  await expect(zalo).toHaveAttribute("href", "https://zalo.me/0522551166");
   await expect(facebook).toHaveAttribute("href", "https://www.facebook.com/my.hong.8383");
   await expect(facebook).toHaveAttribute("target", "_blank");
-  const corner = await facebook.boundingBox();
-  expect(corner.x).toBeGreaterThan(content.x + content.width);
-  expect(box.y + box.height).toBeLessThan(corner.y);
-  expect(corner.y + corner.height).toBeLessThan(chat.y);
+  // From top to bottom, in one column and as large as the chat button.
+  const column = [box, await zalo.boundingBox(), await facebook.boundingBox(), chat];
+  for (const [index, below] of column.slice(1).entries()) {
+    expect(column[index].y + column[index].height).toBeLessThan(below.y);
+    expect([below.x, below.width, below.height]).toEqual([chat.x, chat.width, chat.height]);
+  }
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await links.getByRole("button", { name: "Lên đầu trang" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(links.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("main")).toBeFocused();
 
-  // The side banners of the home page leave the corner free, also in a low window.
-  await page.setViewportSize({ width: 1920, height: 600 });
+  // The side banners of the home page leave the corner free, also in a lower window.
+  await page.setViewportSize({ width: 1920, height: 680 });
   await page.evaluate(() => window.scrollTo(0, 900));
   await expect(links.getByRole("button")).toBeVisible();
   const [low, banner] = await Promise.all([
@@ -141,6 +145,8 @@ test("quick links stay beside the content and lead back to the top", async ({ pa
     page.getByRole("link", { name: /^Miễn phí giao/ }).boundingBox(),
   ]);
   expect(banner.y + banner.height).toBeLessThan(low.y);
+  await page.setViewportSize({ width: 1920, height: 600 });
+  await expect(page.getByRole("link", { name: /^Miễn phí giao/ })).toBeHidden();
   await links.getByRole("link", { name: "Giỏ hàng" }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fcart/);
 });
@@ -184,13 +190,15 @@ test("auth and global not-found routes do not inherit storefront footer or mobil
   }
 });
 
-test("the Facebook button stays above the bars of a phone", async ({ page }) => {
+test("the Zalo and Facebook buttons stay above the bars of a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  const zalo = page.getByRole("link", { name: /^Nhắn Zalo/ });
   const facebook = page.getByRole("link", { name: /^Facebook của tiệm/ });
   const bar = page.getByRole("navigation", { name: "Điều hướng di động" });
   const [button, navigation] = await Promise.all([facebook.boundingBox(), bar.boundingBox()]);
   expect(button.y + button.height).toBeLessThan(navigation.y);
   await bar.getByRole("button", { name: "Nhắn tiệm" }).click();
+  await expect(zalo).toBeHidden();
   await expect(facebook).toBeHidden();
 });

@@ -103,6 +103,32 @@ public sealed class AdminOrderReadRepository(
         return (orders, totalCount);
     }
 
+    public async Task<IReadOnlyList<(DateOnly Date, decimal Amount, int OrderCount)>>
+        GetRevenueByDayAsync(
+            DateTime fromUtc,
+            DateTime toUtc,
+            TimeSpan localOffset,
+            CancellationToken cancellationToken = default)
+    {
+        var offsetHours = localOffset.TotalHours;
+        var days = await db.Payments
+            .AsNoTracking()
+            .Where(x => x.Status == PaymentStatus.Paid &&
+                        x.PaidAt >= fromUtc && x.PaidAt < toUtc)
+            .GroupBy(x => x.PaidAt!.Value.AddHours(offsetHours).Date)
+            .Select(x => new
+            {
+                Date = x.Key,
+                Amount = x.Sum(p => p.Amount),
+                OrderCount = x.Count()
+            })
+            .ToListAsync(cancellationToken);
+
+        return days
+            .Select(x => (DateOnly.FromDateTime(x.Date), x.Amount, x.OrderCount))
+            .ToArray();
+    }
+
     public Task<Order?> GetByIdAsync(
         Guid orderId,
         CancellationToken cancellationToken = default)

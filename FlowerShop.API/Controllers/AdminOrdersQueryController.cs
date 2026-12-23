@@ -48,6 +48,26 @@ public sealed class AdminOrdersQueryController(
         return Ok(result);
     }
 
+    // GET /api/admin/orders/revenue
+    [HttpGet("revenue")]
+    [ProducesResponseType(
+        typeof(AdminRevenueDto),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(
+        StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(
+        StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetRevenue(
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetAdminUserId(out var adminUserId))
+            return Unauthorized();
+
+        return Ok(await service.GetRevenueAsync(
+            adminUserId,
+            cancellationToken));
+    }
+
     // GET /api/admin/orders/{orderId}
     [HttpGet("{orderId:guid}")]
     [ProducesResponseType(

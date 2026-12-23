@@ -277,6 +277,14 @@ public sealed class AdminOrderQueryHttpTests
                 $"{endpoint}/{aliceOld.Id}",
                 null, HttpStatusCode.Unauthorized);
 
+            await ExpectStatusAsync(
+                $"{endpoint}/revenue", null, HttpStatusCode.Unauthorized);
+            await ExpectStatusAsync(
+                $"{endpoint}/revenue", aliceToken, HttpStatusCode.Forbidden);
+            var revenue = await GetDtoAsync<AdminRevenueDto>(
+                $"{endpoint}/revenue", adminToken);
+            Assert.Equal(30, revenue.Days.Count);
+
             // 2. Customer requests must receive 403.
             await ExpectStatusAsync(
                 endpoint, aliceToken, HttpStatusCode.Forbidden);

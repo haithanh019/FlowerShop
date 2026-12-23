@@ -260,7 +260,7 @@ public sealed class CheckoutVoucherIntegrationTests
         if (pricingGate is not null)
             pricing = new GatedPricing(pricing, pricingGate);
         return new CheckoutService(uow, stock ?? sp.GetRequiredService<IProductStockRepository>(),
-            pricing, sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true),
+            pricing, sp.GetRequiredService<IVoucherUsageWriteRepository>(), new CheckoutVoucherRollout(true), sp.GetRequiredService<ShippingPolicy>(),
             sp.GetRequiredService<OnlinePaymentSettings>());
     }
 

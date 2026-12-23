@@ -193,7 +193,11 @@ public sealed class DeploymentSettings
                 throw new InvalidOperationException("Shipping:Tiers requires Shipping:Fee, and each tier needs a higher From and a lower Fee than the one before.");
             tiers.Add(previous = new ShippingTier(from, tierFee));
         }
-        return fee is { } value ? new ShippingPolicy(value, [.. tiers]) : null;
+        var province = configuration["Shipping:Province"]?.Trim();
+        // An empty name would silently open the shop to the whole country.
+        if (province is not null && (province.Length == 0 || fee is null))
+            throw new InvalidOperationException("Shipping:Province must name one province and requires Shipping:Fee.");
+        return fee is { } value ? new ShippingPolicy(value, [.. tiers]) { Province = province } : null;
     }
 
     private static decimal? ReadMoney(IConfiguration configuration, string key)

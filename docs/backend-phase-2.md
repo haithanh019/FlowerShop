@@ -6,6 +6,7 @@ Configuration keys are listed in `backend-deployment-readiness.md`, endpoints in
 
 - `POST /api/orders/checkout/quote` returns subtotal, delivery fee, discount, total and the payment methods for that total. Checkout accepts `expectedTotalAmount` and answers 409 `CHECKOUT_TOTAL_CHANGED` when the real total differs.
 - `Shipping:Fee` is the normal fee. `Shipping:Tiers` lowers it for larger orders, by the subtotal before the discount. The values are in `appsettings.json`.
+- `Shipping:Province` names the only province the shop delivers to, as it was before the merger of 2025. Checkout answers 409 `SHIPPING_AREA_NOT_SUPPORTED` for any other address. Without the key every address is accepted.
 
 ## Bank transfer with payOS
 

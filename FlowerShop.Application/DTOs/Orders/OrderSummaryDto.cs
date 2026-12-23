@@ -10,4 +10,8 @@ public sealed record OrderSummaryDto(
     PaymentStatus? PaymentStatus,
     int TotalQuantity,
     decimal TotalAmount,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    // The product that stands for the order in a list, and how many different ones there are.
+    Guid? FirstProductId,
+    string? FirstProductName,
+    int ProductCount);

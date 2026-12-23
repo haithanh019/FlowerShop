@@ -1,5 +1,6 @@
 ﻿
 using FlowerShop.Domain.Entities;
+using FlowerShop.Domain.Enums;
 using FlowerShop.Domain.Interfaces.Repositories;
 using FlowerShop.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,7 @@ public sealed class OrderReadRepository(FlowerShopDbContext db)
             Guid userId,
             int page,
             int pageSize,
+            OrderStatus? status = null,
             CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
@@ -22,7 +24,8 @@ public sealed class OrderReadRepository(FlowerShopDbContext db)
 
         var query = db.Orders
             .AsNoTracking()
-            .Where(x => x.UserId == userId);
+            .Where(x => x.UserId == userId &&
+                        (status == null || x.Status == status));
 
         // Count orders before pagination
         var totalCount = await query.CountAsync(cancellationToken);

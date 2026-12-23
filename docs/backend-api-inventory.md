@@ -20,7 +20,7 @@ Reviewed action inventory: 77 REST + 6 OData = 83. Framework discovery endpoints
 | POST | `/api/payments/payos/webhook` | Public (signed by payOS) | payOS webhook | 204 | — | — |
 | GET | `/api/vouchers/available` | Customer | — | 200 | CustomerVoucherPageDto | page, pageSize |
 | POST | `/api/vouchers/preview` | Customer | VoucherPreviewRequestDto | 200 | VoucherPreviewResultDto | — |
-| GET | `/api/orders` | Customer | — | 200 | OrderHistoryDto | page, pageSize |
+| GET | `/api/orders` | Customer | — | 200 | OrderHistoryDto | page, pageSize, status |
 | GET | `/api/orders/{orderId}` | Customer | — | 200 | OrderDetailDto | — |
 | GET | `/api/me/profile` | Customer | — | 200 | UserProfileDto | — |
 | PUT | `/api/me/profile` | Customer | UpdateUserProfileDto | 200 | UserProfileDto | — |

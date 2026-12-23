@@ -1,5 +1,6 @@
 ﻿using FlowerShop.Application.DTOs.Orders;
 using FlowerShop.Application.Interfaces.Queries;
+using FlowerShop.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,7 +12,7 @@ namespace FlowerShop.API.Controllers;
 public sealed class OrdersController(
     IOrderQueryService orderQueryService) : ControllerBase
 {
-    // GET /api/orders?page=1&pageSize=10
+    // GET /api/orders?page=1&pageSize=10&status=4
     [HttpGet]
     [ProducesResponseType(
         typeof(OrderHistoryDto),
@@ -25,6 +26,7 @@ public sealed class OrdersController(
     public async Task<IActionResult> GetHistory(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
+        [FromQuery] OrderStatus? status = null,
         CancellationToken cancellationToken = default)
     {
         if (!TryGetUserId(out var userId))
@@ -34,6 +36,7 @@ public sealed class OrdersController(
             userId,
             page,
             pageSize,
+            status,
             cancellationToken);
 
         return Ok(result);

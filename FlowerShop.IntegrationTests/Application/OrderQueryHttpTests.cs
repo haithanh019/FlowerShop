@@ -268,6 +268,21 @@ public sealed class OrderQueryHttpTests
             Assert.Empty(page4.Items);
             Assert.Equal(3, page4.TotalCount);
 
+            // 3b. A status filter counts and returns only its own orders, and every
+            // order names one of its products.
+            var pending = await GetDtoAsync<OrderHistoryDto>("/api/orders?status=0");
+            Assert.Equal(3, pending.TotalCount);
+            Assert.Equal(2, pending.Items[0].ProductCount);
+            Assert.Contains(pending.Items[0].FirstProductName,
+                new[] { "Rose Snapshot", "Tulip Snapshot" });
+            Assert.Equal(rose.Id, pending.Items[1].FirstProductId);
+            Assert.Equal("Middle Rose Snapshot", pending.Items[1].FirstProductName);
+            Assert.Equal(1, pending.Items[1].ProductCount);
+            var delivered = await GetDtoAsync<OrderHistoryDto>("/api/orders?status=4");
+            Assert.Empty(delivered.Items);
+            Assert.Equal(0, delivered.TotalCount);
+            await ExpectStatusAsync("/api/orders?status=99", HttpStatusCode.BadRequest);
+
             // 4. Invalid pagination must be rejected.
             await ExpectStatusAsync("/api/orders?page=0", HttpStatusCode.BadRequest);
             await ExpectStatusAsync("/api/orders?pageSize=0", HttpStatusCode.BadRequest);

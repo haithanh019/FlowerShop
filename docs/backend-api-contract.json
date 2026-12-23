@@ -236,7 +236,8 @@
     ],
     "query": [
       "page",
-      "pageSize"
+      "pageSize",
+      "status"
     ],
     "protocol": "REST"
   },

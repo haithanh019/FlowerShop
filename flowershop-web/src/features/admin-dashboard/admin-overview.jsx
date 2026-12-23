@@ -7,6 +7,7 @@ import Icon from "@/components/ui/icon";
 import SectionTitle from "@/components/ui/section-title";
 import { ADMIN_LINKS } from "@/constants/admin-navigation";
 import OpenOrders from "@/features/admin-dashboard/open-orders";
+import Revenue from "@/features/admin-dashboard/revenue";
 import { LOW_STOCK } from "@/features/admin-products/admin-product-service";
 import { useLowStock } from "@/features/admin-products/use-admin-products";
 import ProductPhoto from "@/features/products/product-photo";
@@ -60,6 +61,7 @@ function LowStock({ accountId }) {
 export default function AdminOverview({ accountId, status, payment }) {
   return (
     <div className="grid gap-8">
+      <Revenue accountId={accountId} />
       <OpenOrders
         accountId={accountId}
         status={status}

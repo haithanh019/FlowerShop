@@ -51,6 +51,7 @@ const PRIVATE_KEYS = new Set([
   "adminChat.markRead",
   "adminChat.unread",
   "adminOrders.list",
+  "adminOrders.revenue",
   "adminOrders.detail",
   "adminOrders.updateStatus",
   "adminOrders.confirmCod",

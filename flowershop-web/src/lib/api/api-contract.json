@@ -373,6 +373,17 @@
     "query": ["status", "paymentStatus", "customerUserId", "orderCodeKeyword", "page", "pageSize"],
     "protocol": "REST"
   },
+  "adminOrders.revenue": {
+    "controller": "AdminOrdersQueryController",
+    "role": "Admin",
+    "method": "GET",
+    "path": "/api/admin/orders/revenue",
+    "request": null,
+    "response": "AdminRevenueDto",
+    "success": [200],
+    "query": [],
+    "protocol": "REST"
+  },
   "adminOrders.detail": {
     "controller": "AdminOrdersQueryController",
     "role": "Admin",

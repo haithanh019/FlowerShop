@@ -16,15 +16,27 @@ const product = {
   CategoryId: "20000000-0000-4000-8000-000000000001",
 };
 let products;
+let revenue;
 
 beforeEach(() => {
   products = [product];
+  revenue = {
+    today: { amount: 0, orderCount: 0 },
+    last7Days: { amount: 390000, orderCount: 1 },
+    thisMonth: { amount: 1240000, orderCount: 3 },
+    days: [
+      { date: "2026-12-21", amount: 850000, orderCount: 2 },
+      { date: "2026-12-22", amount: 390000, orderCount: 1 },
+      { date: "2026-12-23", amount: 0, orderCount: 0 },
+    ],
+  };
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path) => {
       if (path.includes("adminProducts")) {
         return Response.json({ value: products, "@odata.count": products.length });
       }
+      if (path.includes("revenue")) return Response.json(revenue);
       const { searchParams } = new URL(path, "http://localhost");
       if (searchParams.get("paymentStatus") === "6") {
         return Response.json({ items: [], totalCount: 23, totalPages: 1 });
@@ -92,4 +104,22 @@ it("says so when nothing runs out", async () => {
   products = [];
   show();
   expect(await screen.findByText("Mọi sản phẩm đang bán đều còn trên 5.")).toBeVisible();
+});
+
+it("shows the revenue totals, the best day and the days with money", async () => {
+  show();
+  const section = within(screen.getByRole("region", { name: "Doanh thu" }));
+  expect(await section.findByText(/^1\.240\.000/)).toBeVisible();
+  expect(section.getByText("3 đơn đã thu tiền")).toBeVisible();
+  expect(section.getByText(/Cao nhất 30 ngày qua/)).toHaveTextContent(/21\/12\/2026 · 850\.000/);
+  // Header, 22/12 and 21/12: the day without money is left out.
+  const rows = section.getAllByRole("row", { hidden: true });
+  expect(rows).toHaveLength(3);
+  expect(rows[1]).toHaveTextContent("22/12/2026");
+});
+
+it("says so when no money came in", async () => {
+  revenue.days = [{ date: "2026-12-23", amount: 0, orderCount: 0 }];
+  show();
+  expect(await screen.findByText("Chưa thu tiền đơn nào trong 30 ngày qua.")).toBeVisible();
 });

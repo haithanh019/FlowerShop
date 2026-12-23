@@ -102,6 +102,7 @@ it("exposes only the enabled private endpoints", async () => {
     "adminChat.markRead",
     "adminChat.unread",
     "adminOrders.list",
+    "adminOrders.revenue",
     "adminOrders.detail",
     "adminOrders.updateStatus",
     "adminOrders.confirmCod",

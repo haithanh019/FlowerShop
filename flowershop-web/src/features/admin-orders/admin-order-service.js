@@ -9,6 +9,7 @@ import { isCount, mapPage } from "@/lib/api/page-dto";
 import { requestPrivateApi } from "@/lib/api/private-client";
 import { isAmount, isNonBlankString, isRecord } from "@/lib/odata/odata-dto";
 import { privateQueryKey } from "@/lib/query/private-cache";
+import { formatDate } from "@/utils/date-time";
 
 // Same steps as OrderStatusTransitionPolicy. The Backend checks every change again.
 const NEXT_STEPS = Object.freeze({
@@ -98,6 +99,33 @@ export function getOrderCountQueryOptions(accountId, filter) {
       const data = await requestPrivateApi("adminOrders.list", { accountId, query, signal });
       if (!isCount(data?.totalCount)) throw new TypeError("Invalid list from the API");
       return data.totalCount;
+    },
+  };
+}
+
+function mapTotal(value) {
+  if (!isRecord(value) || !isAmount(value.amount) || !isCount(value.orderCount)) {
+    throw new TypeError("Invalid revenue from the API");
+  }
+  return { amount: value.amount, orderCount: value.orderCount };
+}
+
+// Money received and kept, by the day it was paid in Vietnam. days: the last 30, oldest first.
+export function getRevenueQueryOptions(accountId) {
+  return {
+    queryKey: [...adminOrdersKey(accountId), "revenue"],
+    queryFn: async ({ signal }) => {
+      const data = await requestPrivateApi("adminOrders.revenue", { accountId, signal });
+      if (!data?.days?.length) throw new TypeError("Invalid revenue from the API");
+      return {
+        today: mapTotal(data.today),
+        last7Days: mapTotal(data.last7Days),
+        thisMonth: mapTotal(data.thisMonth),
+        days: data.days.map((day) => ({
+          ...mapTotal(day),
+          date: formatDate(`${day.date}T00:00:00+07:00`),
+        })),
+      };
     },
   };
 }

@@ -1,4 +1,5 @@
 ﻿using FlowerShop.Domain.Entities;
+using FlowerShop.Domain.Enums;
 
 namespace FlowerShop.Domain.Interfaces.Repositories;
 
@@ -9,6 +10,7 @@ public interface IOrderReadRepository
             Guid userId,
             int page,
             int pageSize,
+            OrderStatus? status = null,
             CancellationToken cancellationToken = default);
 
     Task<Order?> GetByIdAndUserIdAsync(

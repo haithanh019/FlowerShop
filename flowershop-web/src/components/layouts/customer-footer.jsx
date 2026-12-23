@@ -42,21 +42,25 @@ export default function CustomerFooter() {
             <p className="max-w-sm text-sm">
               Trao hoa, gửi yêu thương. Hoa tươi và bánh ngon của {SITE.name}.
             </p>
-            <address className="flex flex-wrap gap-x-5 text-sm not-italic">
-              <a href={`tel:${SITE.phone}`} className={CONTACT_CLASSES}>
-                Gọi {SITE.phoneLabel}
-              </a>
-              <a href={SITE.mapUrl} target="_blank" rel="noreferrer" className={CONTACT_CLASSES}>
-                Xem đường đi trên Google Maps
-              </a>
-              <a
-                href={SITE.facebookUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={CONTACT_CLASSES}
-              >
-                Facebook
-              </a>
+            <address className="mt-2 text-sm not-italic">
+              <p>{SITE.address}</p>
+              <p>(Địa chỉ cũ: {SITE.formerAddress})</p>
+              <div className="flex flex-wrap gap-x-5">
+                <a href={`tel:${SITE.phone}`} className={CONTACT_CLASSES}>
+                  Gọi {SITE.phoneLabel}
+                </a>
+                <a href={SITE.mapUrl} target="_blank" rel="noreferrer" className={CONTACT_CLASSES}>
+                  Xem đường đi trên Google Maps
+                </a>
+                <a
+                  href={SITE.facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={CONTACT_CLASSES}
+                >
+                  Facebook
+                </a>
+              </div>
             </address>
           </div>
           <FooterLinks title="Khám phá cửa hàng" links={FOOTER_LINKS} />

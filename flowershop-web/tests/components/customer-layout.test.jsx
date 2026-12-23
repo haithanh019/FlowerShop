@@ -18,6 +18,7 @@ describe("CustomerFooter", () => {
   it("renders a contentinfo landmark and scoped shopping links", () => {
     render(<CustomerFooter />);
     const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent("Thôn Trung Đức, Xã Đông Trạch, Tỉnh Quảng Trị");
     const nav = within(footer).getByRole("navigation", { name: "Khám phá cửa hàng" });
     expect(within(nav).getAllByRole("link")).toHaveLength(4);
     expect(within(nav).getByRole("link", { name: "Giỏ hàng" })).toHaveAttribute("href", "/cart");

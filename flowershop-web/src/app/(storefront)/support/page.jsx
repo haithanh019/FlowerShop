@@ -41,6 +41,15 @@ const SECTIONS = [
       "Đăng nhập, thêm sản phẩm vào giỏ hàng, sau đó chọn địa chỉ nhận hàng và đặt hàng ở trang thanh toán. Bạn có thể nhập mã giảm giá nếu có. Bạn có thể trả tiền mặt khi nhận hàng, hoặc chuyển khoản ngân hàng khi trang thanh toán có lựa chọn này. Đơn đã đặt nằm trong mục “Đơn hàng của tôi” và có thể hủy khi cửa hàng chưa xác nhận.",
   },
   {
+    title: "Địa chỉ tiệm",
+    content: (
+      <>
+        <p>{SITE.address}</p>
+        <p>(Địa chỉ cũ: {SITE.formerAddress})</p>
+      </>
+    ),
+  },
+  {
     title: "Liên hệ",
     content: (
       <>

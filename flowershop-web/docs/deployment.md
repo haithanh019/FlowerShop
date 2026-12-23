@@ -46,7 +46,7 @@ npm run start -- --hostname 127.0.0.1 --port 3000
 ## Before opening to customers
 
 1. **Sign-in limits (Backend).** The API limits sign-ins, registrations and account mails for each customer address. The web application passes on the last entry of `X-Forwarded-For`, so the reverse proxy must add the visitor's address there (nginx: `$proxy_add_x_forwarded_for`) and Next.js must be reachable only through it. List the web server in `Proxy__TrustedAddresses` of the API; addresses named by anyone else are ignored. With a CDN in front of the proxy, let the proxy restore the visitor's address first.
-2. **Policies.** The privacy text and the street address of the shop need final content.
+2. **Policies.** The privacy text needs final content.
 3. **API certificate.** Node.js must trust it. Never disable certificate checks.
 
 ## Smoke test

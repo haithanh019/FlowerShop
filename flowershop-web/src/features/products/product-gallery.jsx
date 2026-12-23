@@ -46,6 +46,7 @@ function Pictures({ images, productName }) {
                   alt={many ? `${productName} – ảnh ${position + 1}/${images.length}` : productName}
                   width={MAIN_WIDTH}
                   height={MAIN_HEIGHT}
+                  sizes="(min-width: 48rem) 40rem, 100vw"
                   loading={position ? "lazy" : "eager"}
                   onError={() => setBrokenIds((ids) => [...ids, image.id])}
                   className={PICTURE_CLASSES}
@@ -97,6 +98,7 @@ function Pictures({ images, productName }) {
                   alt=""
                   width={THUMBNAIL_SIZE}
                   height={THUMBNAIL_SIZE}
+                  sizes="6rem"
                   className="aspect-4/5 w-full object-cover"
                 />
               </button>

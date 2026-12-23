@@ -15,6 +15,7 @@ export default function ProductThumbnail({ url }) {
         alt=""
         width={192}
         height={240}
+        sizes="6rem"
         onError={() => setBroken(true)}
         className="aspect-4/5 w-full object-cover"
       />

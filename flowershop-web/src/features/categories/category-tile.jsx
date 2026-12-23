@@ -23,7 +23,7 @@ export default function CategoryTile({ category }) {
         className={CATEGORY_TILE_CLASSES}
       >
         <span className={`${CATEGORY_PICTURE_CLASSES} block`}>
-          <ProductPhoto productId={product.id} />
+          <ProductPhoto productId={product.id} sizes="6rem" />
         </span>
         {category.name}
       </Link>

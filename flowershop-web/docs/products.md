@@ -101,7 +101,7 @@ The URL is the only state, so results can be shared, reloaded and reached with b
 - Delivery fee, payment and "Hỏi tiệm về sản phẩm này" stand next to the picture. The fees in `constants/shipping.js` are compared with the Backend settings by a test.
 - `ProductGallery` reads `products.images` (`GET /api/products/{productId}/images`), shows the primary image first and the others in the Backend order. The pictures are one row that the browser scrolls: phones swipe and show "1/3", wider screens have thumbnails on the left when there are at least two images.
 - `product-image-service.js` accepts HTTPS URLs only.
-- Images use `next/image` with `unoptimized`: the browser loads the stored URL (Cloudinary) directly, so Next.js is not an image proxy and no host allowlist is needed. Resized Cloudinary variants are a later performance task.
+- `FadeImage` loads product images straight from their host, so Next.js is not an image proxy and no host allowlist is needed. Cloudinary and Unsplash are asked for the width that is shown (`sizes`, `utils/image-size.js`) in the best format; any other host, or one that refuses, sends the stored file. The enlarged view always uses the stored file.
 - No images, or a file that fails to load, shows the decorative artwork. A failed request adds a message and an explicit retry. The product information stays usable in every case.
 
 ## Public reviews and rating summary (6.5.9)
